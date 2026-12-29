@@ -1,0 +1,3325 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 9 · Trees — Interactive HTML Slides</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}
+.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}
+.option:hover{transform:translateX(5px);border-color:var(--teal)}.option.correct{background:#dfffe9;border-color:#1fcf86}.option.wrong{background:#ffe1df;border-color:#ff6f61}
+.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:18px 22px;border-radius:0 22px 22px 0;font-size:20px;color:#e8fbff}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}
+.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}
+.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}
+.tabpane{display:none}.tabpane.active{display:block}
+.footer-note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+.tree-wrap{display:grid;place-items:center;min-height:230px;background:rgba(255,255,255,.06);border-radius:18px;padding:10px;overflow:hidden}
+svg.tree{width:100%;height:100%;overflow:visible}
+.node{fill:#fff7e8;stroke:rgba(255,255,255,.9);stroke-width:2}
+.node.blue{fill:#e9fbff}.node.green{fill:#e7ffe9}.node.yellow{fill:#fff1c7}.node.coral{fill:#ffe6df}.node.purple{fill:#eee8ff}
+.node.active{stroke:var(--yellow);stroke-width:5}
+.node.path{fill:#f25a08}.node.leaf{fill:#dfffe9}.edge{stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round}
+.edge.path{stroke:var(--yellow);stroke-width:5}
+.label{font-size:30px;font-weight:900;fill:#102332;text-anchor:middle;dominant-baseline:middle}
+.label.dark{fill:#071421}.fig-card{border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:14px}
+.fig-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}.fig-col{flex:1;min-width:280px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}.toggle{padding:10px 14px;border-radius:999px;background:rgba(218, 203, 203, 0.87);color:#034d5a;border:1px solid rgba(255,255,255,.16);font-weight:900;cursor:pointer}.toggle.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.mini-box{border-radius:16px;padding:12px;background:rgba(255,255,255,.08)}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{border-radius:20px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.metric b{display:block;font-size:18px;margin-bottom:4px}
+.hash-visual, .bucket-visual, .probe-visual, .rehash-visual, .iter-visual{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06)}
+.cell{min-width:56px;height:52px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 8px}
+.cell small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--green);font-weight:900;white-space:nowrap}.cell.dim{opacity:.24;filter:grayscale(1)}.cell.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.bucket{min-width:120px;min-height:88px;border-radius:18px;background:#fff;color:#112331;box-shadow:0 10px 18px rgba(0,0,0,.14);padding:12px 14px;font-weight:950;display:flex;flex-direction:column;gap:8px}
+.bucket .title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0f5d66;font-weight:900}.bucket .items{display:flex;flex-wrap:wrap;gap:8px}.bucket .items .cell{min-width:44px;height:38px;font-size:14px;background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.stackbox{min-width:88px;height:44px;border-radius:12px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative}.stackbox small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:#71e4c2;font-weight:900;white-space:nowrap}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.badge-grid,.mini-grid{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide section" data-title="Trees">
+  <div class="topline"><span class="badge">CSE 2050 · Week 9</span><span>Trees</span></div>
+  <h1>Trees</h1>
+  <p class="lead">Hierarchy, traversal, binary search trees, and balanced trees.</p>
+  <div class="chips">
+    <span class="chip">root</span><span class="chip">child</span><span class="chip">leaf</span><span class="chip">depth</span><span class="chip">BST</span><span class="chip">rotation</span>
+  </div>
+  <div class="fig-card" style="margin-top:18px;max-width:820px;">
+    <div class="small">A family tree, a file system, and a BST are all examples of trees.</div>
+    <div class="tree-wrap" style="min-height:240px;">
+      <svg class="tree" viewBox="0 0 900 260" preserveAspectRatio="xMidYMid meet">
+        <line class="edge" x1="450" y1="60" x2="250" y2="150" /><line class="edge" x1="450" y1="60" x2="650" y2="150" />
+        <circle class="node blue" cx="450" cy="60" r="40"/><text class="label" x="450" y="60">Root</text>
+        <circle class="node green" cx="250" cy="150" r="40"/><text class="label" x="250" y="150">Child</text>
+        <circle class="node green" cx="650" cy="150" r="40"/><text class="label" x="650" y="150">Child</text>
+        <line class="edge" x1="250" y1="150" x2="170" y2="225" /><line class="edge" x1="250" y1="150" x2="330" y2="225" />
+        <circle class="node yellow" cx="170" cy="225" r="40"/><text class="label" x="170" y="225">Leaf</text>
+        <circle class="node yellow" cx="330" cy="225" r="40"/><text class="label" x="330" y="225">Leaf</text>
+        <line class="edge" x1="650" y1="150" x2="570" y2="225" /><line class="edge" x1="650" y1="150" x2="730" y2="225" />
+        <circle class="node yellow" cx="570" cy="225" r="40"/><text class="label" x="570" y="225">Leaf</text>
+        <circle class="node yellow" cx="730" cy="225" r="40"/><text class="label" x="730" y="225">Leaf</text>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Overview</span><span>Objectives</span></div>
+  <h2>What you should be able to do after this module</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Vocabulary</h3><p>tree, node, root, parent, child, sibling, leaf, depth, height.</p></div>
+    <div class="card blue"><h3>Implementations</h3><p>Write iterators and generators for custom tree classes in Python.</p></div>
+    <div class="card yellow"><h3>Traversals</h3><p>Pre-order, in-order, and post-order.</p></div>
+    <div class="card coral"><h3>BST</h3><p>Put, get, and remove.</p></div>
+    <div class="card purple"><h3>Performance</h3><p>Explain why BST time depends on height.</p></div>
+    <div class="card"><h3>Balance</h3><p>Use rotations to keep trees short.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Motivation">
+  <div class="topline"><span class="badge">Motivation</span><span>Trees</span></div>
+  <h2>Trees </h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <p>
+  A <strong>tree</strong> is a <strong>non-linear data structure</strong> made up of nodes connected by edges. 
+</p>
+<p>
+  We have already studied linear data structures such as <strong>arrays</strong>, <strong>linked lists</strong>, <strong>stacks</strong>, and <strong>queues</strong>, where each element is connected to only one next element in a sequence. <strong>Trees are different.</strong> In a tree, a node can have <strong>multiple child nodes</strong>, allowing the structure to branch into different paths.
+</p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">The data structure is called a tree because its hierarchical structure resembles an upside-down tree, with a single root at the top and branches extending downward to its child nodes.</div>
+    </div>
+    <div class="card dark">
+      <h3>Tree</h3>
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet">
+          <g id="famEdges">
+            <line class="edge" x1="450" y1="55" x2="310" y2="140" /><line class="edge" x1="450" y1="55" x2="590" y2="140" />
+            <line class="edge" x1="310" y1="140" x2="250" y2="230" /><line class="edge" x1="590" y1="140" x2="530" y2="230" /><line class="edge" x1="590" y1="140" x2="650" y2="230" />
+          </g>
+          <g id="famNodes">
+            <circle id="famAlice" class="node blue" cx="450" cy="55" r="40"/><text class="label" x="450" y="55">Root</text>
+            <circle id="famSarah" class="node blue" cx="310" cy="140" r="40"/><text class="label" x="310" y="140">Child</text>
+            <circle id="famMike" class="node blue" cx="590" cy="140" r="40"/><text class="label" x="590" y="140">Child</text>
+            <circle id="famEmma" class="node yellow" cx="250" cy="230" r="40"/><text class="label" x="250" y="230">Leaf</text>
+            <circle id="famLily" class="node yellow" cx="530" cy="230" r="40"/><text class="label" x="530" y="230">Leaf</text>
+            <circle id="famJack" class="node yellow" cx="650" cy="230" r="40"/><text class="label" x="650" y="230">Leaf</text>
+          </g>
+        </svg>
+      </div>
+      <div class="output" id="famOut">Each child points to exactly one parent.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Tree vocabulary">
+  <div class="topline"><span class="badge">Basics</span><span>Tree vocabulary</span></div>
+  <h2>Basic Terminologies In Tree Data Structure</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Click a term</h3>
+      <div class="chips">
+        <button class="toggle active" onclick="treeTerm('root', this)">Root</button>
+        <button class="toggle" onclick="treeTerm('child', this)">Child</button>
+        <button class="toggle" onclick="treeTerm('parent', this)">Parent</button>
+        <button class="toggle" onclick="treeTerm('leaf', this)">Leaf</button>
+        <button class="toggle" onclick="treeTerm('sibling', this)">Sibling</button>
+        <button class="toggle" onclick="treeTerm('path', this)">Path</button>
+        <button class="toggle" onclick="treeTerm('Ancestor', this)">Ancestor</button>
+        <button class="toggle" onclick="treeTerm('Descendant', this)">Descendant</button>
+        <button class="toggle" onclick="treeTerm('subtree', this)">Subtree</button>
+
+      </div>
+      <div class="callout" id="treeTermText" style="margin-top:14px;color:#102332;background:#fff7d0;">Root is the top node. Root does not have any parent node.</div>
+
+    </div>
+    <div class="card dark">
+  
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet">
+          <line id="tv_e1" class="edge" x1="450" y1="55" x2="310" y2="140" /><line id="tv_e2" class="edge" x1="450" y1="55" x2="590" y2="140" />
+          <line id="tv_e3" class="edge" x1="310" y1="140" x2="250" y2="230" /><line id="tv_e4" class="edge" x1="310" y1="140" x2="370" y2="230" />
+          <line id="tv_e5" class="edge" x1="590" y1="140" x2="530" y2="230" /><line id="tv_e6" class="edge" x1="590" y1="140" x2="650" y2="230" />
+          <circle id="tv_r" class="node blue" cx="450" cy="55" r="40"/><text class="label" x="450" y="55">R</text>
+          <circle id="tv_a" class="node green" cx="310" cy="140" r="40"/><text class="label" x="310" y="140">A</text>
+          <circle id="tv_b" class="node green" cx="590" cy="140" r="40"/><text class="label" x="590" y="140">B</text>
+          <circle id="tv_c" class="node yellow" cx="250" cy="230" r="40"/><text class="label" x="250" y="230">C</text>
+          <circle id="tv_d" class="node yellow" cx="370" cy="230" r="40"/><text class="label" x="370" y="230">D</text>
+          <circle id="tv_e" class="node yellow" cx="530" cy="230" r="40"/><text class="label" x="530" y="230">E</text>
+          <circle id="tv_f" class="node yellow" cx="650" cy="230" r="40"/><text class="label" x="650" y="230">F</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+
+<section class="slide" data-title="Depth and height">
+  <div class="topline"><span class="badge">Properties</span><span>Depth and height</span></div>
+  <h2>Depth and height</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <p>
+<b>The depth</b> of a node is the number of edges from the node to the tree's root node. A root node will have a depth of 0.
+<br/>
+<b>The height</b> of a node is the number of edges on the longest path from the node to a leaf. A leaf node will have a height of 0.
+      </p>
+      <h3>Try a node</h3>
+      <div class="chips">
+        <button class="actionbtn" onclick="depthFocus(0)">Root</button>
+        <button class="actionbtn" onclick="depthFocus(1)">Internal</button>
+        <button class="actionbtn" onclick="depthFocus(2)">Leaf</button>
+      </div>
+      <div class="badge-grid" style="margin-top:12px;">
+        <div class="metric"><b>Depth</b><span id="depthVal">0</span></div>
+        <div class="metric"><b>Height</b><span id="heightVal">2</span></div>
+        <div class="metric"><b>Path length</b><span id="pathVal">0</span></div>
+      </div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">Root depth is 0. Leaf height is 0.</div>
+    </div>
+    <div class="card dark">
+      <h3>Depth</h3>
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 900 320" preserveAspectRatio="xMidYMid meet">
+          <line id="dh_e1" class="edge" x1="450" y1="55" x2="310" y2="140" /><line id="dh_e2" class="edge" x1="450" y1="55" x2="590" y2="140" />
+          <line id="dh_e3" class="edge" x1="310" y1="140" x2="250" y2="230" /><line id="dh_e4" class="edge" x1="310" y1="140" x2="370" y2="230" />
+          <line id="dh_e5" class="edge" x1="590" y1="140" x2="530" y2="230" /><line id="dh_e6" class="edge" x1="590" y1="140" x2="650" y2="230" />
+          <circle id="dh_r" class="node blue" cx="450" cy="55" r="40"/><text class="label" x="450" y="55">0</text>
+          <circle id="dh_a" class="node green" cx="310" cy="140" r="40"/><text class="label" x="310" y="140">1</text>
+          <circle id="dh_b" class="node green" cx="590" cy="140" r="40"/><text class="label" x="590" y="140">1</text>
+          <circle id="dh_c" class="node yellow" cx="250" cy="230" r="35"/><text class="label" x="250" y="230">2</text>
+          <circle id="dh_d" class="node yellow" cx="370" cy="230" r="35"/><text class="label" x="370" y="230">2</text>
+          <circle id="dh_e" class="node yellow" cx="530" cy="230" r="35"/><text class="label" x="530" y="230">2</text>
+          <circle id="dh_f" class="node yellow" cx="650" cy="230" r="35"/><text class="label" x="650" y="230">2</text>
+        </svg>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Binary trees">
+  <div class="topline"><span class="badge">Trees</span><span>Binary tree types</span></div>
+  <h2>Binary trees</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <p>
+  <strong>Binary Tree:</strong> A binary tree is a tree in which each node has
+  <strong>at most two children</strong>, called the <strong>left child</strong>
+  and <strong>right child</strong>.
+</p>
+      <h3>Switch the type</h3>
+      <div class="chips">
+        <button class="toggle active" onclick="bstType('full', this)">Full</button>
+        <button class="toggle" onclick="bstType('complete', this)">Complete</button>
+        <button class="toggle" onclick="bstType('perfect', this)">Perfect</button>
+      </div>
+      <div class="callout" id="bstTypeText" style="margin-top:14px;color:#102332;background:#fff7d0;">A binary tree in which every node has 0 or 2 children.</div>
+      <div class="mini-grid" style="margin-top:14px;">
+        <div class="mini-box"><b>Full</b><br/>0 or 2 children</div>
+        <div class="mini-box"><b>Complete</b><br/>All levels filled except maybe last</div>
+        <div class="mini-box"><b>Perfect</b><br/>All leaves at the same depth</div>
+      </div>
+    </div>
+    <div class="card dark">
+
+      <div class="fig-card">
+        <div class="tree-wrap" style="min-height:300px;">
+          <svg id="bstTypeSvg" class="tree" viewBox="0 0 900 300" preserveAspectRatio="xMidYMid meet"></svg>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide trv-slide" data-title="Traversal">
+  <div class="topline">
+    <span class="badge">Traversal</span>
+    <span>PRE-ORDER, IN-ORDER, POST-ORDER</span>
+  </div>
+
+  <h2>Tree Traversal</h2>
+
+  <div class="grid g2 trv-grid">
+    <div class="card blue trv-left">
+      <p><b>Tree traversal</b> is the process of visiting every node in a tree exactly once in a specific order. Traversal is commonly used to search, process, or display the data stored in a tree.</p>
+      <h3>Choose an order</h3>
+
+      <div class="chips trv-tabs">
+        <button class="toggle active" data-mode="pre">Pre-order</button>
+        <button class="toggle" data-mode="in">In-order</button>
+        <button class="toggle" data-mode="post">Post-order</button>
+      </div>
+
+      <div class="callout trv-callout" id="trvText">
+        Pre-order: root, left, right.
+      </div>
+
+      <div class="trv-card">
+        <div class="trv-label">Current traversal</div>
+        <div id="trvOrder" class="trv-order"></div>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" id="trvNextBtn">Next node</button>
+        <button class="actionbtn ghostbtn" id="trvResetBtn">Reset</button>
+      </div>
+
+    </div>
+
+    <div class="card dark trv-right">
+
+      <div class="tree-wrap">
+        <svg class="tree-svg" viewBox="0 0 820 420" preserveAspectRatio="xMidYMid meet">
+          <!-- edges -->
+          <line id="trv_e1" class="edge" x1="410" y1="70" x2="280" y2="150"></line>
+          <line id="trv_e2" class="edge" x1="410" y1="70" x2="540" y2="150"></line>
+          <line id="trv_e3" class="edge" x1="280" y1="150" x2="220" y2="250"></line>
+          <line id="trv_e4" class="edge" x1="280" y1="150" x2="340" y2="250"></line>
+          <line id="trv_e5" class="edge" x1="540" y1="150" x2="480" y2="250"></line>
+          <line id="trv_e6" class="edge" x1="540" y1="150" x2="600" y2="250"></line>
+
+          <!-- nodes -->
+          <g id="trv_r" class="node root">
+            <circle cx="410" cy="70" r="40"></circle>
+            <text x="410" y="70" style="font-size: 50px;">R</text>
+          </g>
+
+          <g id="trv_a" class="node branch">
+            <circle cx="280" cy="150" r="40"></circle>
+            <text x="280" y="150" style="font-size: 50px;">A</text>
+          </g>
+
+          <g id="trv_b" class="node branch">
+            <circle cx="540" cy="150" r="40"></circle>
+            <text x="540" y="150" style="font-size: 50px;">B</text>
+          </g>
+
+          <g id="trv_c" class="node leaf">
+            <circle cx="220" cy="250" r="40"></circle>
+            <text x="220" y="250" style="font-size: 50px;">C</text>
+          </g>
+
+          <g id="trv_d" class="node leaf">
+            <circle cx="340" cy="250" r="40"></circle>
+            <text x="340" y="250" style="font-size: 50px;">D</text>
+          </g>
+
+          <g id="trv_e" class="node leaf">
+            <circle cx="480" cy="250" r="40"></circle>
+            <text x="480" y="250" style="font-size: 50px;">E</text>
+          </g>
+
+          <g id="trv_f" class="node leaf">
+            <circle cx="600" cy="250" r="40"></circle>
+            <text x="600" y="250" style="font-size: 50px;">F</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .trv-slide{overflow:hidden;}
+    .trv-slide h2{
+      font-size: clamp(44px, 5vw, 72px);
+      line-height: .92;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .trv-grid{gap:16px; align-items:stretch; height: calc(100vh - 190px); min-height:520px;}
+    .trv-left,.trv-right{padding:16px 18px;}
+    .trv-tabs{margin-top:4px; margin-bottom:12px;}
+
+    .toggle{
+      padding:11px 16px;
+      border-radius:999px;
+      border:2px solid rgba(15, 93, 102, .35);
+      background:#ffffff;
+      color:#1b2f3a;
+      font-weight:900;
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+      opacity:1;
+      cursor:pointer;
+      transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .toggle:hover{
+      transform:translateY(-1px);
+      border-color:var(--teal);
+    }
+    .toggle.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+      border-color:transparent;
+    }
+
+    .trv-callout{
+      margin-top:12px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:16px;
+      line-height:1.28;
+    }
+
+    .trv-card{
+      margin-top:14px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .trv-label{
+      font-size:20px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+    .trv-order{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      min-height:42px;
+    }
+    .trv-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:42px;
+      height:38px;
+      padding:0 12px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#210707;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      transition:transform .2s ease, background .2s ease, opacity .2s ease;
+    }
+    .trv-pill.current{
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+      transform:scale(1.06);
+    }
+    .trv-pill.done{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+    }
+
+    .trv-note{
+      margin-top:14px;
+      padding:12px 14px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(9, 129, 242, 0.874);
+      color:#dfeef4;
+      font-size:15px;
+      line-height:1.3;
+    }
+
+    .tree-wrap{
+      width:100%;
+      height:100%;
+      min-height:420px;
+      border-radius:22px;
+      background:rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+    .tree-svg{
+      width:min(100%, 820px);
+      height:auto;
+      max-height:100%;
+    }
+    .edge{
+      stroke:rgba(255,255,255,.34);
+      stroke-width:4;
+      stroke-linecap:round;
+      transition:stroke .22s ease, stroke-width .22s ease, opacity .22s ease;
+    }
+    .node circle{
+      fill:#f25b15;
+      stroke:#eefaf6;
+      stroke-width:4;
+      transition:fill .22s ease, stroke .22s ease, opacity .22s ease, transform .22s ease;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+      transform-origin:center;
+    }
+    .node text{
+      font-size:40px;
+      font-weight:950;
+      fill:#00090f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+      transition:fill .22s ease, opacity .22s ease;
+    }
+    .node.root circle{fill:#eaf7ff;}
+    .node.branch circle{fill:#e7ffe9;}
+    .node.leaf circle{fill:#f1fff5;}
+
+    .node.dim circle{
+    fill:#ffffff;
+    stroke:#ffffff;
+    opacity:.55;      /* or 0.7 if you want them brighter */
+    }
+
+    .node.dim text{
+        fill:#111827;     /* black text */
+        opacity:1;
+    }
+
+    .node.dim{
+        filter:none;
+    }
+    .edge.dim{opacity:.18;}
+
+    .node.current circle{
+      fill:#f3cc59;
+      stroke:var(--yellow);
+      stroke-width:6;
+      transform:scale(1.05);
+    }
+    .node.done circle{
+      fill:#a5f19f;
+      stroke:#03c751;
+      stroke-width:5;
+    }
+    .edge.active{
+      stroke:var(--yellow);
+      stroke-width:6;
+      opacity:1;
+    }
+
+    @media (max-width:1100px){
+      .trv-grid{grid-template-columns:1fr; height:auto; min-height:unset;}
+      .tree-wrap{min-height:360px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const root = document.querySelector('.trv-slide');
+      if (!root) return;
+
+      const state = {
+        mode: 'pre',
+        step: 0
+      };
+
+      
+
+
+      const MODES = {
+        pre: {
+          label: 'Pre-order: root, left, right.',
+          order: ['R', 'A', 'C', 'D', 'B', 'E', 'F'],
+          edges: ['', 'e1', 'e3', 'e4', 'e2', 'e5', 'e6'],
+          text: 'Pre-order: Visit the Root → Left → Right'
+        },
+        in: {
+          label: 'In-order: left, root, right.',
+          order: ['C', 'A', 'D', 'R', 'E', 'B', 'F'],
+          edges: ['e1', 'e3', 'e4', '', 'e2', 'e5', 'e6'],
+          text: 'In-order: Visit the Left → Root → Right'
+        },
+        post: {
+          label: 'Post-order: left, right, root.',
+          order: ['C', 'D', 'A', 'E', 'F', 'B', 'R'],
+          edges: ['e3', 'e4', 'e1', 'e5', 'e6', 'e2', ''],
+          text: 'Post-order: Visit the Left → Right → Root'
+        }
+      };
+
+      const nodeIds = ['trv_r', 'trv_a', 'trv_b', 'trv_c', 'trv_d', 'trv_e', 'trv_f'];
+      const edgeIds = ['trv_e1', 'trv_e2', 'trv_e3', 'trv_e4', 'trv_e5', 'trv_e6'];
+
+      const el = (id) => root.querySelector(`#${id}`);
+
+      function clearMarks() {
+        nodeIds.forEach(id => {
+          const n = el(id);
+          if (!n) return;
+          n.classList.remove('dim', 'current', 'done');
+        });
+        edgeIds.forEach(id => {
+          const e = el(id);
+          if (!e) return;
+          e.classList.remove('dim', 'active');
+        });
+      }
+
+      function render() {
+        const cfg = MODES[state.mode];
+        if (!cfg) return;
+
+        const text = el('trvText');
+        const order = el('trvOrder');
+        if (text) text.textContent = cfg.text;
+
+        clearMarks();
+
+        if (order) {
+          order.innerHTML = cfg.order.map((x, i) => {
+            const cls = i < state.step ? 'done' : (i === state.step ? 'current' : '');
+            return `<span class="trv-pill ${cls}">${x}</span>`;
+          }).join('');
+        }
+
+        const activeCount = Math.min(state.step + 1, cfg.order.length);
+
+        // Node states
+        cfg.order.forEach((sym, i) => {
+          const n = el(`trv_${sym.toLowerCase()}`);
+          if (!n) return;
+          if (i < state.step) n.classList.add('done');
+          else if (i === state.step) n.classList.add('current');
+          else n.classList.add('dim');
+        });
+
+        // Edge states
+        edgeIds.forEach(id => {
+          const e = el(id);
+          if (!e) return;
+          e.classList.add('dim');
+        });
+
+        cfg.edges.forEach((eid, i) => {
+          if (!eid) return;
+          const e = el(`trv_${eid}`);
+          if (!e) return;
+          if (i < activeCount) e.classList.add('active');
+          e.classList.remove('dim');
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        state.step = 0;
+
+        root.querySelectorAll('.trv-tabs .toggle').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+
+        render();
+      }
+
+      function nextNode() {
+        const cfg = MODES[state.mode];
+        if (!cfg) return;
+        if (state.step < cfg.order.length - 1) state.step += 1;
+        render();
+      }
+
+      function reset() {
+        state.step = 0;
+        render();
+      }
+
+      root.querySelectorAll('.trv-tabs .toggle').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      const nextBtn = el('trvNextBtn');
+      const resetBtn = el('trvResetBtn');
+      if (nextBtn) nextBtn.addEventListener('click', nextNode);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      window.trvSelect = function (mode) {
+        setMode(mode);
+      };
+      window.trvNext = nextNode;
+      window.trvReset = reset;
+
+      setMode('pre');
+    })();
+  </script>
+</section>
+
+<section class="slide" data-title="Iterators and Generators">
+  <div class="topline">
+    <span class="badge">Week 9</span>
+    <span>ITERATORS &amp; GENERATORS</span>
+  </div>
+
+  <h2>Iterators and generators let us visit items one at a time.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Big idea</h3>
+      <p>
+        An <b>iterator</b> is an object that produces values one by one using <code>__next__()</code>.
+        A <b>generator</b> is a simple way to create an iterator using <code>yield</code>.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>__iter__()</b> returns an iterator.<br/>
+        <b>__next__()</b> returns the next value.<br/>
+        <b>yield</b> pauses a function and gives back one value at a time.
+      </div>
+
+      <div class="tree-note" style="margin-top:14px;">
+        Generators are especially useful when a structure is recursive, such as a tree.
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">iterator</span>
+        <span class="chip">generator</span>
+        <span class="chip">yield</span>
+        <span class="chip">StopIteration</span>
+      </div>
+        <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The <code>for</code> loop uses the iterator automatically behind the scenes.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="code tiny-code" id="iterGenCode">
+<div class="code tiny-code simplegen-code">
+<span class="nm">L</span> = [<span class="st">"a"</span>, <span class="st">"b"</span>, <span class="st">"c"</span>]
+<span class="cm"># Iterator</span>
+<span class="nm">x_iter</span> = <span class="fn">iter</span>(<span class="nm">L</span>)
+<span class="fn">print</span>(<span class="fn">next</span>(<span class="nm">x_iter</span>))   <span class="cm"># a</span>
+<span class="fn">print</span>(<span class="fn">next</span>(<span class="nm">x_iter</span>))   <span class="cm"># b</span>
+<span class="fn">print</span>(<span class="fn">next</span>(<span class="nm">x_iter</span>))   <span class="cm"># c</span>
+
+<span class="cm"># Generator</span>
+<span class="kw">def</span> <span class="fn">gen_fun</span>(<span class="nm">L</span>):
+    <span class="kw">for</span> <span class="nm">ele</span> <span class="kw">in</span> <span class="nm">L</span>:
+        <span class="kw">yield</span> <span class="nm">ele</span>
+
+<span class="kw">for</span> <span class="nm">v</span> <span class="kw">in</span> <span class="fn">gen_fun</span>(<span class="nm">L</span>):
+    <span class="fn">print</span>(<span class="nm">v</span>)
+</div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Tree traversal generators">
+  <div class="topline">
+    <span class="badge">Week 9</span>
+    <span>TREE TRAVERSAL WITH GENERATORS</span>
+  </div>
+  <h3>Pre-order and post-order traversals as generators.</h3>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <div class="code simplegen-code" id="treeTraversalCode">
+<span class="kw">class</span> <span class="cls">TreeNode</span>:
+    <span class="kw">def</span> <span class="fn">__init__</span>(self, parent, data):
+        self.parent = parent
+        self.data = data
+        self.children = []
+
+    <span class="kw">def</span> <span class="fn">add_child</span>(self, data):
+        new_child = <span class="cls">TreeNode</span>(self, data)
+        self.children.append(new_child)
+        <span class="kw">return</span> new_child
+
+    <span class="kw">def</span> <span class="fn">preorder</span>(self):
+        <span class="kw">yield</span> self
+        <span class="kw">for</span> child <span class="kw">in</span> self.children:
+            <span class="kw">for</span> node <span class="kw">in</span> child.<span class="fn">preorder</span>():
+                <span class="kw">yield</span> node
+
+    <span class="kw">def</span> <span class="fn">postorder</span>(self):
+        <span class="kw">for</span> child <span class="kw">in</span> self.children:
+            <span class="kw">for</span> node <span class="kw">in</span> child.<span class="fn">postorder</span>():
+                <span class="kw">yield</span> node
+        <span class="kw">yield</span> self
+</div>
+    </div>
+
+    <div class="card blue">
+      <h3>What the generators do</h3>
+      <p>
+        In <b>pre-order</b>, we visit the node first, then its children.
+      </p>
+      <p>
+        In <b>post-order</b>, we visit all children first, then the node itself.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Using <code>yield</code> lets the traversal pause and continue naturally through recursion.
+      </div>
+
+      <div class="tree-note" style="margin-top:14px;">
+        Example tree order:<br/>
+        <b>pre-order:</b> root, left, right<br/>
+        <b>post-order:</b> left, right, root
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">preorder()</span>
+        <span class="chip">postorder()</span>
+        <span class="chip">yield</span>
+        <span class="chip">recursion</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide simplegen-slide" data-title="Traversal generators demo">
+  <div class="topline">
+    <span class="badge">Week 9</span>
+    <span>PRE-ORDER &amp; POST-ORDER USING GENERATORS</span>
+  </div>
+
+  <h2>Pre-order and post-order traversals as generators.</h2>
+
+  <div class="grid g2 simplegen-grid">
+    <div class="card dark simplegen-code-card">
+      <h3>TreeNode generator methods</h3>
+
+      <div class="code simplegen-code">
+<span class="kw">root</span> = <span class="cls">TreeNode</span>('r', 'root')
+<span class="cls">A</span> = root.<span class="fn">add_child</span>('A')
+<span class="cls">B</span> = root.<span class="fn">add_child</span>('B')
+<span class="cls">C</span> = <span class="cls">A</span>.<span class="fn">add_child</span>('C')
+
+<span class="kw">for</span> g <span class="kw">in</span> root.<span class="fn">postorder</span>():
+    <span class="fn">print</span>(g.data)
+
+<span class="kw">for</span> g <span class="kw">in</span> root.<span class="fn">preorder</span>():
+    <span class="fn">print</span>(g.data)
+</div>
+
+      <div class="callout simplegen-callout">
+        A generator pauses at <code>yield</code> and resumes later, so recursion can return one node at a time.
+      </div>
+
+    </div>
+
+    <div class="card blue simplegen-figure-card">
+      <h3>Interactive traversal</h3>
+
+      <div class="simplegen-controls">
+        <button class="simplegen-toggle active" data-mode="pre" type="button">Pre-order</button>
+        <button class="simplegen-toggle" data-mode="post" type="button">Post-order</button>
+        <button class="actionbtn" id="simplegenNextBtn" type="button">Next node</button>
+        <button class="actionbtn ghostbtn" id="simplegenResetBtn" type="button">Reset</button>
+      </div>
+
+
+      <div class="simplegen-tree-wrap">
+        <svg class="simplegen-tree" viewBox="0 0 720 360" preserveAspectRatio="xMidYMid meet">
+          <!-- edges -->
+          <line id="sg_e1" class="edge" x1="360" y1="55" x2="250" y2="145"></line>
+          <line id="sg_e2" class="edge" x1="360" y1="55" x2="490" y2="145"></line>
+          <line id="sg_e3" class="edge" x1="250" y1="145" x2="190" y2="245"></line>
+
+          <!-- nodes -->
+          <g id="sg_root" class="node">
+            <circle cx="360" cy="55" r="30"></circle>
+            <text x="360" y="55" style="font-size: 30px; color:#000000">root</text>
+          </g>
+
+          <g id="sg_a" class="node">
+            <circle cx="250" cy="145" r="28"></circle>
+            <text x="250" y="145" style="font-size: 45px; color:#000000">A</text>
+          </g>
+
+          <g id="sg_b" class="node">
+            <circle cx="490" cy="145" r="28"></circle>
+            <text x="490" y="145" style="font-size: 45px; color:#000000">B</text>
+          </g>
+
+          <g id="sg_c" class="node">
+            <circle cx="190" cy="245" r="26"></circle>
+            <text x="190" y="245" style="font-size: 45px; color:#000000">C</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid g2 simplegen-bottom">
+    <div class="card yellow simplegen-out-card">
+      <h3>Traversal output</h3>
+      <div class="simplegen-out-box">
+        <div class="simplegen-out-title">Visited nodes</div>
+        <div id="simplegenVisited" class="simplegen-visited"></div>
+      </div>
+    </div>
+
+    <div class="card green simplegen-explain-card">
+      <h3>What changes?</h3>
+      <p id="simplegenExplain">
+        In pre-order, we visit the node first, then its children.
+      </p>
+      <div class="callout simplegen-callout2">
+        Click <b>Next node</b> to see the generator return one node at a time.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .simplegen-slide{overflow:hidden;}
+    .simplegen-slide h2{
+      font-size: clamp(38px, 4.6vw, 64px);
+      line-height:.95;
+      margin:10px 0 16px;
+      text-wrap:balance;
+    }
+    .simplegen-grid{
+      gap:16px;
+      align-items:stretch;
+      height: calc(100vh - 250px);
+      min-height:470px;
+    }
+    .simplegen-bottom{
+      gap:16px;
+      margin-top:16px;
+      align-items:stretch;
+    }
+    .simplegen-code-card,
+    .simplegen-figure-card,
+    .simplegen-out-card,
+    .simplegen-explain-card{
+      padding:16px 18px;
+      min-height:0;
+    }
+
+    .simplegen-code{
+      margin-top:10px;
+      font-size:15px;
+      line-height:1.45;
+      white-space:pre-wrap;
+    }
+    .simplegen-code .kw{color:#ff7bd1; font-weight:900;}
+    .simplegen-code .cls{color:#6fded2; font-weight:900;}
+    .simplegen-code .fn{color:#ffd166; font-weight:900;}
+
+    .simplegen-callout,
+    .simplegen-callout2{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.3;
+    }
+
+    .simplegen-controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+
+    .simplegen-toggle{
+      padding:11px 16px;
+      border-radius:999px;
+      border:2px solid rgba(15, 93, 102, .35);
+      background:#ffffff;
+      color:#1b2f3a;
+      font-weight:900;
+      box-shadow:0 10px 18px rgba(0,0,0,.10);
+      opacity:1;
+      cursor:pointer;
+      transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+    }
+    .simplegen-toggle:hover{
+      transform:translateY(-1px);
+      border-color:var(--teal);
+    }
+    .simplegen-toggle.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+      border-color:transparent;
+    }
+
+    .simplegen-status{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-bottom:12px;
+    }
+    .simplegen-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .simplegen-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+
+    .simplegen-tree-wrap{
+      width:100%;
+      height: calc(100% - 100px);
+      min-height:330px;
+      border-radius:22px;
+      background:rgba(255,255,255,.06);
+      display:grid;
+      place-items:center;
+      overflow:hidden;
+    }
+    .simplegen-tree{
+      width:min(100%, 720px);
+      height:auto;
+      max-height:100%;
+    }
+
+    .edge{
+      stroke:rgba(233, 144, 144, 0.606);
+      stroke-width:4;
+      stroke-linecap:round;
+      transition:stroke .22s ease, stroke-width .22s ease, opacity .22s ease;
+    }
+
+    .node circle{
+      fill:#ffffff;
+      stroke:#ffffff;
+      stroke-width:4;
+      transition:fill .22s ease, stroke .22s ease, opacity .22s ease, transform .22s ease;
+      transform-origin:center;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+    }
+
+    .node text{
+      font-size:22px;
+      font-weight:950;
+      fill:#08131f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+      transition:fill .22s ease, opacity .22s ease;
+    }
+
+    .node.current circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.08);
+    }
+    .node.done circle{
+      fill:#73e2a7;
+      stroke:#73e2a7;
+      stroke-width:5;
+    }
+
+    .edge.dim{opacity:.18;}
+    .edge.active{
+      stroke:var(--yellow);
+      stroke-width:6;
+      opacity:1;
+    }
+
+    .simplegen-out-box{
+      margin-top:10px;
+      border-radius:18px;
+      background:rgba(255,255,255,.12);
+      padding:14px;
+    }
+    .simplegen-out-title{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#0f5d66;
+      text-transform:uppercase;
+      margin-bottom:10px;
+    }
+    .simplegen-visited{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      min-height:46px;
+      align-items:center;
+    }
+    .simplegen-chip{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      min-width:44px;
+      height:38px;
+      padding:0 12px;
+      border-radius:999px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+    }
+    .simplegen-chip.current{
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+    }
+    .simplegen-chip.done{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+    }
+
+    .simplegen-explain-card p{
+      font-size:18px;
+      line-height:1.4;
+      margin:10px 0 0;
+    }
+
+    @media (max-width:1100px){
+      .simplegen-grid,.simplegen-bottom{grid-template-columns:1fr; height:auto; min-height:unset;}
+      .simplegen-tree-wrap{min-height:300px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.simplegen-slide');
+      if (!slide) return;
+
+      const state = { mode: 'pre', step: 0 };
+
+      const MODES = {
+        pre: {
+          label: 'Pre-order: root, children',
+          explain: 'In pre-order, we visit the node first, then its children.',
+          order: [
+            { id: 'sg_root', name: 'root' },
+            { id: 'sg_a', name: 'A' },
+            { id: 'sg_c', name: 'C' },
+            { id: 'sg_b', name: 'B' }
+          ],
+          edges: ['sg_e1', 'sg_e3', 'sg_e2']
+        },
+        post: {
+          label: 'Post-order: children, root',
+          explain: 'In post-order, we visit all children first, then the node itself.',
+          order: [
+            { id: 'sg_c', name: 'C' },
+            { id: 'sg_a', name: 'A' },
+            { id: 'sg_b', name: 'B' },
+            { id: 'sg_root', name: 'root' }
+          ],
+          edges: ['sg_e3', 'sg_e1', 'sg_e2']
+        }
+      };
+
+      const allNodes = ['sg_root', 'sg_a', 'sg_b', 'sg_c'];
+      const allEdges = ['sg_e1', 'sg_e2', 'sg_e3'];
+      const el = (id) => slide.querySelector('#' + id);
+
+      function clearMarks() {
+        allNodes.forEach(id => {
+          const n = el(id);
+          if (n) n.classList.remove('current', 'done');
+        });
+        allEdges.forEach(id => {
+          const e = el(id);
+          if (e) e.classList.remove('active', 'dim');
+        });
+      }
+
+      function render() {
+        const cfg = MODES[state.mode];
+        if (!cfg) return;
+
+        const modeLabel = el('simplegenModeLabel');
+        const stepLabel = el('simplegenStepLabel');
+        const visited = el('simplegenVisited');
+        const explain = el('simplegenExplain');
+
+        if (modeLabel) modeLabel.textContent = cfg.label;
+        if (stepLabel) stepLabel.textContent = `Step ${Math.min(state.step, cfg.order.length)} / ${cfg.order.length}`;
+        if (explain) explain.textContent = cfg.explain;
+
+        clearMarks();
+
+        if (visited) {
+          visited.innerHTML = cfg.order.map((item, i) => {
+            const cls = i < state.step ? 'done' : (i === state.step ? 'current' : '');
+            return `<span class="simplegen-chip ${cls}">${item.name}</span>`;
+          }).join('');
+        }
+
+        cfg.order.forEach((item, i) => {
+          const n = el(item.id);
+          if (!n) return;
+          if (i < state.step) n.classList.add('done');
+          else if (i === state.step) n.classList.add('current');
+        });
+
+        allEdges.forEach(id => {
+          const e = el(id);
+          if (e) e.classList.add('dim');
+        });
+
+        cfg.edges.forEach((id, i) => {
+          const e = el(id);
+          if (!e) return;
+          if (i < state.step) e.classList.add('active');
+          e.classList.remove('dim');
+        });
+      }
+
+      function setMode(mode) {
+        state.mode = mode;
+        state.step = 0;
+
+        slide.querySelectorAll('.simplegen-controls .simplegen-toggle').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.mode === mode);
+        });
+
+        render();
+      }
+
+      function nextNode() {
+        const cfg = MODES[state.mode];
+        if (!cfg) return;
+        if (state.step < cfg.order.length - 1) state.step += 1;
+        render();
+      }
+
+      function reset() {
+        state.step = 0;
+        render();
+      }
+
+      slide.querySelectorAll('.simplegen-controls .simplegen-toggle').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+
+      const nextBtn = el('simplegenNextBtn');
+      const resetBtn = el('simplegenResetBtn');
+      if (nextBtn) nextBtn.addEventListener('click', nextNode);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      window.simplegenSelect = setMode;
+      window.simplegenNext = nextNode;
+      window.simplegenReset = reset;
+
+      setMode('pre');
+    })();
+  </script>
+</section>
+
+<!-- BST -->
+<style>
+  .bst-slide{overflow:hidden;}
+  .bst-slide h2{
+    font-size: clamp(42px, 5vw, 72px);
+    line-height: .95;
+    margin: 10px 0 16px;
+    text-wrap: balance;
+  }
+  .bst-grid{
+    gap:16px;
+    align-items:stretch;
+    min-height: 520px;
+  }
+  .bst-left,.bst-right{
+    padding:16px 18px;
+    min-height:0;
+  }
+  .bst-left p,.bst-right p{
+    font-size:16px;
+    line-height:1.35;
+    margin:8px 0;
+  }
+
+  .bst-toggle{
+    padding:11px 16px;
+    border-radius:999px;
+    border:2px solid rgba(15, 93, 102, .35);
+    background:#ffffff;
+    color:#1b2f3a;
+    font-weight:900;
+    box-shadow:0 10px 18px rgba(0,0,0,.10);
+    opacity:1;
+    cursor:pointer;
+    transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .bst-toggle:hover{
+    transform:translateY(-1px);
+    border-color:var(--teal);
+  }
+  .bst-toggle.active{
+    background:linear-gradient(90deg,var(--teal),var(--yellow));
+    color:#071421;
+    border-color:transparent;
+  }
+
+  .bst-callout{
+    margin-top:12px;
+    color:#102332;
+    background:#fff7d0;
+    font-size:16px;
+    line-height:1.3;
+  }
+  .bst-note{
+    margin-top:14px;
+    padding:12px 14px;
+    border-left:6px solid var(--yellow);
+    border-radius:14px;
+    background:rgba(4, 208, 219, 0.825);
+    color:#000c11;
+    font-size:15px;
+    line-height:1.3;
+  }
+
+  .bst-tree-wrap{
+    width:100%;
+    min-height:320px;
+    border-radius:22px;
+    background:rgba(255,255,255,.06);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;   /* top align instead of center */
+    overflow:hidden;
+}
+  .bst-tree{
+    width:min(100%, 860px);
+    height:auto;
+    max-height:100%;
+  }
+  .bst-edge{
+    stroke:rgba(255,255,255,.34);
+    stroke-width:4;
+    stroke-linecap:round;
+    transition:stroke .22s ease, stroke-width .22s ease, opacity .22s ease;
+  }
+  .bst-node circle{
+    fill:#ffffff;
+    stroke:#ffffff;
+    stroke-width:4;
+    transition:fill .22s ease, stroke .22s ease, opacity .22s ease, transform .22s ease;
+    transform-origin:center;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+  }
+  .bst-node text{
+    font-size:21px;
+    font-weight:950;
+    fill:#08131f;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+    transition:fill .22s ease, opacity .22s ease;
+  }
+
+  .bst-node.dim{opacity:1;}
+  .bst-edge{
+    stroke:#555;
+    stroke-width:4;
+    transition:stroke .22s ease, stroke-width .22s ease, opacity .22s ease;
+    }
+
+    .bst-edge.dim{
+        stroke:#2f2f2f;
+        opacity:.6;
+    }
+
+    .bst-edge.active{
+        stroke:var(--yellow);
+        stroke-width:6;
+        opacity:1;
+    }
+
+
+  .bst-node.done text{
+    fill:#08131f;
+  }
+
+
+  .bst-node.current circle{
+    fill:#ffd166;
+    stroke:#ffd166;
+    stroke-width:6;
+    transform:scale(1.08);
+  }
+  .bst-node.done circle{
+    fill:#09e570;
+    stroke:#73e2a7;
+    stroke-width:5;
+  }
+  .bst-node.target circle{
+    fill:#ff8a7a;
+    stroke:#ff8a7a;
+    stroke-width:6;
+  }
+  .bst-edge.active{
+    stroke:var(--yellow);
+    stroke-width:6;
+    opacity:1;
+  }
+
+  .bst-code{
+    margin-top:10px;
+    font-size:15px;
+    line-height:1.45;
+    white-space:pre-wrap;
+    max-height:430px;
+    overflow:auto;
+  }
+
+  
+  .bst-status-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin:10px 0 12px;
+  }
+  .bst-pill{
+    border-radius:999px;
+    padding:8px 14px;
+    background:linear-gradient(90deg,var(--teal),var(--cyan));
+    color:#071421;
+    font-weight:950;
+    font-size:14px;
+    box-shadow:0 12px 20px rgba(0,0,0,.18);
+  }
+  .bst-pill.soft{
+    background:rgba(255,255,255,.10);
+    color:#dffaff;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:none;
+  }
+
+  .bst-table{
+    width:100%;
+    border-collapse:collapse;
+    font-size:15px;
+    overflow:hidden;
+    border-radius:18px;
+    
+  }
+  .bst-table th,.bst-table td{
+    padding:11px 12px;
+    border-bottom:1px solid rgba(255,255,255,.10);
+    text-align:left;
+  }
+  .bst-table th{
+    background:#102436;
+    color:#dffaff;
+  }
+  .bst-table td{
+    background:rgba(255,255,255,.04);
+    color:#f8fbff;
+  }
+  .bst-table tr:last-child td{border-bottom:0;}
+
+  .bst-compare{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:12px;
+    margin-top:12px;
+  }
+  .bst-mini{
+    border-radius:18px;
+    background:rgba(255,255,255,.06);
+    padding:12px;
+  }
+  .bst-mini-title{
+    font-size:12px;
+    font-weight:900;
+    letter-spacing:.08em;
+    color:#71e4c2;
+    text-transform:uppercase;
+    margin-bottom:8px;
+  }
+  .kw { color:#ff7bd1; font-weight:900; }
+.fn { color:#ffd166; font-weight:900; }
+.cls { color:#6fded2; font-weight:900; }
+.nm { color:#ff8a7a; font-weight:900; }
+.cm { color:#8db7c8; font-style:italic; }
+.st { color:#fca5a5; }
+
+  @media (max-width:1100px){
+    .bst-grid,.bst-compare{grid-template-columns:1fr;}
+    .bst-tree-wrap{min-height:320px;}
+  }
+</style>
+
+<!-- ===================================================== -->
+<!-- SLIDE 1: BST INTRO -->
+<!-- ===================================================== -->
+<section class="slide bst-slide" data-title="BST intro">
+  <div class="topline">
+    <span class="badge">Trees</span>
+    <span>Binary Search Trees</span>
+  </div>
+
+  <h2>Binary Search Trees</h2>
+
+  <div class="grid g2 bst-grid">
+    <div class="card blue bst-left">
+      <p>Binary Search Trees store ordered data so we can search, insert, and remove efficiently.</p>
+      <h3>BST rule</h3>
+
+      <div class="chips">
+        <button class="bst-toggle active" data-view="rule">BST property</button>
+        <button class="bst-toggle" data-view="left">Left subtree</button>
+        <button class="bst-toggle" data-view="right">Right subtree</button>
+      </div>
+
+      <div class="callout bst-callout" id="bstIntroText">
+        For every node, all keys in the left subtree are smaller, and all keys in the right subtree are larger.
+      </div>
+
+      <div class="bst-note">
+        Implement a binary search tree (BST) with main operations: put, get, and remove
+      </div>
+    </div>
+
+    <div class="card dark bst-right">
+      <h3>Example BST</h3>
+
+      <div class="bst-tree-wrap">
+        <svg class="bst-tree" viewBox="0 0 860 420" preserveAspectRatio="xMidYMid meet">
+          <line id="bst1_e1" class="bst-edge" x1="430" y1="60" x2="305" y2="150"></line>
+          <line id="bst1_e2" class="bst-edge" x1="430" y1="60" x2="555" y2="150"></line>
+
+          <line id="bst1_e3" class="bst-edge" x1="305" y1="150" x2="220" y2="245"></line>
+          <line id="bst1_e4" class="bst-edge" x1="305" y1="150" x2="385" y2="245"></line>
+
+          <line id="bst1_e5" class="bst-edge" x1="385" y1="245" x2="330" y2="335"></line>
+          <line id="bst1_e6" class="bst-edge" x1="385" y1="245" x2="445" y2="335"></line>
+
+          <line id="bst1_e7" class="bst-edge" x1="555" y1="150" x2="640" y2="245"></line>
+
+          <g id="bst1_n8" class="bst-node">
+            <circle cx="430" cy="60" r="40"></circle>
+            <text x="430" y="60" style="font-size: 45px;">8</text>
+          </g>
+
+          <g id="bst1_n3" class="bst-node">
+            <circle cx="305" cy="150" r="40"></circle>
+            <text x="305" y="150" style="font-size: 45px;">3</text>
+          </g>
+
+          <g id="bst1_n10" class="bst-node">
+            <circle cx="555" cy="150" r="40"></circle>
+            <text x="555" y="150" style="font-size: 45px;">10</text>
+          </g>
+
+          <g id="bst1_n1" class="bst-node">
+            <circle cx="220" cy="245" r="40"></circle>
+            <text x="220" y="245" style="font-size: 45px;">1</text>
+          </g>
+
+          <g id="bst1_n6" class="bst-node">
+            <circle cx="385" cy="245" r="40"></circle>
+            <text x="385" y="245" style="font-size: 45px;">6</text>
+          </g>
+
+          <g id="bst1_n4" class="bst-node">
+            <circle cx="330" cy="335" r="40"></circle>
+            <text x="330" y="335" style="font-size: 45px;">4</text>
+          </g>
+
+          <g id="bst1_n7" class="bst-node">
+            <circle cx="445" cy="335" r="40"></circle>
+            <text x="445" y="335" style="font-size: 45px;">7</text>
+          </g>
+
+          <g id="bst1_n14" class="bst-node">
+            <circle cx="640" cy="245" r="40"></circle>
+            <text x="640" y="245" style="font-size: 45px;">14</text>
+          </g>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-slide[data-title="BST intro"]');
+      if (!slide) return;
+
+      const nodes = ['bst1_n8','bst1_n3','bst1_n10','bst1_n1','bst1_n6','bst1_n4','bst1_n7','bst1_n14'];
+      const edges = ['bst1_e1','bst1_e2','bst1_e3','bst1_e4','bst1_e5','bst1_e6','bst1_e7'];
+      const byId = (id) => slide.querySelector('#' + id);
+
+      function clearAll() {
+        nodes.forEach(id => byId(id)?.classList.remove('dim','current','done','target'));
+        edges.forEach(id => byId(id)?.classList.remove('dim','active'));
+      }
+
+      function setMode(mode) {
+        slide.querySelectorAll('.bst-toggle').forEach(b => b.classList.remove('active'));
+        const btn = slide.querySelector(`[data-view="${mode}"]`);
+        if (btn) btn.classList.add('active');
+
+        clearAll();
+
+        const text = slide.querySelector('#bstIntroText');
+        if (!text) return;
+
+        if (mode === 'rule') {
+          text.textContent = 'For every node, all keys in the left subtree are smaller, and all keys in the right subtree are larger.';
+          nodes.forEach(id => byId(id)?.classList.add('done'));
+          edges.forEach(id => byId(id)?.classList.add('active'));
+        } else if (mode === 'left') {
+          text.textContent = 'The left subtree of a node contains smaller keys.';
+          ['bst1_n8','bst1_n3','bst1_n1','bst1_n6','bst1_n4','bst1_n7'].forEach(id => byId(id)?.classList.add('done'));
+          ['bst1_e1','bst1_e3','bst1_e4','bst1_e5','bst1_e6'].forEach(id => byId(id)?.classList.add('active'));
+          ['bst1_n10','bst1_n14'].forEach(id => byId(id)?.classList.add('dim'));
+          ['bst1_e2','bst1_e7'].forEach(id => byId(id)?.classList.add('dim'));
+        } else if (mode === 'right') {
+          text.textContent = 'The right subtree of a node contains larger keys.';
+          ['bst1_n8','bst1_n10','bst1_n14'].forEach(id => byId(id)?.classList.add('done'));
+          ['bst1_e2','bst1_e7'].forEach(id => byId(id)?.classList.add('active'));
+          ['bst1_n3','bst1_n1','bst1_n6','bst1_n4','bst1_n7'].forEach(id => byId(id)?.classList.add('dim'));
+          ['bst1_e1','bst1_e3','bst1_e4','bst1_e5','bst1_e6'].forEach(id => byId(id)?.classList.add('dim'));
+        }
+      }
+
+      slide.querySelectorAll('.bst-toggle').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.view));
+      });
+
+      setMode('rule');
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 2: GET -->
+<!-- ===================================================== -->
+<section class="slide bst-slide" data-title="BST get">
+  <div class="topline">
+    <span class="badge">Operations</span>
+    <span>GET</span>
+  </div>
+
+  <h3>get(key) searches down the tree until it finds the key or reaches a missing child.</h3>
+
+  <div class="grid g2 bst-grid">
+    <div class="card dark bst-left">
+      <div class="code tiny-code bst-code">
+<code class="kw">import</code> math
+
+<code class="kw">class</code> <code class="cls">BSTNode</code>:
+    <code class="kw">def</code> <code class="fn">__init__</code>(self, key, value):
+        self.key = key
+        self.value = value
+        self.left = <code class="nm">None</code>   <code class="cm"># left child</code>
+        self.right = <code class="nm">None</code>  <code class="cm"># right child</code>
+        self.weight = <code class="st">1</code>    <code class="cm"># number of nodes in subtree</code>
+
+    <code class="kw">def</code> <code class="fn">get</code>(self, key):
+        <code class="cm"># 1) self.key == key: return self</code>
+        <code class="kw">if</code> self.key == key:
+            <code class="kw">return</code> self
+        
+        <code class="cm"># 2) self.key > key : search left subtree</code>
+        <code class="kw">if</code> self.key &gt; key:
+            <code class="kw">if</code> self.left:
+                <code class="kw">return</code> self.left.<code class="fn">get</code>(key)
+        
+        <code class="cm"># 3) self.key < key : search right subtree</code>
+        <code class="kw">if</code> self.key &lt; key:
+            <code class="kw">if</code> self.right:
+                <code class="kw">return</code> self.right.<code class="fn">get</code>(key)
+
+        <code class="kw">raise</code> <code class="cls">KeyError</code>(
+            <code class="st">"key {} is not in tree"</code>.format(key))
+</div>
+      <div class="callout bst-callout">
+        The search goes left when the key is smaller and right when it is larger.
+      </div>
+
+      <div class="bst-note">
+        Try searching for <b>7</b>. The path should be 8 → 3 → 6 → 7.
+      </div>
+    </div>
+
+    <div class="card blue bst-right">
+      <div class="bst-status-row">
+        <div class="bst-pill" id="bst2Mode">Search for 7</div>
+        <div class="bst-pill soft" id="bst2Step">Step 0 / 4</div>
+      </div>
+
+      <div class="bst-tree-wrap">
+        <svg class="bst-tree" viewBox="0 0 860 420" preserveAspectRatio="xMidYMid meet">
+          <line id="bst2_e1" class="bst-edge" x1="430" y1="60" x2="305" y2="150"></line>
+          <line id="bst2_e2" class="bst-edge" x1="430" y1="60" x2="555" y2="150"></line>
+          <line id="bst2_e3" class="bst-edge" x1="305" y1="150" x2="220" y2="245"></line>
+          <line id="bst2_e4" class="bst-edge" x1="305" y1="150" x2="385" y2="245"></line>
+          <line id="bst2_e5" class="bst-edge" x1="385" y1="245" x2="330" y2="335"></line>
+          <line id="bst2_e6" class="bst-edge" x1="385" y1="245" x2="445" y2="335"></line>
+          <line id="bst2_e7" class="bst-edge" x1="555" y1="150" x2="640" y2="245"></line>
+
+          <g id="bst2_n8" class="bst-node"><circle cx="430" cy="60" r="40"></circle><text x="430" y="60" style="font-size: 32px;">8</text></g>
+          <g id="bst2_n3" class="bst-node"><circle cx="305" cy="150" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="305" y="150" style="font-size: 32px;">3</text></g>
+          <g id="bst2_n10" class="bst-node"><circle cx="555" cy="150" r="40"></circle><text x="555" y="150" style="font-size: 32px;">10</text></g>
+          <g id="bst2_n1" class="bst-node"><circle cx="220" cy="245" r="40"></circle><text x="220" y="245" style="font-size: 32px;">1</text></g>
+          <g id="bst2_n6" class="bst-node"><circle cx="385" cy="245" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="385" y="245" style="font-size: 32px;">6</text></g>
+          <g id="bst2_n4" class="bst-node"><circle cx="330" cy="335" r="40"></circle><text x="330" y="335" style="font-size: 32px;">4</text></g>
+          <g id="bst2_n7" class="bst-node"><circle cx="445" cy="335" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="445" y="335" style="font-size: 32px;">7</text></g>
+          <g id="bst2_n14" class="bst-node"><circle cx="640" cy="245" r="40"></circle><text x="640" y="245" style="font-size: 32px;">14</text></g>
+        </svg>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="bst-toggle" data-action="next">Next step</button>
+        <button class="bst-toggle" data-action="reset">Reset</button>
+      </div>
+
+      <div class="bst-note" id="bst2Out">
+        Compare the key to the current node, then move left or right.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-slide[data-title="BST get"]');
+      if (!slide) return;
+
+      const path = ['bst2_n8','bst2_n3','bst2_n6','bst2_n7'];
+      const edges = ['bst2_e1','bst2_e4','bst2_e6'];
+      let step = 0;
+
+      const byId = (id) => slide.querySelector('#' + id);
+
+      function clearMarks() {
+        path.forEach(id => byId(id)?.classList.remove('dim','current','done','target'));
+        ['bst2_e1','bst2_e2','bst2_e3','bst2_e4','bst2_e5','bst2_e6','bst2_e7'].forEach(id => byId(id)?.classList.remove('dim','active'));
+      }
+
+      function render() {
+        clearMarks();
+        const out = byId('bst2Out');
+        const stepLbl = byId('bst2Step');
+        if (stepLbl) stepLbl.textContent = `Step ${Math.min(step, path.length)} / ${path.length}`;
+
+        path.forEach((id, i) => {
+          const n = byId(id);
+          if (!n) return;
+          if (i < step) n.classList.add('done');
+          else if (i === step) n.classList.add('current');
+          else n.classList.add('dim');
+        });
+
+        edges.forEach(id => byId(id)?.classList.add('active'));
+        ['bst2_e2','bst2_e3','bst2_e5','bst2_e7'].forEach(id => byId(id)?.classList.add('dim'));
+
+        const messages = [
+          'Start at 8.',
+          '7 is smaller than 8, so go left to 3.',
+          '7 is larger than 3, so go right to 6.',
+          '7 is larger than 6, so go right to 7. Found it!'
+        ];
+
+        if (out) out.textContent = messages[Math.min(step, messages.length - 1)];
+      }
+
+      slide.querySelector('[data-action="next"]').addEventListener('click', () => {
+        if (step < path.length - 1) step += 1;
+        render();
+      });
+      slide.querySelector('[data-action="reset"]').addEventListener('click', () => {
+        step = 0;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 3: PUT -->
+<!-- ===================================================== -->
+<section class="slide bst-slide" data-title="BST put">
+  <div class="topline">
+    <span class="badge">Operations</span>
+    <span>PUT</span>
+  </div>
+
+  <h3>put(key, value) searches for the right place, then inserts a new node.</h3>
+
+  <div class="grid g2 bst-grid">
+    <div class="card dark bst-left">
+      <div class="code tiny-code bst-code">
+<code class="kw">def</code> <code class="fn">put</code>(self, key, value, parent=<code class="nm">None</code>):
+    <code class="kw">if</code> self.key == key:
+        self.value = value
+
+    <code class="kw">elif</code> self.key &gt; key:  <code class="cm"># search left</code>
+        <code class="kw">if</code> self.left:
+            self.left.<code class="fn">put</code>(key, value, parent=self)
+        <code class="kw">else</code>:
+            self.left = <code class="cls">BSTNode</code>(key, value)
+
+    <code class="kw">elif</code> self.key &lt; key:  <code class="cm"># search right</code>
+        <code class="kw">if</code> self.right:
+            self.right.<code class="fn">put</code>(key, value, parent=self)
+        <code class="kw">else</code>:
+            self.right = <code class="cls">BSTNode</code>(key, value)
+</div>
+
+      <div class="callout bst-callout">
+        If the key already exists, update the value. Otherwise, insert a new leaf.
+      </div>
+
+      <div class="bst-note">
+        Try inserting <b>5</b>. The path is 8 → 3 → 6 → 4, then 5 becomes the right child of 4.
+      </div>
+    </div>
+
+    <div class="card blue bst-right">
+      <h3>Interactive insertion</h3>
+
+      <div class="bst-status-row">
+        <div class="bst-pill" id="bst3Mode">Insert 5</div>
+        <div class="bst-pill soft" id="bst3Step">Step 0 / 5</div>
+      </div>
+
+      <div class="bst-tree-wrap">
+        <svg class="bst-tree" viewBox="0 0 900 460" preserveAspectRatio="xMidYMid meet">
+          <line id="bst3_e1" class="bst-edge" x1="450" y1="60" x2="320" y2="150"></line>
+          <line id="bst3_e2" class="bst-edge" x1="450" y1="60" x2="580" y2="150"></line>
+          <line id="bst3_e3" class="bst-edge" x1="320" y1="150" x2="230" y2="250"></line>
+          <line id="bst3_e4" class="bst-edge" x1="320" y1="150" x2="405" y2="250"></line>
+          <line id="bst3_e5" class="bst-edge" x1="405" y1="250" x2="350" y2="350"></line>
+          <line id="bst3_e6" class="bst-edge" x1="405" y1="250" x2="465" y2="350"></line>
+          <line id="bst3_e7" class="bst-edge" x1="580" y1="150" x2="675" y2="250"></line>
+
+          <line id="bst3_e8" class="bst-edge" x1="350" y1="350" x2="405" y2="400" opacity="0"></line>
+
+          <g id="bst3_n8" class="bst-node"><circle cx="450" cy="60" r="40"></circle><text x="450" y="60"  style="font-size: 32px;">8</text></g>
+          <g id="bst3_n3" class="bst-node"><circle cx="320" cy="150" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="320" y="150"  style="font-size: 32px;">3</text></g>
+          <g id="bst3_n10" class="bst-node"><circle cx="580" cy="150" r="40"></circle><text x="580" y="150" style="font-size: 32px;">10</text></g>
+          <g id="bst3_n1" class="bst-node"><circle cx="230" cy="250" r="40"></circle><text x="230" y="250" style="font-size: 32px;">1</text></g>
+          <g id="bst3_n6" class="bst-node"><circle cx="405" cy="250" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="405" y="250" style="font-size: 32px;">6</text></g>
+          <g id="bst3_n4" class="bst-node"><circle cx="350" cy="350" r="40" style="fill:#f7e138; stroke:#132127; stroke-width:5;"></circle><text x="350" y="350" style="font-size: 32px;">4</text></g>
+          <g id="bst3_n7" class="bst-node"><circle cx="465" cy="350" r="40"></circle><text x="465" y="350" style="font-size: 32px;">7</text></g>
+          <g id="bst3_n14" class="bst-node"><circle cx="675" cy="250" r="40"></circle><text x="675" y="250" style="font-size: 32px;">14</text></g>
+
+          <g id="bst3_n5" class="bst-node" style="opacity:0;">
+            <circle cx="405" cy="410" r="30"></circle>
+            <text x="405" y="410" style="font-size: 32px;">5</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="bst-toggle" data-action="next">Next step</button>
+        <button class="bst-toggle" data-action="reset">Reset</button>
+      </div>
+
+      <div class="bst-note" id="bst3Out">
+        Compare the key with the current node, then move down the tree.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-slide[data-title="BST put"]');
+      if (!slide) return;
+
+      const path = ['bst3_n8','bst3_n3','bst3_n6','bst3_n4','bst3_n5'];
+      const edges = ['bst3_e1','bst3_e4','bst3_e5','bst3_e8'];
+      let step = 0;
+      const byId = (id) => slide.querySelector('#' + id);
+
+      function clearMarks() {
+        ['bst3_n8','bst3_n3','bst3_n10','bst3_n1','bst3_n6','bst3_n4','bst3_n7','bst3_n14','bst3_n5'].forEach(id => byId(id)?.classList.remove('dim','current','done'));
+        ['bst3_e1','bst3_e2','bst3_e3','bst3_e4','bst3_e5','bst3_e6','bst3_e7','bst3_e8'].forEach(id => byId(id)?.classList.remove('dim','active'));
+      }
+
+      function render() {
+        clearMarks();
+        const out = byId('bst3Out');
+        const stepLbl = byId('bst3Step');
+        if (stepLbl) stepLbl.textContent = `Step ${Math.min(step, path.length)} / ${path.length}`;
+
+        const inserted = byId('bst3_n5');
+        const insertedEdge = byId('bst3_e8');
+        if (inserted) inserted.style.opacity = step >= 4 ? '1' : '0';
+        if (insertedEdge) inserted.style.opacity = step >= 4 ? '1' : '0';
+
+        path.forEach((id, i) => {
+          const n = byId(id);
+          if (!n) return;
+          if (i < step) n.classList.add('done');
+          else if (i === step) n.classList.add('current');
+          else n.classList.add('dim');
+        });
+
+        edges.forEach(id => byId(id)?.classList.add('active'));
+        ['bst3_e2','bst3_e3','bst3_e6','bst3_e7'].forEach(id => byId(id)?.classList.add('dim'));
+
+        const msgs = [
+          'Start at 8.',
+          '5 is smaller than 8, so go left to 3.',
+          '5 is larger than 3, so go right to 6.',
+          '5 is smaller than 6, so go left to 4.',
+          '5 is larger than 4, so insert it as the right child of 4.'
+        ];
+        if (out) out.textContent = msgs[Math.min(step, msgs.length - 1)];
+      }
+
+      slide.querySelector('[data-action="next"]').addEventListener('click', () => {
+        if (step < path.length - 1) step += 1;
+        render();
+      });
+      slide.querySelector('[data-action="reset"]').addEventListener('click', () => {
+        step = 0;
+        render();
+      });
+
+      render();
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 4: REMOVE -->
+<!-- ===================================================== -->
+<section class="slide bst-slide" data-title="BST remove">
+  <div class="topline">
+    <span class="badge">Operations</span>
+    <span>REMOVE</span>
+  </div>
+
+  <h3>remove(key) has three cases: a leaf, one child, or two children.</h3>
+
+  <div class="grid g2 bst-grid">
+    <div class="card dark bst-left">
+      <div class="code tiny-code bst-code">
+<code class="kw">def</code> <code class="fn">_swapwith</code>(self, other):
+    <code class="cm"># Swap the key and value with another node</code>
+    self.key, other.key = other.key, self.key
+    self.value, other.value = other.value, self.value
+
+<code class="kw">def</code> <code class="fn">maxnode</code>(self):
+    <code class="cm"># Return the node with the largest key in this subtree</code>
+    <code class="kw">return</code> self.right.maxnode() <code class="kw">if</code> self.right <code class="kw">else</code> self
+
+<code class="kw">def</code> <code class="fn">remove</code>(self, key):
+    <code class="cm"># Case 1: the key is found at this node</code>
+    <code class="kw">if</code> key == self.key:
+        <code class="cm"># Case 1a: one child or no children</code>
+        <code class="kw">if</code> self.left <code class="kw">is</code> <code class="nm">None</code>: <code class="kw">return</code> self.right
+        <code class="kw">if</code> self.right <code class="kw">is</code> <code class="nm">None</code>: <code class="kw">return</code> self.left
+
+        <code class="cm"># Case 1b: two children</code>
+        <code class="cm"># Swap with the maximum node in the left subtree</code>
+        self._swapwith(self.left.maxnode())
+        <code class="cm"># Then remove the swapped key from the left subtree</code>
+        self.left = self.left.remove(key)
+
+    <code class="cm"># Case 2: search in the left subtree</code>
+    <code class="kw">elif</code> key &lt; self.key <code class="kw">and</code> self.left:
+        self.left = self.left.remove(key)
+
+    <code class="cm"># Case 3: search in the right subtree</code>
+    <code class="kw">elif</code> key &gt; self.key <code class="kw">and</code> self.right:
+        self.right = self.right.remove(key)
+
+    <code class="kw">else</code>:
+        <code class="kw">raise</code> <code class="cls">KeyError</code>(<code class="st">"key {} is not in tree"</code>.format(key))
+
+    <code class="kw">return</code> self
+</div>
+
+      <div class="callout bst-callout" id="bst4Text">
+If the node has two children, replace it with either the largest node in its left subtree or the smallest node in its right subtree.      </div>
+
+
+    </div>
+
+    <div class="card blue bst-right">
+      <h3>Remove cases</h3>
+
+      <div class="chips">
+        <button class="bst-toggle active" data-case="leaf">Leaf</button>
+        <button class="bst-toggle" data-case="one">One child</button>
+        <button class="bst-toggle" data-case="two">Two children</button>
+      </div>
+
+      <div class="bst-status-row">
+        <div class="bst-pill" id="bst4Mode">Leaf case</div>
+        <div class="bst-pill soft" id="bst4Step">Target selected</div>
+      </div>
+      <div class="bst-note" id="bst4Out">
+        Leaf case: remove 1 and simply delete that node.
+      </div>
+      <div class="bst-tree-wrap">
+        <svg class="bst-tree" viewBox="0 0 860 420" preserveAspectRatio="xMidYMid meet">
+          <line id="bst4_e1" class="bst-edge" x1="430" y1="60" x2="305" y2="150"></line>
+          <line id="bst4_e2" class="bst-edge" x1="430" y1="60" x2="555" y2="150"></line>
+          <line id="bst4_e3" class="bst-edge" x1="305" y1="150" x2="220" y2="245"></line>
+          <line id="bst4_e4" class="bst-edge" x1="305" y1="150" x2="385" y2="245"></line>
+          <line id="bst4_e5" class="bst-edge" x1="385" y1="245" x2="330" y2="335"></line>
+          <line id="bst4_e6" class="bst-edge" x1="385" y1="245" x2="445" y2="335"></line>
+          <line id="bst4_e7" class="bst-edge" x1="555" y1="150" x2="640" y2="245"></line>
+
+          <g id="bst4_n8" class="bst-node"><circle cx="430" cy="60" r="32"></circle><text x="430" y="60" style="font-size: 38px;">8</text></g>
+          <g id="bst4_n3" class="bst-node"><circle cx="305" cy="150" r="28"></circle><text x="305" y="150" style="font-size: 38px;">3</text></g>
+          <g id="bst4_n10" class="bst-node"><circle cx="555" cy="150" r="28"></circle><text x="555" y="150" style="font-size: 38px;">10</text></g>
+          <g id="bst4_n1" class="bst-node"><circle cx="220" cy="245" r="26"></circle><text x="220" y="245" style="font-size: 38px;">1</text></g>
+          <g id="bst4_n6" class="bst-node"><circle cx="385" cy="245" r="26"></circle><text x="385" y="245" style="font-size: 38px;">6</text></g>
+          <g id="bst4_n4" class="bst-node"><circle cx="330" cy="335" r="24"></circle><text x="330" y="335" style="font-size: 38px;">4</text></g>
+          <g id="bst4_n7" class="bst-node"><circle cx="445" cy="335" r="24"></circle><text x="445" y="335" style="font-size: 38px;">7</text></g>
+          <g id="bst4_n14" class="bst-node"><circle cx="640" cy="245" r="26"></circle><text x="640" y="245" style="font-size: 38px;">14</text></g>
+        </svg>
+      </div>
+
+      
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-slide[data-title="BST remove"]');
+      if (!slide) return;
+
+      const byId = (id) => slide.querySelector('#' + id);
+
+      const config = {
+        leaf: {
+          label: 'Leaf case',
+          text: 'Leaf case: remove 1 and simply delete that node.',
+          target: ['bst4_n1'],
+          dim: ['bst4_n10','bst4_n14']
+        },
+        one: {
+          label: 'One child case',
+          text: 'One child case: remove 10 and connect its child (14) directly to its parent.',
+          target: ['bst4_n10','bst4_n14'],
+          dim: ['bst4_n1']
+        },
+        two: {
+          label: 'Two children case',
+          text: 'Two children case: remove 3, replace it with its in-order successor, then remove that successor.',
+          target: ['bst4_n3','bst4_n4'],
+          dim: ['bst4_n10','bst4_n14']
+        }
+      };
+
+      function clearMarks() {
+        ['bst4_n8','bst4_n3','bst4_n10','bst4_n1','bst4_n6','bst4_n4','bst4_n7','bst4_n14'].forEach(id => byId(id)?.classList.remove('dim','current','done','target'));
+        ['bst4_e1','bst4_e2','bst4_e3','bst4_e4','bst4_e5','bst4_e6','bst4_e7'].forEach(id => byId(id)?.classList.remove('dim','active'));
+      }
+
+      function apply(mode) {
+        clearMarks();
+        slide.querySelectorAll('[data-case]').forEach(b => b.classList.remove('active'));
+        const btn = slide.querySelector(`[data-case="${mode}"]`);
+        if (btn) btn.classList.add('active');
+
+        const cfg = config[mode];
+        if (!cfg) return;
+
+        byId('bst4Mode').textContent = cfg.label;
+        byId('bst4Out').textContent = cfg.text;
+
+        ['bst4_n8','bst4_n3','bst4_n10','bst4_n1','bst4_n6','bst4_n4','bst4_n7','bst4_n14'].forEach(id => byId(id)?.classList.add('done'));
+        ['bst4_e1','bst4_e2','bst4_e3','bst4_e4','bst4_e5','bst4_e6','bst4_e7'].forEach(id => byId(id)?.classList.add('active'));
+
+        cfg.dim.forEach(id => byId(id)?.classList.add('dim'));
+        cfg.target.forEach(id => byId(id)?.classList.add('target'));
+
+        if (mode === 'one') byId('bst4_n14')?.classList.add('target');
+        if (mode === 'two') byId('bst4_n6')?.classList.add('target');
+      }
+
+      slide.querySelectorAll('[data-case]').forEach(btn => {
+        btn.addEventListener('click', () => apply(btn.dataset.case));
+      });
+
+      apply('leaf');
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 5: COMPLEXITY -->
+<!-- ===================================================== -->
+<section class="slide bst-slide" data-title="BST complexity">
+  <div class="topline">
+    <span class="badge">Analysis</span>
+    <span>TIME COMPLEXITY</span>
+  </div>
+
+  <h2>BST operations - Time complexity</h2>
+  <div class="grid g2 bst-grid">
+    <div class="card blue bst-left">
+      <p><b>In a BST, get, put, and remove time complexity all depend on the height of the tree.</b></p>
+      <h3>Complexity summary</h3>
+
+      <table class="bst-table">
+        <tr>
+          <th>Operation</th>
+          <th>Balanced BST</th>
+          <th>Skewed BST</th>
+        </tr>
+        <tr>
+          <td style="color: #0d2433;"><b>get</b></td>
+          <td style="color: #0d2433;">O(log n)</td>
+          <td style="color: #0d2433;">O(n)</td>
+        </tr>
+        <tr>
+          <td style="color: #0d2433;"><b>put</b></td>
+          <td style="color: #0d2433;">O(log n)</td>
+          <td style="color: #0d2433;">O(n)</td>
+        </tr>
+        <tr>
+          <td style="color: #0d2433;"><b>remove</b></td>
+          <td style="color: #0d2433;">O(log n)</td>
+          <td style="color: #0d2433;">O(n)</td>
+        </tr>
+      </table>
+
+      <div class="callout bst-callout" id="bst5Callout">
+        When the tree is balanced, the height stays small, so each operation finishes faster.
+      </div>
+      <div class="bst-note" id="bst5Out">
+        A balanced tree keeps the height close to log n.
+      </div>
+    </div>
+
+    <div class="card dark bst-right">
+      <h3>Why height matters</h3>
+
+      
+      <div class="bst-compare">
+        <div class="bst-mini">
+          <div class="bst-mini-title">Balanced</div>
+          <div class="bst-tree-wrap" style="min-height:180px;">
+            <svg class="bst-tree" viewBox="0 0 300 220" preserveAspectRatio="xMidYMid meet">
+              <line class="bst-edge active" x1="150" y1="35" x2="85" y2="105"></line>
+              <line class="bst-edge active" x1="150" y1="35" x2="215" y2="105"></line>
+              <line class="bst-edge active" x1="85" y1="105" x2="55" y2="175"></line>
+              <line class="bst-edge active" x1="85" y1="105" x2="115" y2="175"></line>
+              <line class="bst-edge active" x1="215" y1="105" x2="255" y2="175"></line>
+
+              <g class="bst-node done"><circle cx="150" cy="35" r="22"></circle><text x="150" y="35">8</text></g>
+              <g class="bst-node done"><circle cx="85" cy="105" r="18"></circle><text x="85" y="105">3</text></g>
+              <g class="bst-node done"><circle cx="215" cy="105" r="18"></circle><text x="215" y="105">10</text></g>
+              <g class="bst-node done"><circle cx="55" cy="175" r="16"></circle><text x="55" y="175">1</text></g>
+              <g class="bst-node done"><circle cx="115" cy="175" r="16"></circle><text x="115" y="175">6</text></g>
+              <g class="bst-node done"><circle cx="255" cy="175" r="16"></circle><text x="255" y="175">20</text></g>
+            </svg>
+          </div>
+        </div>
+
+        <div class="bst-mini">
+          <div class="bst-mini-title">Skewed</div>
+          <div class="bst-tree-wrap" style="min-height:260px;">
+            <svg class="bst-tree" viewBox="0 0 320 360" preserveAspectRatio="xMidYMid meet">
+
+              <!-- Edges -->
+              <line class="bst-edge active" x1="80" y1="35"  x2="80" y2="85"></line>
+              <line class="bst-edge active" x1="80" y1="85"  x2="80" y2="135"></line>
+              <line class="bst-edge active" x1="80" y1="135" x2="80" y2="185"></line>
+              <line class="bst-edge active" x1="80" y1="185" x2="80" y2="235"></line>
+              <line class="bst-edge active" x1="80" y1="235" x2="80" y2="285"></line>
+
+              <!-- Nodes -->
+              <g class="bst-node done">
+                <circle cx="80" cy="35" r="22"></circle>
+                <text x="80" y="35">1</text>
+              </g>
+
+              <g class="bst-node done">
+                <circle cx="80" cy="85" r="20"></circle>
+                <text x="80" y="85">3</text>
+              </g>
+
+              <g class="bst-node done">
+                <circle cx="80" cy="135" r="20"></circle>
+                <text x="80" y="135">6</text>
+              </g>
+
+              <g class="bst-node done">
+                <circle cx="80" cy="185" r="20"></circle>
+                <text x="80" y="185">8</text>
+              </g>
+
+              <g class="bst-node done">
+                <circle cx="80" cy="235" r="20"></circle>
+                <text x="80" y="235">10</text>
+              </g>
+
+              <g class="bst-node done">
+                <circle cx="80" cy="285" r="20"></circle>
+                <text x="80" y="285">20</text>
+              </g>
+
+            </svg>
+          </div> <!-- class="bst-tree-wrap"-->
+        </div> <!-- class="bst-mini"-->
+      </div> <!-- class="bst-compare"-->
+    </div> <!-- class="card dark bst-right"-->
+
+  </div> <!-- class="grid g2 bst-grid">-->
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-slide[data-title="BST complexity"]');
+      if (!slide) return;
+
+      const byId = (id) => slide.querySelector('#' + id);
+      let mode = 'balanced';
+
+      function apply() {
+        if (mode === 'balanced') {
+          byId('bst5Mode').textContent = 'Balanced tree';
+          byId('bst5Height').textContent = 'Height ≈ log n';
+          byId('bst5Out').textContent = 'A balanced tree keeps the height close to log n, so get, put, and remove are faster.';
+          byId('bst5Callout').textContent = 'When the tree is balanced, the height stays small, so each operation finishes faster.';
+        } else {
+          byId('bst5Mode').textContent = 'Skewed tree';
+          byId('bst5Height').textContent = 'Height ≈ n';
+          byId('bst5Out').textContent = 'When the tree becomes skewed, its height can grow to n, and operations slow down.';
+          byId('bst5Callout').textContent = 'A skewed tree behaves more like a linked list, so the search path becomes long.';
+        }
+      }
+
+      slide.querySelectorAll('[data-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slide.querySelectorAll('[data-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.mode;
+          apply();
+        });
+      });
+
+      apply();
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 6: BALANCING -->
+<!-- ===================================================== -->
+
+<!-- -->
+
+<section class="slide bst-balance-slide" data-title="BST balance">
+  <div class="topline">
+    <span class="badge">Improvement</span>
+    <span>BALANCING THE TREE</span>
+  </div>
+
+  <h2>Balancing the tree</h2>
+
+  <div class="grid g2 bst-grid">
+    <div class="card blue bst-left">
+      <h3>How to improve performance</h3>
+      <p>Balancing the tree keeps the height small and preserves fast operations.</p>
+      <p>
+        If a BST grows in a straight line, the height becomes large and the tree slows down.
+      </p>
+      <p>
+        Balanced trees use restructuring, such as <b>rotations</b>, to keep the height close to <b>log n</b>.
+      </p>
+
+      <div class="callout bst-callout">
+        Balanced trees such keep get, put, and remove near O(log n).
+      </div>
+
+      <div class="bst-note">
+        In other words, the tree shape matters as much as the code that searches it.
+      </div>
+    </div>
+
+    <div class="card dark bst-right">
+      <h3>Before and after a rotation</h3>
+
+      <div class="chips">
+        <button class="bst-toggle active" type="button" data-balance-mode="before">Before rotation</button>
+        <button class="bst-toggle" type="button" data-balance-mode="after">After rotation</button>
+      </div>
+
+      <div class="bst-status-row">
+        <div class="bst-pill" id="bstbal_mode">Unbalanced tree</div>
+        <div class="bst-pill soft" id="bstbal_hint">Long search paths</div>
+      </div>
+
+      <div class="bst-tree-wrap">
+        <svg class="bst-tree" viewBox="0 0 860 420" preserveAspectRatio="xMidYMid meet">
+          <g id="bstbal_before_group">
+            <line class="bst-edge active" x1="240" y1="50" x2="240" y2="120"></line>
+            <line class="bst-edge active" x1="240" y1="120" x2="240" y2="190"></line>
+            <line class="bst-edge active" x1="240" y1="190" x2="240" y2="260"></line>
+            <line class="bst-edge active" x1="240" y1="260" x2="240" y2="330"></line>
+
+            <g class="bst-node done"><circle cx="240" cy="50" r="28"></circle><text x="240" y="50">30</text></g>
+            <g class="bst-node done"><circle cx="240" cy="120" r="24"></circle><text x="240" y="120">20</text></g>
+            <g class="bst-node done"><circle cx="240" cy="190" r="24"></circle><text x="240" y="190">10</text></g>
+            <g class="bst-node done"><circle cx="240" cy="260" r="22"></circle><text x="240" y="260">5</text></g>
+            <g class="bst-node done"><circle cx="240" cy="330" r="22"></circle><text x="240" y="330">1</text></g>
+          </g>
+
+          <g id="bstbal_after_group" style="display:none;">
+            <line class="bst-edge active" x1="430" y1="90" x2="330" y2="170"></line>
+            <line class="bst-edge active" x1="430" y1="90" x2="530" y2="170"></line>
+            <line class="bst-edge active" x1="330" y1="170" x2="290" y2="250"></line>
+            <line class="bst-edge active" x1="530" y1="170" x2="570" y2="250"></line>
+
+            <g class="bst-node done"><circle cx="430" cy="90" r="30"></circle><text x="430" y="90">10</text></g>
+            <g class="bst-node done"><circle cx="330" cy="170" r="24"></circle><text x="330" y="170">5</text></g>
+            <g class="bst-node done"><circle cx="530" cy="170" r="24"></circle><text x="530" y="170">20</text></g>
+            <g class="bst-node done"><circle cx="290" cy="250" r="22"></circle><text x="290" y="250">1</text></g>
+            <g class="bst-node done"><circle cx="570" cy="250" r="22"></circle><text x="570" y="250">30</text></g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="bst-note" id="bstbal_out">
+        Rotations change the shape of the tree without breaking the BST order.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bst-balance-slide { overflow: hidden; }
+
+    .bst-balance-wrap{
+      width:100%;
+      min-height:280px;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      overflow:hidden;
+    }
+
+    .bst-balance-svg{
+      width:min(100%, 760px);
+      height:auto;
+      transform:translateY(-10px);
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.bst-balance-slide');
+      if (!slide) return;
+
+      const beforeGroup = slide.querySelector('#bstbal_before_group');
+      const afterGroup = slide.querySelector('#bstbal_after_group');
+      const modeLabel = slide.querySelector('#bstbal_mode');
+      const hintLabel = slide.querySelector('#bstbal_hint');
+      const outLabel = slide.querySelector('#bstbal_out');
+
+      let mode = 'before';
+
+      function applyMode() {
+        if (mode === 'before') {
+          beforeGroup.style.display = '';
+          afterGroup.style.display = 'none';
+          modeLabel.textContent = 'Unbalanced tree';
+          hintLabel.textContent = 'Long search paths';
+          outLabel.textContent = 'A rotation can reduce the height of the tree and make future searches faster.';
+        } else {
+          beforeGroup.style.display = 'none';
+          afterGroup.style.display = '';
+          modeLabel.textContent = 'Balanced tree';
+          hintLabel.textContent = 'Short search paths';
+          outLabel.textContent = 'After balancing, the tree stays shallower, so get, put, and remove remain closer to O(log n).';
+        }
+      }
+
+      slide.querySelectorAll('[data-balance-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          slide.querySelectorAll('[data-balance-mode]').forEach(b => b.classList.remove('active'));
+          btn.classList.add('active');
+          mode = btn.dataset.balanceMode;
+          applyMode();
+        });
+      });
+
+      applyMode();
+    })();
+  </script>
+</section>
+<!-- end -->
+
+
+<!-- Balance -->
+
+<style>
+  .rotx-trigger-slide,
+  .rotx-right-slide,
+  .rotx-left-slide{
+    overflow:hidden;
+  }
+
+  .rotx-trigger-slide h2,
+  .rotx-right-slide h2,
+  .rotx-left-slide h2{
+    font-size:clamp(42px,5vw,72px);
+    line-height:.95;
+    margin:10px 0 16px;
+    text-wrap:balance;
+  }
+
+  .rotx-grid{
+    gap:16px;
+    align-items:stretch;
+    min-height:520px;
+  }
+
+  .rotx-left,
+  .rotx-right{
+    padding:16px 18px;
+    min-height:0;
+  }
+
+  .rotx-code{
+    margin-top:10px;
+    font-size:15px;
+    line-height:1.42;
+    white-space:pre-wrap;
+  }
+
+  .rotx-code .kw{color:#ff7bd1; font-weight:900;}
+  .rotx-code .fn{color:#ffd166; font-weight:900;}
+  .rotx-code .cls{color:#6fded2; font-weight:900;}
+  .rotx-code .nm{color:#ff8a7a; font-weight:900;}
+  .rotx-code .cm{color:#8db7c8; font-style:italic;}
+  .rotx-code .st{color:#fca5a5;}
+
+  .rotx-callout{
+    margin-top:14px;
+    color:#102332;
+    background:#fff7d0;
+    font-size:16px;
+    line-height:1.3;
+  }
+
+  .rotx-note{
+    margin-top:14px;
+    padding:12px 14px;
+    border-left:6px solid var(--yellow);
+    border-radius:14px;
+    background:rgba(4, 208, 219, 0.825);
+    color:#000c11;
+    font-size:15px;
+    line-height:1.3;
+  }
+
+  .rotx-toggle{
+    padding:11px 16px;
+    border-radius:999px;
+    border:2px solid rgba(15, 93, 102, .35);
+    background:#ffffff;
+    color:#1b2f3a;
+    font-weight:900;
+    box-shadow:0 10px 18px rgba(0,0,0,.10);
+    cursor:pointer;
+    transition:transform .18s ease, background .18s ease, color .18s ease, border-color .18s ease;
+  }
+  .rotx-toggle:hover{
+    transform:translateY(-1px);
+    border-color:var(--teal);
+  }
+  .rotx-toggle.active{
+    background:linear-gradient(90deg,var(--teal),var(--yellow));
+    color:#071421;
+    border-color:transparent;
+  }
+
+  .rotx-status-row{
+    display:flex;
+    gap:10px;
+    flex-wrap:wrap;
+    align-items:center;
+    margin:10px 0 12px;
+  }
+  .rotx-pill{
+    border-radius:999px;
+    padding:8px 14px;
+    background:linear-gradient(90deg,var(--teal),var(--cyan));
+    color:#071421;
+    font-weight:950;
+    font-size:14px;
+    box-shadow:0 12px 20px rgba(0,0,0,.18);
+  }
+  .rotx-pill.soft{
+    background:rgba(255,255,255,.10);
+    color:#dffaff;
+    border:1px solid rgba(255,255,255,.14);
+    box-shadow:none;
+  }
+
+  .rotx-tree-wrap{
+    width:100%;
+    min-height:320px;
+    border-radius:22px;
+    background:rgba(255,255,255,.06);
+    display:flex;
+    justify-content:center;
+    align-items:flex-start;
+    overflow:hidden;
+    margin-top:8px;
+  }
+  .rotx-svg{
+    width:min(100%, 760px);
+    height:auto;
+    max-height:100%;
+  }
+
+  .rotx-edge{
+    stroke:#5a5a5a;
+    stroke-width:4;
+    stroke-linecap:round;
+    transition:stroke .22s ease, stroke-width .22s ease, opacity .22s ease;
+  }
+  .rotx-edge.active{
+    stroke:var(--yellow);
+    stroke-width:6;
+    opacity:1;
+  }
+
+  .rotx-node circle{
+    fill:#ffffff;
+    stroke:#ffffff;
+    stroke-width:4;
+    transition:fill .22s ease, stroke .22s ease, opacity .22s ease, transform .22s ease;
+    filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+    transform-origin:center;
+  }
+  .rotx-node text{
+    font-size:28px;
+    font-weight:950;
+    fill:#071421;
+    text-anchor:middle;
+    dominant-baseline:middle;
+    pointer-events:none;
+  }
+
+  .rotx-node.root circle{fill:#e7ffe9; stroke:#73e2a7;}
+  .rotx-node.alpha circle{fill:#e9fbff; stroke:#65d8ff;}
+  .rotx-node.beta circle{fill:#fff1c7; stroke:#ffd166;}
+  .rotx-node.gamma circle{fill:#ffe6df; stroke:#ff6f61;}
+
+  .rotx-node.current circle{
+    fill:#ffd166;
+    stroke:#ffd166;
+    stroke-width:6;
+    transform:scale(1.06);
+  }
+  .rotx-node.done circle{
+    fill:#73e2a7;
+    stroke:#73e2a7;
+    stroke-width:5;
+  }
+  .rotx-node.dim{
+    opacity:.22;
+  }
+
+  @media (max-width:1100px){
+    .rotx-grid{
+      grid-template-columns:1fr;
+      min-height:unset;
+    }
+    .rotx-tree-wrap{
+      min-height:280px;
+    }
+  }
+</style>
+
+<section class="slide rotx-trigger-slide" data-title="Rotation trigger">
+  <div class="topline">
+    <span class="badge">Improvement</span>
+    <span>WHEN TO ROTATE</span>
+  </div>
+
+  <h2>Rotations</h2>
+
+  <div class="grid g2 rotx-grid">
+    <div class="card blue rotx-left">
+      <h3>How the code decides</h3>
+
+      <div class="code tiny-code rotx-code">
+<code class="kw">def</code> <code class="fn">put</code>(self, key, value, parent=<code class="nm">None</code>):
+    <code class="kw">if</code> self.key == key:
+        self.value = value
+
+    <code class="kw">elif</code> self.key &gt; key:  <code class="cm"># search left</code>
+        <code class="kw">if</code> self.left:
+            self.left.<code class="fn">put</code>(key, value, parent=self)
+        <code class="kw">else</code>:
+            self.left = <code class="cls">BSTNode</code>(key, value)
+
+    <code class="kw">elif</code> self.key &lt; key:  <code class="cm"># search right</code>
+        <code class="kw">if</code> self.right:
+            self.right.<code class="fn">put</code>(key, value, parent=self)
+        <code class="kw">else</code>:
+            self.right = <code class="cls">BSTNode</code>(key, value)
+
+    <code class="cm"># update weights to keep track of any new nodes</code>
+    left_w, right_w = self.<code class="fn">update_weight</code>()
+
+    <code class="cm"># rotate if 1 child is 4x heavier than the other</code>
+    <code class="kw">if</code> (max(left_w, right_w) + <code class="st">1</code>) / (min(left_w, right_w) + <code class="st">1</code>) &gt;= <code class="st">4</code>:
+        <code class="kw">if</code> left_w &gt; right_w:
+            <code class="kw">return</code> self.<code class="fn">rotate_right</code>(parent)
+        <code class="kw">else</code>:
+            <code class="kw">return</code> self.<code class="fn">rotate_left</code>(parent)
+
+    <code class="kw">return</code> self
+
+<code class="kw">def</code> <code class="fn">update_weight</code>(self):
+    left_w = self.left.weight <code class="kw">if</code> self.left <code class="kw">else</code> <code class="st">0</code>
+    right_w = self.right.weight <code class="kw">if</code> self.right <code class="kw">else</code> <code class="st">0</code>
+    self.weight = left_w + right_w + <code class="st">1</code>
+    <code class="kw">return</code> left_w, right_w
+      </div>
+
+      <div class="callout rotx-callout">
+        If one side becomes 4 times heavier, the node rotates toward the heavy side.
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="rotx-toggle active" type="button" data-rotx-trigger="balanced">Balanced</button>
+        <button class="rotx-toggle" type="button" data-rotx-trigger="left">Left-heavy</button>
+        <button class="rotx-toggle" type="button" data-rotx-trigger="right">Right-heavy</button>
+      </div>
+
+      <div class="rotx-note" id="rtx1Out">
+        A balanced node keeps similar weight on both sides.
+      </div>
+    </div>
+
+    <div class="card dark rotx-right">
+      <h3>Weight check</h3>
+
+      <div class="rotx-status-row">
+        <div class="rotx-pill" id="rtx1Mode">Balanced</div>
+        <div class="rotx-pill soft" id="rtx1Hint">No rotation needed</div>
+      </div>
+
+      <div class="rotx-status-row">
+        <div class="rotx-pill soft" id="rtx1Ratio">left_w = 2, right_w = 2</div>
+      </div>
+
+      <div class="rotx-tree-wrap">
+        <svg class="rotx-svg" viewBox="0 0 760 360" preserveAspectRatio="xMidYMid meet">
+          <g id="rtx1_balanced">
+            <line class="rotx-edge active" x1="380" y1="65" x2="280" y2="150"></line>
+            <line class="rotx-edge active" x1="380" y1="65" x2="480" y2="150"></line>
+            <line class="rotx-edge active" x1="280" y1="150" x2="230" y2="250"></line>
+            <line class="rotx-edge active" x1="480" y1="150" x2="530" y2="250"></line>
+
+            <g class="rotx-node root"><circle cx="380" cy="65" r="30"></circle><text x="380" y="65">10</text></g>
+            <g class="rotx-node alpha"><circle cx="280" cy="150" r="26"></circle><text x="280" y="150">5</text></g>
+            <g class="rotx-node gamma"><circle cx="480" cy="150" r="26"></circle><text x="480" y="150">20</text></g>
+            <g class="rotx-node beta"><circle cx="230" cy="250" r="22"></circle><text x="230" y="250">1</text></g>
+            <g class="rotx-node beta"><circle cx="530" cy="250" r="22"></circle><text x="530" y="250">30</text></g>
+          </g>
+
+          <g id="rtx1_left" style="display:none;">
+            <line class="rotx-edge active" x1="380" y1="65" x2="380" y2="130"></line>
+            <line class="rotx-edge active" x1="380" y1="130" x2="380" y2="195"></line>
+            <line class="rotx-edge active" x1="380" y1="195" x2="380" y2="260"></line>
+            <line class="rotx-edge active" x1="380" y1="260" x2="380" y2="325"></line>
+
+            <g class="rotx-node root"><circle cx="380" cy="65" r="30"></circle><text x="380" y="65">30</text></g>
+            <g class="rotx-node alpha"><circle cx="380" cy="130" r="26"></circle><text x="380" y="130">20</text></g>
+            <g class="rotx-node beta"><circle cx="380" cy="195" r="26"></circle><text x="380" y="195">10</text></g>
+            <g class="rotx-node gamma"><circle cx="380" cy="260" r="22"></circle><text x="380" y="260">5</text></g>
+            <g class="rotx-node beta"><circle cx="380" cy="325" r="22"></circle><text x="380" y="325">1</text></g>
+          </g>
+
+          <g id="rtx1_right" style="display:none;">
+            <line class="rotx-edge active" x1="380" y1="65" x2="380" y2="130"></line>
+            <line class="rotx-edge active" x1="380" y1="130" x2="380" y2="195"></line>
+            <line class="rotx-edge active" x1="380" y1="195" x2="380" y2="260"></line>
+            <line class="rotx-edge active" x1="380" y1="260" x2="380" y2="325"></line>
+
+            <g class="rotx-node root"><circle cx="380" cy="65" r="30"></circle><text x="380" y="65">1</text></g>
+            <g class="rotx-node alpha"><circle cx="380" cy="130" r="26"></circle><text x="380" y="130">5</text></g>
+            <g class="rotx-node beta"><circle cx="380" cy="195" r="26"></circle><text x="380" y="195">10</text></g>
+            <g class="rotx-node gamma"><circle cx="380" cy="260" r="22"></circle><text x="380" y="260">20</text></g>
+            <g class="rotx-node beta"><circle cx="380" cy="325" r="22"></circle><text x="380" y="325">30</text></g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="rotx-note" id="rtx1OutRight">
+        Compare the weight on the left and right before deciding whether to rotate.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.rotx-trigger-slide');
+      if (!slide) return;
+
+      const groups = {
+        balanced: slide.querySelector('#rtx1_balanced'),
+        left: slide.querySelector('#rtx1_left'),
+        right: slide.querySelector('#rtx1_right')
+      };
+
+      const modeLabel = slide.querySelector('#rtx1Mode');
+      const hintLabel = slide.querySelector('#rtx1Hint');
+      const ratioLabel = slide.querySelector('#rtx1Ratio');
+      const outLabel = slide.querySelector('#rtx1Out');
+      const rightOut = slide.querySelector('#rtx1OutRight');
+
+      function apply(mode) {
+        Object.values(groups).forEach(g => { if (g) g.style.display = 'none'; });
+        if (groups[mode]) groups[mode].style.display = '';
+
+        slide.querySelectorAll('[data-rotx-trigger]').forEach(b => b.classList.remove('active'));
+        const btn = slide.querySelector(`[data-rotx-trigger="${mode}"]`);
+        if (btn) btn.classList.add('active');
+
+        if (mode === 'balanced') {
+          modeLabel.textContent = 'Balanced';
+          hintLabel.textContent = 'No rotation needed';
+          ratioLabel.textContent = 'left_w = 2, right_w = 2';
+          outLabel.textContent = 'A balanced node keeps similar weight on both sides.';
+          rightOut.textContent = 'If the two sides are similar, the node stays as is.';
+        } else if (mode === 'left') {
+          modeLabel.textContent = 'Left-heavy';
+          hintLabel.textContent = 'Rotate right';
+          ratioLabel.textContent = 'left_w = 4, right_w = 0';
+          outLabel.textContent = 'The left subtree is much heavier, so the node should rotate right.';
+          rightOut.textContent = 'A right rotation moves the left child up.';
+        } else {
+          modeLabel.textContent = 'Right-heavy';
+          hintLabel.textContent = 'Rotate left';
+          ratioLabel.textContent = 'left_w = 0, right_w = 4';
+          outLabel.textContent = 'The right subtree is much heavier, so the node should rotate left.';
+          rightOut.textContent = 'A left rotation moves the right child up.';
+        }
+      }
+
+      slide.querySelectorAll('[data-rotx-trigger]').forEach(btn => {
+        btn.addEventListener('click', () => apply(btn.dataset.rotxTrigger));
+      });
+
+      apply('balanced');
+    })();
+  </script>
+</section>
+
+<!-- left roration -->
+<section class="slide rotx-left-slide" data-title="Left rotation">
+  <div class="topline">
+    <span class="badge">Balance</span>
+    <span>LEFT ROTATION</span>
+  </div>
+
+  <h3>Left rotation moves the right child up and shortens the path.</h3>
+
+  <div class="grid g2 grow">
+    <div class="card blue rotx-left">
+      <div class="code tiny-code rotx-code">
+<code class="kw">def</code> <code class="fn">rotate_left</code>(self, parent):
+    <code class="cm"># self is A, and self.right is B</code>
+    old, new = self, self.right
+    old.right = new.left
+    new.left = old
+
+    old.<code class="fn">update_weight</code>()
+    new.<code class="fn">update_weight</code>()
+
+    <code class="kw">if</code> parent:
+        left_child = self.key &lt; parent.key
+        <code class="kw">if</code> left_child:
+            parent.left = new
+        <code class="kw">else</code>:
+            parent.right = new
+
+    <code class="kw">return</code> new
+      </div>
+
+      <!-- <div class="callout rotx-callout">
+        Left rotation is the mirror image of right rotation.
+      </div> -->
+
+      <div class="rotx-note">
+        Think of B moving up, A moving down to the left, and the middle subtree staying in between.
+      </div>
+    </div>
+
+    <div class="card dark rotx-right">
+      <h3>Before and after (Rotate left at A)</h3>
+
+      <div class="chips">
+        <button class="rotx-toggle active" type="button" data-lr-mode="before">Before rotation</button>
+        <button class="rotx-toggle" type="button" data-lr-mode="after">After rotation</button>
+      </div>
+
+      <div class="rotx-status-row">
+        <div class="rotx-pill" id="lrMode">Unbalanced</div>
+        <div class="rotx-pill soft" id="lrHint">A is too high</div>
+      </div>
+
+      <div class="rotx-tree-wrap">
+        <svg class="rotx-svg" viewBox="0 0 780 380" preserveAspectRatio="xMidYMid meet">
+          <g id="lr_before">
+            <line class="rotx-edge active" x1="420" y1="70" x2="300" y2="150"></line>
+            <line class="rotx-edge active" x1="420" y1="70" x2="540" y2="150"></line>
+            <line class="rotx-edge active" x1="540" y1="150" x2="500" y2="250"></line>
+            <line class="rotx-edge active" x1="540" y1="150" x2="590" y2="250"></line>
+
+            <g class="rotx-node root"><circle cx="420" cy="70" r="30"></circle><text x="420" y="70">A</text></g>
+            <g class="rotx-node alpha"><circle cx="300" cy="150" r="26"></circle><text x="300" y="150">X</text></g>
+            <g class="rotx-node gamma"><circle cx="540" cy="150" r="26"></circle><text x="540" y="150">B</text></g>
+            <g class="rotx-node beta"><circle cx="500" cy="250" r="22"></circle><text x="500" y="250">Y</text></g>
+            <g class="rotx-node gamma"><circle cx="590" cy="250" r="22"></circle><text x="590" y="250">Z</text></g>
+          </g>
+
+          <g id="lr_after" style="display:none;">
+            <line class="rotx-edge active" x1="420" y1="70" x2="300" y2="150"></line>
+            <line class="rotx-edge active" x1="420" y1="70" x2="540" y2="150"></line>
+            <line class="rotx-edge active" x1="300" y1="150" x2="250" y2="250"></line>
+            <line class="rotx-edge active" x1="300" y1="150" x2="360" y2="250"></line>
+
+            <g class="rotx-node root"><circle cx="420" cy="70" r="30"></circle><text x="420" y="70">B</text></g>
+            <g class="rotx-node alpha"><circle cx="300" cy="150" r="26"></circle><text x="300" y="150">A</text></g>
+            <g class="rotx-node gamma"><circle cx="540" cy="150" r="26"></circle><text x="540" y="150">Z</text></g>
+            <g class="rotx-node beta"><circle cx="250" cy="250" r="22"></circle><text x="250" y="250">X</text></g>
+            <g class="rotx-node gamma"><circle cx="360" cy="250" r="22"></circle><text x="360" y="250">Y</text></g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="rotx-note" id="lrOut">
+        In a left rotation, the right child moves up and the old root moves down to the left.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.rotx-left-slide');
+      if (!slide) return;
+
+      const before = slide.querySelector('#lr_before');
+      const after = slide.querySelector('#lr_after');
+      const modeLabel = slide.querySelector('#lrMode');
+      const hintLabel = slide.querySelector('#lrHint');
+      const outLabel = slide.querySelector('#lrOut');
+
+      function setMode(mode) {
+        slide.querySelectorAll('[data-lr-mode]').forEach(b => b.classList.remove('active'));
+        const btn = slide.querySelector(`[data-lr-mode="${mode}"]`);
+        if (btn) btn.classList.add('active');
+
+        if (mode === 'before') {
+          before.style.display = '';
+          after.style.display = 'none';
+          modeLabel.textContent = 'Unbalanced';
+          hintLabel.textContent = 'A is too high';
+          outLabel.textContent = 'In a left rotation, the right child moves up and the old root moves down to the left.';
+        } else {
+          before.style.display = 'none';
+          after.style.display = '';
+          modeLabel.textContent = 'Balanced';
+          hintLabel.textContent = 'Shorter path';
+          outLabel.textContent = 'After the rotation, the tree is shallower and the BST order stays the same.';
+        }
+      }
+
+      slide.querySelectorAll('[data-lr-mode]').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.lrMode));
+      });
+
+      setMode('before');
+    })();
+  </script>
+</section>
+<!-- end left rotation  -->
+
+<!-- right rotation -->
+<section class="slide rotx-right-slide" data-title="Right rotation">
+  <div class="topline">
+    <span class="badge">Balance</span>
+    <span>RIGHT ROTATION</span>
+  </div>
+
+  <h3>Right rotation moves the left child up and shortens the path.</h3>
+
+  <div class="grid g2 grow">
+    <div class="card blue rotx-left">
+      <div class="code tiny-code rotx-code">
+<code class="kw">def</code> <code class="fn">rotate_right</code>(self, parent):
+    <code class="cm"># self is B, and self.left is A</code>
+    old, new = self, self.left
+    old.left = new.right
+    new.right = old
+
+    old.<code class="fn">update_weight</code>()
+    new.<code class="fn">update_weight</code>()
+
+    <code class="kw">if</code> parent:
+        left_child = self.key &lt; parent.key
+        <code class="kw">if</code> left_child:
+            parent.left = new
+        <code class="kw">else</code>:
+            parent.right = new
+
+    <code class="kw">return</code> new
+      </div>
+
+      <div class="rotx-note">
+        Think of A moving up, B moving down to the right, and the middle subtree staying in between.
+      </div>
+    </div>
+
+    <div class="card dark rotx-right">
+      <h3>Before and after (Rotate right at B)</h3>
+
+      <div class="chips">
+        <button class="rotx-toggle active" type="button" data-rr-mode="before">Before rotation</button>
+        <button class="rotx-toggle" type="button" data-rr-mode="after">After rotation</button>
+      </div>
+
+      <div class="rotx-status-row">
+        <div class="rotx-pill" id="rrMode">Unbalanced</div>
+        <div class="rotx-pill soft" id="rrHint">B is too high</div>
+      </div>
+
+      <div class="rotx-tree-wrap">
+        <svg class="rotx-svg" viewBox="0 0 780 380" preserveAspectRatio="xMidYMid meet">
+          <g id="rr_before">
+            <line class="rotx-edge active" x1="420" y1="70" x2="300" y2="150"></line>
+            <line class="rotx-edge active" x1="420" y1="70" x2="540" y2="150"></line>
+            <line class="rotx-edge active" x1="300" y1="150" x2="250" y2="250"></line>
+            <line class="rotx-edge active" x1="300" y1="150" x2="360" y2="250"></line>
+
+            <g class="rotx-node root"><circle cx="420" cy="70" r="30"></circle><text x="420" y="70">B</text></g>
+            <g class="rotx-node alpha"><circle cx="300" cy="150" r="26"></circle><text x="300" y="150">A</text></g>
+            <g class="rotx-node gamma"><circle cx="540" cy="150" r="26"></circle><text x="540" y="150">Z</text></g>
+            <g class="rotx-node beta"><circle cx="250" cy="250" r="22"></circle><text x="250" y="250">X</text></g>
+            <g class="rotx-node gamma"><circle cx="360" cy="250" r="22"></circle><text x="360" y="250">Y</text></g>
+          </g>
+
+          <g id="rr_after" style="display:none;">
+            <line class="rotx-edge active" x1="420" y1="70" x2="300" y2="150"></line>
+            <line class="rotx-edge active" x1="420" y1="70" x2="540" y2="150"></line>
+            <line class="rotx-edge active" x1="540" y1="150" x2="500" y2="250"></line>
+            <line class="rotx-edge active" x1="540" y1="150" x2="590" y2="250"></line>
+
+            <g class="rotx-node root">
+              <circle cx="420" cy="70" r="30"></circle>
+              <text x="420" y="70">A</text>
+            </g>
+
+            <g class="rotx-node alpha">
+              <circle cx="300" cy="150" r="26"></circle>
+              <text x="300" y="150">X</text>
+            </g>
+
+            <g class="rotx-node gamma">
+              <circle cx="540" cy="150" r="26"></circle>
+              <text x="540" y="150">B</text>
+            </g>
+
+            <g class="rotx-node beta">
+              <circle cx="500" cy="250" r="22"></circle>
+              <text x="500" y="250">Y</text>
+            </g>
+
+            <g class="rotx-node gamma">
+              <circle cx="590" cy="250" r="22"></circle>
+              <text x="590" y="250">Z</text>
+            </g>
+          </g>
+        </svg>
+      </div>
+
+      <div class="rotx-note" id="rrOut">
+        In a right rotation, the left child moves up and the old root moves down to the right.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.rotx-right-slide');
+      if (!slide) return;
+
+      const before = slide.querySelector('#rr_before');
+      const after = slide.querySelector('#rr_after');
+      const modeLabel = slide.querySelector('#rrMode');
+      const hintLabel = slide.querySelector('#rrHint');
+      const outLabel = slide.querySelector('#rrOut');
+
+      function setMode(mode) {
+        slide.querySelectorAll('[data-rr-mode]').forEach(b => b.classList.remove('active'));
+        const btn = slide.querySelector(`[data-rr-mode="${mode}"]`);
+        if (btn) btn.classList.add('active');
+
+        if (mode === 'before') {
+          before.style.display = '';
+          after.style.display = 'none';
+          modeLabel.textContent = 'Unbalanced';
+          hintLabel.textContent = 'B is too high';
+          outLabel.textContent = 'In a right rotation, the left child moves up and the old root moves down to the right.';
+        } else {
+          before.style.display = 'none';
+          after.style.display = '';
+          modeLabel.textContent = 'Balanced';
+          hintLabel.textContent = 'Shorter path';
+          outLabel.textContent = 'After the rotation, the tree is shallower and the BST order stays the same.';
+        }
+      }
+
+      slide.querySelectorAll('[data-rr-mode]').forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.rrMode));
+      });
+
+      setMode('before');
+    })();
+  </script>
+</section>
+<!-- end right oration -->
+<section class="slide" data-title="Summary">
+  <div class="topline">
+    <span class="badge">Wrap-up</span>
+    <span>Trees and BST</span>
+  </div>
+
+  <h3>Summary: trees organize hierarchy, and BSTs keep data searchable.</h3>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Tree ideas</h3>
+      <p>
+        A <b>tree</b> is a non-linear structure made of nodes connected by edges.
+        It helps represent hierarchy, such as family trees, folders, and expressions.
+      </p>
+      <p>
+        Important terms include <b>root</b>, <b>parent</b>, <b>child</b>, <b>leaf</b>,
+        <b>ancestor</b>, <b>descendant</b>, <b>subtree</b>, <b>depth</b>, and <b>height</b>.
+      </p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Traversals visit every node once in a chosen order: pre-order, in-order, or post-order.
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3>Binary search trees</h3>
+      <p>
+        In a <b>BST</b>, smaller keys go on the left and larger keys go on the right.
+        This makes searching, inserting, and removing efficient when the tree stays balanced.
+      </p>
+      <p>
+        The main operations are <b>get</b>, <b>put</b>, and <b>remove</b>.
+      </p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The shape of the tree matters: a balanced tree is fast, while a skewed tree can become slow.
+      </div>
+    </div>
+
+    <div class="card yellow">
+      <h3>Time complexity</h3>
+      <p>
+        For a balanced BST, <b>get</b>, <b>put</b>, and <b>remove</b> are usually
+        <b>O(log n)</b> because the height is small.
+      </p>
+      <p>
+        For a unbalanced BST, those same operations can become <b>O(n)</b> in the worst case.
+      </p>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Big takeaway</h3>
+      <p>
+        Trees give us structure.
+        BSTs give us order.
+        Balance gives us speed.
+      </p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        If you know the tree shape, you can predict how fast the operation will be.
+      </div>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 17</div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+function show(i){ idx = Math.max(0, Math.min(slides.length - 1, i)); slides.forEach((s,n)=>s.classList.toggle('active', n===idx)); const c=document.getElementById('counter'), p=document.getElementById('progress'); if(c) c.textContent=`${idx+1} / ${slides.length}`; if(p) p.style.width=`${((idx+1)/slides.length)*100}%`; window.scrollTo(0,0); }
+function nextSlide(){ show(idx+1); } function prevSlide(){ show(idx-1); }
+document.addEventListener('keydown', e=>{ if(e.key==='ArrowRight' || e.key==='PageDown' || e.key===' '){ e.preventDefault(); nextSlide(); } if(e.key==='ArrowLeft' || e.key==='PageUp'){ e.preventDefault(); prevSlide(); } if(e.key==='Home'){ show(0); } if(e.key==='End'){ show(slides.length-1); } });
+function quizTab(id, btn){ document.querySelectorAll('#q1,#q2,#q3').forEach(p=>p.classList.remove('active')); document.querySelectorAll('.slide[data-title="Summary"] .tabbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.getElementById(id).classList.add('active'); }
+function clearSVG(id){ const el=document.getElementById(id); if(el) el.innerHTML=''; }
+function makeTree(svgId, root, opts={}){
+  const svg=document.getElementById(svgId); if(!svg) return;
+  svg.innerHTML='';
+  const nodes=[]; let x=0; const dx=opts.dx||70; const dy=opts.dy||80; const r=opts.r||24;
+  function walk(n,d){ if(!n) return; walk(n.left,d+1); n.__x=x++; n.__y=d; nodes.push(n); walk(n.right,d+1); }
+  walk(root,0);
+  const width=Math.max(420, x*dx + 80); const height=Math.max(220, (Math.max(...nodes.map(n=>n.__y))+1)*dy + 40);
+  svg.setAttribute('viewBox', `0 0 ${width} ${height}`);
+  const offset = (width - x*dx)/2;
+  function draw(n){ if(!n) return; const cx=offset + n.__x*dx + 40; const cy=40 + n.__y*dy; n.__cx=cx; n.__cy=cy; if(n.left){ draw(n.left); const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('class','edge'); l.setAttribute('x1',cx); l.setAttribute('y1',cy); l.setAttribute('x2',offset + n.left.__x*dx + 40); l.setAttribute('y2',40 + n.left.__y*dy); svg.appendChild(l);} if(n.right){ draw(n.right); const l=document.createElementNS('http://www.w3.org/2000/svg','line'); l.setAttribute('class','edge'); l.setAttribute('x1',cx); l.setAttribute('y1',cy); l.setAttribute('x2',offset + n.right.__x*dx + 40); l.setAttribute('y2',40 + n.right.__y*dy); svg.appendChild(l);} }
+  draw(root);
+  function paint(n){ if(!n) return; const c=document.createElementNS('http://www.w3.org/2000/svg','circle'); c.setAttribute('id', `${svgId}_${n.id}`); c.setAttribute('class', `node ${n.cls||''}`.trim()); c.setAttribute('cx', n.__cx); c.setAttribute('cy', n.__cy); c.setAttribute('r', n.r||r); svg.appendChild(c); const t=document.createElementNS('http://www.w3.org/2000/svg','text'); t.setAttribute('class','label'); t.setAttribute('x', n.__cx); t.setAttribute('y', n.__cy+1); t.textContent=n.label; svg.appendChild(t); paint(n.left); paint(n.right); }
+  paint(root);
+}
+function setPath(svgId, ids){ const svg=document.getElementById(svgId); if(!svg) return; svg.querySelectorAll('.node').forEach(n=>n.classList.remove('path','active')); svg.querySelectorAll('.edge').forEach(e=>e.classList.remove('path')); ids.forEach(id=>{ const n=svg.querySelector(`#${svgId}_${id}`); if(n) n.classList.add('path'); }); }
+
+// Slide 3 family
+const famIds=['famAlice','famSarah','famEmma'];
+function famDemo(mode){ const nodes=['famAlice','famSarah','famMike','famEmma','famLily','famJack'].map(id=>document.getElementById(id)); const edges=document.getElementById('famEdges').querySelectorAll('line'); nodes.forEach(n=>n&&n.classList.remove('path','active')); edges.forEach(e=>e.classList.remove('path'));
+  if(mode==='reset'){ document.getElementById('famOut').textContent='Each child points to exactly one parent.'; return; }
+  document.getElementById('famEmma').classList.add('path'); document.getElementById('famSarah').classList.add('path'); document.getElementById('famAlice').classList.add('path'); edges[0].classList.add('path'); edges[2].classList.add('path'); document.getElementById('famOut').textContent='Emma -> Sarah -> Alice. Emma\'s parent is Sarah.';
+}
+famDemo('reset');
+
+// Slide 4 tree vocabulary
+function treeTerm(term, btn) {
+  const slide = document.querySelector('.slide[data-title="Tree vocabulary"]');
+  const text = document.getElementById('treeTermText');
+
+  const ids = ['tv_r','tv_a','tv_b','tv_c','tv_d','tv_e','tv_f'];
+  const edges = ['tv_e1','tv_e2','tv_e3','tv_e4','tv_e5','tv_e6'];
+
+  const byId = (id) => document.getElementById(id);
+
+  // reset all highlights
+  ids.forEach(id => {
+    const el = byId(id);
+    if (el) el.classList.remove('path', 'active', 'focus', 'dim');
+  });
+  edges.forEach(id => {
+    const el = byId(id);
+    if (el) el.classList.remove('path', 'active', 'focus', 'dim');
+  });
+
+  // update buttons
+  document.querySelectorAll('.slide[data-title="Tree vocabulary"] .toggle')
+    .forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+
+  const map = {
+    root: {
+      text: 'Root is the top node. Root does not have any parent node.',
+      nodes: ['tv_r'],
+      edges: []
+    },
+    parent: {
+      text: 'A parent node is a node that has one or more child nodes directly connected below it.',
+      nodes: ['tv_a', 'tv_c', 'tv_d'],
+      edges: ['tv_e3', 'tv_e4']
+    },
+    child: {
+      text: 'A child is one level below its parent.',
+      nodes: ['tv_a', 'tv_b'],
+      edges: ['tv_e1', 'tv_e2']
+    },
+    leaf: {
+      text: 'Leaves have no children.',
+      nodes: ['tv_c', 'tv_d', 'tv_e', 'tv_f'],
+      edges: ['tv_e3', 'tv_e4', 'tv_e5', 'tv_e6']
+    },
+    sibling: {
+      text: 'Sibling nodes share the same parent.',
+      nodes: ['tv_a', 'tv_c', 'tv_d'],
+      edges: ['tv_e3', 'tv_e4']
+    },
+  
+    path: {
+      text: 'A path is a chain of edges from one node to another. Path length is the number of edges in the path',
+      nodes: ['tv_r', 'tv_a', 'tv_c'],
+      edges: ['tv_e1', 'tv_e3']
+    },
+    Ancestor: {
+      text: 'An ancestor of a node is any node on the path from the root to that node, such as its parent, grandparent, or higher. Example: In the tree, R and A are ancestors of C.',
+      nodes: ['tv_r', 'tv_a', 'tv_c'],
+      edges: ['tv_e1', 'tv_e3']
+    },
+    Descendant: {
+      text: 'A descendant of a node is any node below it in the tree, including its children, grandchildren, and all nodes in its subtree. Example: In the tree, A and C are descendants of R.',
+      nodes: ['tv_r', 'tv_a', 'tv_c'],
+      edges: ['tv_e1', 'tv_e3']
+    },
+    subtree: {
+      text: 'A subtree is a smaller tree that consists of a node and all of its descendants. Every node in a tree can be considered the root of its own subtree. Example: The subtree rooted at A, contains the nodes C and D.',
+      nodes: ['tv_a', 'tv_c', 'tv_d'],
+      edges: ['tv_e3', 'tv_e4']
+    }
+
+  };
+
+  const cfg = map[term];
+  if (!cfg) return;
+
+  text.textContent = cfg.text;
+
+  // highlight selected nodes
+  cfg.nodes.forEach(id => {
+    const el = byId(id);
+    if (el) {
+      el.classList.add('path', 'active', 'focus');
+    }
+  });
+
+  // highlight selected edges
+  cfg.edges.forEach(id => {
+    const el = byId(id);
+    if (el) {
+      el.classList.add('path', 'active', 'focus');
+    }
+  });
+
+  // special handling so leaf is obvious
+  if (term === 'leaf') {
+    cfg.nodes.forEach(id => {
+      const el = byId(id);
+      if (el) {
+        el.classList.add('leaf', 'active', 'focus');
+      }
+    });
+  }
+
+  // special handling so sibling stands out as a group
+  if (term === 'sibling') {
+    ['tv_a', 'tv_c', 'tv_d'].forEach(id => {
+      const el = byId(id);
+      if (el) {
+        el.classList.add('active', 'focus');
+      }
+    });
+  }
+}
+
+// Slide 5 depth / height
+const dhNodes=['dh_r','dh_a','dh_b','dh_c','dh_d','dh_e','dh_f'];
+function depthFocus(i){ dhNodes.forEach(id=>document.getElementById(id).classList.remove('path','active')); const data=[{d:0,h:2,p:0,ids:['dh_r']},{d:1,h:1,p:1,ids:['dh_a','dh_b']},{d:2,h:0,p:2,ids:['dh_c','dh_d','dh_e','dh_f']}][i]; data.ids.forEach(id=>document.getElementById(id).classList.add('path')); document.getElementById('depthVal').textContent=data.d; document.getElementById('heightVal').textContent=data.h; document.getElementById('pathVal').textContent=data.p; }
+depthFocus(0);
+
+// Slide 6 binary tree types
+function bstType(type, btn){ document.querySelectorAll('.slide[data-title="Binary trees"] .toggle').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const svg=document.getElementById('bstTypeSvg'); const text=document.getElementById('bstTypeText');
+  const defs={full:'A binary tree in which every node has 0 or 2 children.', complete:'A complete binary tree is a binary tree in which every level is completely filled except possibly the last, and the nodes in the last level are filled from left to right.', perfect:'A perfect binary tree is a binary tree in which every internal node has exactly two children and all leaf nodes are at the same level. In other words, every level of the tree is completely filled.'}; text.textContent=defs[type];
+  let html='';
+  if(type==='full') html=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">A</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">B</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">C</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">D</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">E</text><line class="edge" x1="600" y1="135" x2="540" y2="220"/><line class="edge" x1="600" y1="135" x2="660" y2="220"/><circle class="node yellow" cx="540" cy="220" r="26"/><text class="label" x="540" y="220">F</text><circle class="node yellow" cx="660" cy="220" r="26"/><text class="label" x="660" y="220">G</text>`;
+  if(type==='complete') html=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">A</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">B</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">C</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">D</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">E</text><line class="edge" x1="600" y1="135" x2="540" y2="220"/><circle class="node yellow" cx="540" cy="220" r="26"/><text class="label" x="540" y="220">F</text>`;
+  if(type==='perfect') html=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">A</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">B</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">C</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">D</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">E</text><line class="edge" x1="600" y1="135" x2="540" y2="220"/><line class="edge" x1="600" y1="135" x2="660" y2="220"/><circle class="node yellow" cx="540" cy="220" r="26"/><text class="label" x="540" y="220">F</text><circle class="node yellow" cx="660" cy="220" r="26"/><text class="label" x="660" y="220">G</text>`;
+  svg.innerHTML=html; }
+bstType('full', document.querySelector('.slide[data-title="Binary trees"] .toggle'));
+
+// Slide 7 tree examples
+function treeExample(type, btn){ document.querySelectorAll('.slide[data-title="Tree examples"] .tabbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const text=document.getElementById('treeExampleText'); const svg=document.getElementById('treeExampleSvg');
+  if(type==='expr'){ text.textContent='Arithmetic expression tree: operator nodes combine values below them.'; svg.innerHTML=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">+</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">*</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">-</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">a</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">b</text><line class="edge" x1="600" y1="135" x2="540" y2="220"/><line class="edge" x1="600" y1="135" x2="660" y2="220"/><circle class="node yellow" cx="540" cy="220" r="26"/><text class="label" x="540" y="220">c</text><circle class="node yellow" cx="660" cy="220" r="26"/><text class="label" x="660" y="220">d</text>`; }
+  if(type==='dir'){ text.textContent='File directories: folders contain subfolders and files.'; svg.innerHTML=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">/</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">home</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">usr</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">a</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">b</text>`; }
+  if(type==='tax'){ text.textContent='Taxonomies: each group branches into smaller groups.'; svg.innerHTML=`<line class="edge" x1="450" y1="50" x2="300" y2="135"/><line class="edge" x1="450" y1="50" x2="600" y2="135"/><circle class="node blue" cx="450" cy="50" r="34"/><text class="label" x="450" y="50">Life</text><circle class="node green" cx="300" cy="135" r="30"/><text class="label" x="300" y="135">Animal</text><circle class="node green" cx="600" cy="135" r="30"/><text class="label" x="600" y="135">Plant</text><line class="edge" x1="300" y1="135" x2="240" y2="220"/><line class="edge" x1="300" y1="135" x2="360" y2="220"/><circle class="node yellow" cx="240" cy="220" r="26"/><text class="label" x="240" y="220">M</text><circle class="node yellow" cx="360" cy="220" r="26"/><text class="label" x="360" y="220">R</text>`; }
+}
+treeExample('expr', document.querySelector('.slide[data-title="Tree examples"] .tabbtn'));
+
+// Slide 8 traversals
+const travTree = {id:'t_f',label:'F',cls:'blue',left:{id:'t_b',label:'B',cls:'green',left:{id:'t_a',label:'A',cls:'yellow'},right:{id:'t_d',label:'D',cls:'yellow',left:{id:'t_c',label:'C',cls:'yellow'},right:{id:'t_e',label:'E',cls:'yellow'}}}, right:{id:'t_g',label:'G',cls:'green',right:{id:'t_i',label:'I',cls:'yellow',left:{id:'t_h',label:'H',cls:'yellow'}}}};
+function renderTrav(mode){ makeTree('travSvg', travTree, {dx:80,dy:80,r:25}); const texts={pre:'Pre-order: root, left, right.',in:'In-order: left, root, right.',post:'Post-order: left, right, root.'}; document.getElementById('travText').textContent=texts[mode]; const seq={pre:['t_f','t_b','t_a','t_d','t_c','t_e','t_g','t_i','t_h'],in:['t_a','t_b','t_c','t_d','t_e','t_f','t_g','t_h','t_i'],post:['t_a','t_c','t_e','t_d','t_b','t_h','t_i','t_g','t_f']}; setPath('travSvg', seq[mode]); document.getElementById('travOut').textContent=seq[mode].map(x=>document.querySelector(`#travSvg_${x} + text`).textContent).join(', ');
+}
+function travMode(m){ renderTrav(m); }
+renderTrav('pre');
+
+// Slide 9 traversal demo
+let demoModeName='pre', demoIndex=0;
+const demoSeqs={pre:['F','B','A','D','C','E','G','I','H'],in:['A','B','C','D','E','F','G','H','I'],post:['A','C','E','D','B','H','I','G','F']};
+function demoMode(m, btn){ demoModeName=m; demoIndex=0; document.querySelectorAll('.slide[data-title="Traversal demo"] .toggle').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); document.getElementById('demoTitle').textContent={pre:'Pre-order demo',in:'In-order demo',post:'Post-order demo'}[m]; demoRender(); }
+function demoRender(){ makeTree('demoSvg', travTree, {dx:80,dy:80,r:25}); const ids={F:'t_f',B:'t_b',A:'t_a',D:'t_d',C:'t_c',E:'t_e',G:'t_g',I:'t_i',H:'t_h'}; const seq=demoSeqs[demoModeName].map(v=>ids[v]); const nodes=document.getElementById('demoSvg').querySelectorAll('.node'); nodes.forEach(n=>n.classList.remove('path','active')); for(let i=0;i<demoIndex;i++){ const n=document.getElementById('demoSvg_'+seq[i]); if(n) n.classList.add('path'); }
+  const cur=document.getElementById('demoSvg_'+seq[demoIndex]); if(cur) cur.classList.add('active'); document.getElementById('demoOut').textContent='Sequence: '+demoSeqs[demoModeName].join(', '); }
+function demoStep(){ if(demoIndex < demoSeqs[demoModeName].length) demoIndex++; demoRender(); }
+function demoReset(){ demoIndex=0; demoRender(); }
+demoMode('pre', document.querySelector('.slide[data-title="Traversal demo"] .toggle'));
+
+// Slide 10 iterators/generators
+const iterTree = {id:'it_r',label:'r',cls:'blue',left:{id:'it_x1',label:'x1',cls:'green',left:{id:'it_y1',label:'y1',cls:'yellow',left:{id:'it_y11',label:'y11',cls:'yellow'},right:{id:'it_y12',label:'y12',cls:'yellow'}}}, right:{id:'it_x2',label:'x2',cls:'green'}};
+const iterSeq=['it_r','it_x1','it_y1','it_y11','it_y12','it_x2']; let iterIdx=0;
+function iterRender(){ makeTree('iterSvg', iterTree, {dx:80,dy:80,r:25}); const svg=document.getElementById('iterSvg'); svg.querySelectorAll('.node').forEach(n=>n.classList.remove('path','active')); for(let i=0;i<iterIdx;i++){ const n=document.getElementById('iterSvg_'+iterSeq[i]); if(n) n.classList.add('path'); } const cur=document.getElementById('iterSvg_'+iterSeq[iterIdx]); if(cur) cur.classList.add('active'); document.getElementById('iterOut').textContent = iterIdx===0 ? 'Use next() to visit the root first.' : ('Yielded: '+iterSeq.slice(0,iterIdx).map(id=>document.querySelector(`#iterSvg_${id} + text`).textContent).join(', ')); }
+function iterStep(){ if(iterIdx < iterSeq.length) iterIdx++; iterRender(); }
+function iterReset(){ iterIdx=0; iterRender(); }
+iterRender();
+
+// Slide 11 BST basics
+const bstRoot = {id:'b4',label:'4',cls:'blue',left:{id:'b2',label:'2',cls:'green',left:{id:'b1',label:'1',cls:'yellow'},right:{id:'b3',label:'3',cls:'yellow'}},right:{id:'b8',label:'8',cls:'green',left:{id:'b5',label:'5',cls:'yellow'},right:{id:'b7',label:'7',cls:'yellow'}}};
+function bstSearch(k){ makeTree('bstSvg', bstRoot, {dx:80,dy:80,r:25}); const out=document.getElementById('bstSearchOut'); const t=document.getElementById('bstSearchText'); if(k===7){ setPath('bstSvg',['b4','b8','b7']); out.textContent='Search path: 4 -> 8 -> 7. Found 7.'; t.textContent='BST search uses comparisons to go left or right.'; }
+  else { setPath('bstSvg',['b4','b2','b3']); out.textContent='Search path: 4 -> 2 -> 3? For 4.5, we go right at 4, then left at 8, then stop at 5 as the floor.'; t.textContent='For non-integer keys, we still compare and walk down one branch.'; } }
+function bstSearchReset(){ makeTree('bstSvg', bstRoot, {dx:80,dy:80,r:25}); document.getElementById('bstSearchOut').textContent='Click a search example.'; document.getElementById('bstSearchText').textContent='Search follows the tree down one branch at a time.'; }
+bstSearchReset();
+
+// Slide 12 BST operations
+function bstOp(op, btn){ document.querySelectorAll('.slide[data-title="BST operations"] .tabbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const text=document.getElementById('bstOpText'); const out=document.getElementById('bstOpOut'); const svg=document.getElementById('bstOpSvg');
+  if(op==='put'){ text.textContent='Put inserts a key-value pair, or updates the value if the key already exists.'; out.textContent='Insertion walks down the tree and adds one node at the bottom.'; svg.innerHTML=''; makeTree('bstOpSvg', bstRoot, {dx:80,dy:80,r:25}); }
+  if(op==='remove'){ text.textContent='Remove handles three cases: leaf, one child, or two children.'; out.textContent='When a node has two children, it is swapped with a predecessor/successor first.'; svg.innerHTML='<text x="20" y="40" fill="#fff" font-size="22" font-weight="900">Case 1: leaf</text><circle class="node yellow" cx="180" cy="90" r="28"/><text class="label" x="180" y="90">leaf</text><text x="20" y="160" fill="#fff" font-size="22" font-weight="900">Case 2: one child</text><circle class="node green" cx="180" cy="210" r="28"/><text class="label" x="180" y="210">one</text><line class="edge" x1="180" y1="210" x2="260" y2="210"/><circle class="node yellow" cx="260" cy="210" r="24"/><text class="label" x="260" y="210">child</text><text x="420" y="40" fill="#fff" font-size="22" font-weight="900">Case 3: two children</text><circle class="node blue" cx="500" cy="110" r="30"/><text class="label" x="500" y="110">x</text><line class="edge" x1="500" y1="110" x2="430" y2="180"/><line class="edge" x1="500" y1="110" x2="570" y2="180"/><circle class="node yellow" cx="430" cy="180" r="24"/><text class="label" x="430" y="180">pred</text><circle class="node yellow" cx="570" cy="180" r="24"/><text class="label" x="570" y="180">right</text>'; }
+  if(op==='floor'){ text.textContent='Floor returns the largest key that is less than or equal to the query.'; out.textContent='If the exact key is not found, we return the last node before we went off the tree.'; svg.innerHTML=''; makeTree('bstOpSvg', bstRoot, {dx:80,dy:80,r:25}); setPath('bstOpSvg',['b4','b2','b3']); }
+  if(op==='ceil'){ text.textContent='Ceil returns the smallest key that is greater than or equal to the query.'; out.textContent='It is the mirror image of floor.'; svg.innerHTML=''; makeTree('bstOpSvg', bstRoot, {dx:80,dy:80,r:25}); setPath('bstOpSvg',['b4','b8','b5']); }
+}
+bstOp('put', document.querySelector('.slide[data-title="BST operations"] .tabbtn'));
+
+// Slide 13 rotations
+function rotMode(mode, btn){ document.querySelectorAll('.slide[data-title="Rotations"] .actionbtn').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const before=document.getElementById('rotBefore'), after=document.getElementById('rotAfter'); const txt=document.getElementById('rotText'); const out=document.getElementById('rotOut');
+  if(mode==='left'){ txt.textContent='Left rotation moves the right child up and the current node down to the left.'; out.textContent='Rotate left around x, and the BST order stays the same.'; before.innerHTML=''; after.innerHTML=''; const t1={id:'x',label:'x',cls:'blue',left:{id:'a',label:'a',cls:'yellow'},right:{id:'y',label:'y',cls:'green',left:{id:'b',label:'b',cls:'yellow'},right:{id:'g',label:'g',cls:'yellow'}}}; const t2={id:'y',label:'y',cls:'green',left:{id:'x',label:'x',cls:'blue',left:{id:'a2',label:'a',cls:'yellow'},right:{id:'b2',label:'b',cls:'yellow'}},right:{id:'g2',label:'g',cls:'yellow'}}; makeTree('rotBefore', t1, {dx:90,dy:80,r:24}); makeTree('rotAfter', t2, {dx:90,dy:80,r:24}); }
+  if(mode==='right'){ txt.textContent='Right rotation moves the left child up and the current node down to the right.'; out.textContent='Rotate right around y, and the BST order stays the same.'; before.innerHTML=''; after.innerHTML=''; const t1={id:'y',label:'y',cls:'green',left:{id:'x',label:'x',cls:'blue',left:{id:'a',label:'a',cls:'yellow'},right:{id:'b',label:'b',cls:'yellow'}},right:{id:'g',label:'g',cls:'yellow'}}; const t2={id:'x',label:'x',cls:'blue',left:{id:'a2',label:'a',cls:'yellow'},right:{id:'y2',label:'y',cls:'green',left:{id:'b2',label:'b',cls:'yellow'},right:{id:'g2',label:'g',cls:'yellow'}}}; makeTree('rotBefore', t1, {dx:90,dy:80,r:24}); makeTree('rotAfter', t2, {dx:90,dy:80,r:24}); }
+}
+rotMode('left', document.querySelector('.slide[data-title="Rotations"] .actionbtn'));
+
+show(0);
+</script>
+</body>
+</html>

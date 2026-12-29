@@ -1,0 +1,1615 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 5 · Recursion and Dynamic Programming — Interactive HTML Slides</title>
+<style>
+
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:20px 22px;border-radius:0 22px 22px 0;font-size:22px;color:#e8fbff}
+.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn,.chip-btn{background:rgba(9, 186, 192, 0.16);color:#ea1616;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 16px;font-weight:900;cursor:pointer}.chip-btn{padding:8px 11px;font-size:14px}.chip-btn:hover,.ghostbtn:hover{transform:translateY(-1px)}
+.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.hero-grid{display:grid;grid-template-columns:1.25fr .8fr;gap:24px;align-items:center;flex:1}.cover-card{border-radius:32px;padding:26px 24px;display:flex;flex-direction:column;justify-content:center;min-height:340px}.cover-title{font-size:clamp(40px,4vw,58px);font-weight:950;line-height:.95;letter-spacing:-.04em}.cover-chapter{font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:#a8c5d0;font-weight:900}.cover-divider{height:1px;background:rgba(255,255,255,.12);margin:22px 0}
+.sectionBox{border-radius:24px;background:rgba(255,255,255,.12);padding:14px;border:1px solid rgba(255,255,255,.12);text-align:center}.sectionLabel{display:block;font-weight:900;font-size:14px;color:#dffaff;margin-bottom:8px;letter-spacing:.06em;text-transform:uppercase}.sectionValue{width:100%;height:76px;border-radius:18px;display:grid;place-items:center;font-size:30px;font-weight:950;background:linear-gradient(90deg,var(--teal),var(--yellow));color:#0e2330;margin-bottom:8px}.tree-slab{border-radius:20px;background:rgba(255,255,255,.08);padding:14px}.tree-line{display:flex;justify-content:space-between;align-items:center;padding:8px 0;color:#e8fbff;font-weight:800}.sliderrow{display:flex;align-items:center;gap:12px;font-size:16px;font-weight:800;color:#e8fbff}.sliderrow input[type=range]{vertical-align:middle;width:220px}
+.stackviz{display:flex;flex-direction:column-reverse;gap:10px;align-items:center;justify-content:flex-end;min-height:270px;padding:14px 0}.stackbox{width:min(320px,100%);border-radius:18px;padding:13px 16px;font-weight:900;text-align:center;box-shadow:0 12px 22px rgba(0,0,0,.18)}
+.cd-stack{min-height:240px;justify-content:flex-start}.cd-frame{width:min(290px,100%);border-radius:16px;padding:12px 14px;font-weight:900;color:#071421;box-shadow:0 12px 22px rgba(0,0,0,.14)}.cd-frame.top{outline:3px solid #ffd166;transform:scale(1.03)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.flowline{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;align-items:center}.bigarrow{font-size:60px;color:var(--yellow);text-align:center}.phase{border-radius:24px;padding:24px;font-weight:950;text-align:center;box-shadow:var(--shadow);color:#112331}.red{background:#ffe1df}.greenbox{background:#dfffe9}.refactor{background:#eee8ff}
+.factor-chain{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}.factor-chip{min-width:54px;padding:12px 16px;border-radius:999px;background:#fff7e8;color:#112331;font-weight:950;text-align:center;box-shadow:0 8px 16px rgba(0,0,0,.14)}
+.tree-toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:12px}.tree-panel{background:rgba(255,255,255,.06);border-radius:20px;padding:14px;max-height:470px;overflow:auto;border:1px solid rgba(255,255,255,.08)}
+.tree-node{border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px 14px;background:rgba(255,255,255,.08);box-shadow:0 12px 22px rgba(0,0,0,.14);margin-bottom:10px}.tree-node.repeat{border-style:dashed;opacity:.95}.tree-node.cached{background:rgba(115,226,167,.14);border-color:rgba(115,226,167,.36)}
+.tree-head{display:flex;justify-content:space-between;align-items:center;gap:10px;cursor:pointer}.tree-title{font-size:20px;font-weight:950}.tree-meta{font-size:12px;color:#a8c5d0;font-weight:700}.tree-badges{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.node-tag{font-size:11px;font-weight:950;padding:6px 9px;border-radius:999px;background:rgba(255,255,255,.13);color:#fff}.node-tag.hot{background:rgba(255,209,102,.25);color:#ffd166}.node-tag.ok{background:rgba(115,226,167,.18);color:#73e2a7}.node-tag.cool{background:rgba(157,124,255,.18);color:#9b7cff}
+.tree-children{margin-left:22px;padding-left:14px;border-left:2px solid rgba(255,255,255,.12);display:flex;flex-direction:column;gap:10px;margin-top:10px}.branch-label{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:900;color:#ffd166;margin:0 0 6px 0}.branch-wrap{display:flex;flex-direction:column}
+.memo-cache{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;margin-top:12px}.cache-tile{border-radius:16px;padding:10px 8px;background:rgba(255,255,255,.08);text-align:center;border:1px solid rgba(255,255,255,.12);min-height:66px}.cache-tile strong{display:block;font-size:17px}.cache-tile small{display:block;margin-top:4px;color:#a8c5d0;font-size:12px}.cache-tile.filled{background:rgba(115,226,167,.16);border-color:rgba(115,226,167,.3);color:#fff}.cache-tile.hit{background:rgba(255,209,102,.16);border-color:rgba(255,209,102,.35)}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.compare .card{min-height:100%}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.g4,.compare,.hero-grid{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+  .stackviz{min-height:210px}.cd-stack{min-height:200px}
+  .memo-cache{grid-template-columns:repeat(3,1fr)}
+  .tree-panel{max-height:none}
+}
+
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide active section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 5</span><span>Interactive HTML deck</span></div>
+  <div class="spark">🌱</div>
+  <div class="hero-grid">
+    <div>
+      <h1>Recursion,<br>Memoization &amp; Dynamic Programming</h1>
+      <p class="lead">A tighter, interactive walkthrough of recursive thinking, repeated subproblems, and how dynamic programming saves work.</p>
+      <div class="chips">
+        <span class="chip">call stacks</span><span class="chip">step-through demos</span><span class="chip">tree visualizations</span><span class="chip">memoization cache</span><span class="chip">tabulation</span><span class="chip">coin change</span>
+      </div>
+    </div>
+    <div class="cover-card dark">
+      <div class="cover-chapter">Chapter 9</div>
+      <div class="cover-title">Recursion</div>
+      <div class="cover-divider"></div>
+      <div class="cover-chapter" style="margin-top:18px;">Chapter 10</div>
+      <div class="cover-title">Dynamic Programming</div>
+      <div class="mini-note" style="margin-top:18px;">University of Connecticut</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Learning goals</span><span>Week 5 map</span></div>
+  <h2>What students should be able to do by the end of the module.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Recursion vocabulary</h3><p>Use the terms <b>base case</b>, <b>recursive case</b>, and <b>call stack</b>.</p></div>
+    <div class="card yellow"><h3>Solve recursively</h3><p>Write recursive solutions for counting, factorial, Fibonacci, and coin changing.</p></div>
+    <div class="card blue"><h3>Convert strategies</h3><p>Move between recursive and iterative thinking when the problem calls for it.</p></div>
+    <div class="card coral"><h3>Memoization</h3><p>Recognize repeated subproblems and cache results instead of recomputing them.</p></div>
+    <div class="card purple"><h3>Dynamic programming</h3><p>Explain the connection between memoization and tabulation.</p></div>
+    <div class="card"><h3>Big picture</h3><p>See when recursion makes code cleaner, and when a loop or cache is a better fit.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Why recursion">
+  <div class="topline"><span class="badge">Start here</span><span>Big problem → smaller problems</span></div>
+  <h2>How would you count the students without counting everyone yourself?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Split the classroom into sections</h3>
+      <div class="grid g3 classroom-grid" style="margin-top:12px;">
+        <div class="sectionBox"><span class="sectionLabel">Section A</span><div class="sectionValue" id="secA">?</div><small>10 students</small></div>
+        <div class="sectionBox"><span class="sectionLabel">Section B</span><div class="sectionValue" id="secB">?</div><small>20 students</small></div>
+        <div class="sectionBox"><span class="sectionLabel">Section C</span><div class="sectionValue" id="secC">?</div><small>7 students</small></div>
+      </div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Each person can solve a small part of the problem. Then we add the counts together.</div>
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" onclick="classroomReveal('a')">Reveal A</button>
+        <button class="actionbtn" onclick="classroomReveal('b')">Reveal B</button>
+        <button class="actionbtn" onclick="classroomReveal('c')">Reveal C</button>
+      </div>
+      <div class="output" id="classroomOut" style="min-height:56px">Click the buttons to reveal the total.</div>
+    </div>
+    <div class="card dark">
+      <h3>Recursive thinking</h3>
+      <ul>
+        <li>Break the big problem into smaller versions of itself.</li>
+        <li>Solve the smaller pieces.</li>
+        <li>Combine the answers.</li>
+      </ul>
+      <div class="tree-slab" style="margin-top:14px;">
+        <div class="tree-line"><span>Big problem</span><span>↓</span></div>
+        <div class="tree-line"><span>Smaller problems</span><span>↓</span></div>
+        <div class="tree-line"><span>Yet smaller problems</span><span>↓</span></div>
+        <div class="tree-line"><span>Base case</span><span>✓</span></div>
+      </div>
+      <div class="mini-note">This is the idea behind recursion.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Countdown">
+  <div class="topline"><span class="badge">Example 1</span><span>Countdown without loops</span></div>
+  <h2>Count down from <span class="sun">n</span> to 1 using recursion.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">def count_down(n):
+    if n == 1:
+        print(1)
+    else:
+        print(n)
+        count_down(n-1)</div>
+      <p class="small" style="margin-top:12px">The recursive call uses a smaller value: <code>n-1</code>.</p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">A recursive function should move toward the base case.</div>
+    </div>
+    <div class="card green">
+      <h3>Try it</h3>
+      <div class="sliderrow"><label>n <input id="cdN" type="range" min="1" max="8" value="5" oninput="syncCountdownN()"></label><span id="cdNVal">5</span></div>
+      <div class="chips" style="margin-top:8px;">
+        <button class="actionbtn" onclick="cdNext()">Next step</button>
+        <button class="actionbtn ghostbtn" onclick="cdReset()">Reset</button>
+      </div>
+      <div class="stackviz cd-stack" id="cdStack"></div>
+      <div class="output" id="cdOut">Step through the recursive calls.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Base case">
+  <div class="topline"><span class="badge">Rules</span><span>Base case + progress</span></div>
+  <h2>Most recursion bugs come from the same three mistakes.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Two rules to remember</h3>
+      <ul>
+        <li>There must be at least one base case.</li>
+        <li>The recursive step must move toward the base case.</li>
+      </ul>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Python recursion depth is limited, so infinite recursion becomes a <code>RecursionError</code>.</div>
+      <div class="code tiny-code" style="margin-top:14px">import sys
+sys.getrecursionlimit()
+sys.setrecursionlimit(1500)</div>
+    </div>
+    <div class="card dark">
+      <h3>Common mistakes</h3>
+      <div class="tabs" style="margin-bottom:12px;">
+        <button class="active" onclick="mistakeTab('base', this)">No base case</button>
+        <button onclick="mistakeTab('progress', this)">No progress</button>
+        <button onclick="mistakeTab('deep', this)">Too deep</button>
+      </div>
+      <div class="tabpane active" id="mistake-base">
+        <div class="code tiny-code">def count_down(n):
+    print(n)
+    count_down(n-1)</div>
+        <p style="margin-top:12px">When does it stop?</p>
+      </div>
+      <div class="tabpane" id="mistake-progress">
+        <div class="code tiny-code">def count_down(n):
+    if n == 1:
+        print(1)
+    else:
+        print(n)
+        count_down(n+1)</div>
+        <p style="margin-top:12px">The call moves away from the base case instead of toward it.</p>
+      </div>
+      <div class="tabpane" id="mistake-deep">
+        <div class="code tiny-code">count_down(100000)</div>
+        <p style="margin-top:12px">Too many frames can use up memory and trigger a recursion error.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Factorial">
+  <div class="topline"><span class="badge">Example 2</span><span>Factorial</span></div>
+  <h2>Factorial is a clean recursive example: multiply <span class="sun">n</span> by the factorial of <span class="sun">n-1</span>.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">def find_fact(x):
+    if x == 1:  <code class="code cm" style="color:#19b13a"># Base case</code> 
+        return 1
+    else:
+        return x * find_fact(x-1)  <code class="code cm" style="color:#19b13a"># Recursive step </code></div>
+      <p style="margin-top:12px">Example: <code>find_fact(5)</code> returns <b>120</b>.</p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Time complexity: <b>O(n)</b>.</div>
+    </div>
+    <div class="card green">
+      <h3>Build the product</h3>
+      <div class="sliderrow"><label>n <input id="factN" type="range" min="1" max="7" value="5" oninput="renderFact()"></label><span id="factNVal">5</span></div>
+      <div class="chips" style="margin-top:8px;">
+        <button class="actionbtn" onclick="renderFact()">Compute</button>
+        <button class="actionbtn ghostbtn" onclick="factReset()">Reset</button>
+      </div>
+      <div class="factor-chain" id="factChain"></div>
+      <div class="output" id="factOut">Click compute.</div>
+    </div>
+  </div>
+</section>
+
+
+<!--Fibonacci intro -->
+<section class="slide" data-title="What is the Fibonacci Sequence?">
+
+  <div class="topline">
+    <span class="badge">Chapter 9</span>
+    <span>INTRODUCTION</span>
+  </div>
+
+  <h2>What is the Fibonacci Sequence?</h2>
+
+  <div class="grid g2 grow">
+
+    <!-- LEFT SIDE -->
+
+    <div class="card blue">
+
+      <h3>The Idea</h3>
+
+      <p>
+        The <b>Fibonacci sequence</b> is a sequence of numbers where
+        <span class="green"><b>each number is the sum of the two numbers before it.</b></span>
+      </p>
+
+      <div class="callout" style="margin-top:18px;color:#102332;background:#fff7d0;">
+        Start with two <b>1's</b>, then keep adding the previous two numbers.
+      </div>
+
+      <table class="mini-table" style="margin-top:18px;">
+        <tr>
+          <th>Position (n)</th>
+          <th>0</th>
+          <th>1</th>
+          <th>2</th>
+          <th>3</th>
+          <th>4</th>
+          <th>5</th>
+          <th>6</th>
+        </tr>
+
+        <tr>
+          <th>F(n)</th>
+          <td>1</td>
+          <td>1</td>
+          <td>2</td>
+          <td>3</td>
+          <td>5</td>
+          <td>8</td>
+          <td>13</td>
+        </tr>
+
+      </table>
+
+    </div>
+
+    <!-- RIGHT SIDE -->
+
+    <div class="card dark">
+
+      <h3>Build the Sequence</h3>
+
+      <p style="margin-bottom:14px;">
+        Click <b>Next Number</b> to generate the sequence one step at a time.
+      </p>
+
+      <div id="fibBoxes"
+           style="
+           display:flex;
+           flex-wrap:wrap;
+           gap:10px;
+           min-height:90px;
+           margin:20px 0;">
+      </div>
+
+      <div class="chips">
+
+        <button class="actionbtn" onclick="fibNext()">
+          Next Number
+        </button>
+
+        <button class="actionbtn ghostbtn" onclick="fibReset()">
+          Reset
+        </button>
+
+      </div>
+
+      <div id="fibExplain"
+           class="output"
+           style="margin-top:18px;min-height:70px;">
+        We always start with <b>1</b> and <b>1</b>.
+      </div>
+
+    </div>
+
+  </div>
+
+<script>
+
+let fibSeq=[1,1];
+
+function drawFib(){
+
+    const box=document.getElementById("fibBoxes");
+
+    box.innerHTML="";
+
+    fibSeq.forEach(v=>{
+
+        box.innerHTML+=`
+        <div style="
+            width:68px;
+            height:50px;
+            border-radius:14px;
+            background:linear-gradient(90deg,#24d4c7,#ffd166);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:#071421;
+            font-weight:900;
+            font-size:22px;
+            box-shadow:0 8px 18px rgba(0,0,0,.2);
+        ">${v}</div>`;
+
+    });
+
+}
+
+function fibNext(){
+
+    let n=fibSeq.length;
+
+    let next=fibSeq[n-1]+fibSeq[n-2];
+
+    fibSeq.push(next);
+
+    drawFib();
+
+    document.getElementById("fibExplain").innerHTML=
+    `<b>${next}</b> = ${fibSeq[n-2]} + ${fibSeq[n-1]}<br>
+     Add the previous two numbers.`;
+
+}
+
+function fibReset(){
+
+    fibSeq=[1,1];
+
+    drawFib();
+
+    document.getElementById("fibExplain").innerHTML=
+    "We always start with <b>1</b> and <b>1</b>.";
+
+}
+
+drawFib();
+
+</script>
+
+</section>
+<!--end Fibonacci intro -->
+<section class="slide" data-title="Fibonacci">
+  <div class="topline"><span class="badge">Example 3</span><span>Repeated work</span></div>
+  <h2>Naive Fibonacci recursion repeats the same subproblems many times.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Recursive definition</h3>
+      <div class="code tiny-code">def fib(n):
+    if n in [0, 1]: <code class="code cm" style="color:#19b13a"># Base case </code>
+        return 1
+    return fib(n-1) + fib(n-2) <code class="code cm" style="color:#19b13a"># Recursive step </code></div>
+      <p style="margin-top:12px">This is elegant, but it repeats work.</p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Time complexity: <b>O(2^n)</b>.</div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Repeated subproblems are the reason we move to memoization.</div>
+    </div>
+    <div class="card dark">
+      <h3>Click to build the recursion tree</h3>
+      <div class="tree-toolbar">
+        <span class="pill">n</span>
+        <button class="chip-btn" onclick="fibSetN(4)">4</button>
+        <button class="chip-btn" onclick="fibSetN(5)">5</button>
+        <button class="chip-btn" onclick="fibSetN(6)">6</button>
+        <button class="chip-btn" onclick="fibExpandAll()">Expand all</button>
+        <button class="chip-btn ghost" onclick="fibReset()">Reset</button>
+      </div>
+      <div id="fibTree" class="tree-panel"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Memoization">
+  <div class="topline"><span class="badge">Chapter 10</span><span>Memoization</span></div>
+  <h2>Memoization means: save answers to subproblems so you do not solve them twice.</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>Concept</h3>
+      <ul>
+        <li>Compute a value once.</li>
+        <li>Store it in a cache.</li>
+        <li>Use the cached value when the same question appears again.</li>
+      </ul>
+      <div class="callout" style="margin-top:2px;color:#102332;background:#fff7d0">Top-down recursion + cache = memoization.</div>
+      <div class="code tiny-code" style="margin-top:14px">
+      def fib(n,fib_cache = None):
+          if fib_cache is None:
+             fib_cache = {0 : 1, 1 : 1}
+          return _better_fib(n, fib_cache)
+
+      def _better_fib(n, fib_cache)
+          if n in fib_cache:
+	          return fib_cache[n]
+          fib_cache[n] = _better_fib(n-1,fib_cache) + _better_fib(n-2,fib_cache)
+          return fib_cache[n]
+    </div>
+    </div>
+    <div class="card dark">
+      <h3>Run memoized Fibonacci</h3>
+      <div class="sliderrow"><label>n <input id="memoN" type="range" min="2" max="10" value="8" oninput="renderMemo()"></label><span id="memoNVal">8</span></div>
+      <div class="chips" style="margin-top:8px;">
+        <button class="actionbtn" onclick="runMemoFib()">Solve</button>
+        <button class="actionbtn ghostbtn" onclick="memoReset()">Reset</button>
+      </div>
+      <div id="memoCache" class="memo-cache"></div>
+      <div class="output" id="memoOut">Solve to fill the cache.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="DP family">
+  <div class="topline"><span class="badge">Bottom-up</span><span>Memoization and tabulation are both DP</span></div>
+  <h2>Memoization is top-down. Tabulation is bottom-up. Both are dynamic programming.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Memoization vs tabulation</h3>
+      <table class="mini-table compact-table">
+        <tr><th>Style</th><th>Direction</th><th>Idea</th></tr>
+        <tr><td>Memoization</td><td>Top-down</td><td>Recursion + cache</td></tr>
+        <tr><td>Tabulation</td><td>Bottom-up</td><td>Iterative table fill</td></tr>
+      </table>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0">Both avoid repeated work, so both belong to <b>dynamic programming</b>.</div>
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" onclick="tabMode('list')">List table</button>
+        <button class="actionbtn ghostbtn" onclick="tabMode('vars')">Two variables</button>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>Tabulation widget</h3>
+      <div id="tabWidget"></div>
+      <div class="chips" style="margin-top:8px;">
+        <button class="actionbtn" onclick="tabNext()">Next step</button>
+        <button class="actionbtn ghostbtn" onclick="tabReset()">Reset</button>
+      </div>
+      <div class="output" id="tabOut">Build the table from small to large values.</div>
+    </div>
+  </div>
+</section>
+
+
+<!-- coin change new -->
+<!-- ===================================================== -->
+<!-- COIN CHANGE SLIDE 1: PROBLEM + VISUAL EXPLORATION -->
+<!-- ===================================================== -->
+
+<section class="slide coin-intro-slide" data-title="Coin Change Intro">
+  <div class="topline">
+    <span class="badge">Chapter 10</span>
+    <span>COIN CHANGE</span>
+  </div>
+
+  <h2>Coin change asks for the fewest coins that make the amount.</h2>
+
+  <div class="grid g2 coin-grid">
+    <div class="card blue coin-left">
+      <h3>The problem</h3>
+      <p>
+        Given coin denominations <b>{1, 5, 10}</b> and an amount like <b>12¢</b>,
+        find the <b>minimum number of coins</b> needed.
+      </p>
+
+      <div class="coin-idea">
+        <div class="coin-pill">12¢</div>
+        <div class="coin-arrow">→ try one coin</div>
+        <div class="coin-pill small">solve the smaller remainder</div>
+      </div>
+
+      <div class="callout coin-callout">
+        A recursive solution tries one coin, then solves the smaller problem that remains.
+      </div>
+
+      <h3 class="compact-heading">Example choices for 12¢</h3>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Coin chosen</th>
+          <th>Remaining amount</th>
+          <th>Next subproblem</th>
+        </tr>
+        <tr>
+          <td><code>1¢</code></td>
+          <td>11¢</td>
+          <td>How do we make 11¢?</td>
+        </tr>
+        <tr>
+          <td><code>5¢</code></td>
+          <td>7¢</td>
+          <td>How do we make 7¢?</td>
+        </tr>
+        <tr>
+          <td><code>10¢</code></td>
+          <td>2¢</td>
+          <td>How do we make 2¢?</td>
+        </tr>
+      </table>
+
+      <div class="coin-note">
+        The goal is not to make <i>any</i> solution. The goal is to make the solution with the <b>fewest coins</b>.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Interactive recursion tree</h3>
+      <div class="tree-toolbar">
+        <span class="pill">coins</span>
+        <span class="chip">1¢</span><span class="chip">5¢</span><span class="chip">10¢</span>
+        <button class="chip-btn" onclick="coinExpandAll()">Expand all</button>
+        <button class="chip-btn ghost" onclick="coinReset()">Reset</button>
+      </div>
+      <div id="coinTree" class="tree-panel"></div>
+    </div>
+  </div>
+
+  <style>
+    .coin-intro-slide{
+      overflow:hidden;
+    }
+
+    .coin-intro-slide h2{
+      font-size: clamp(38px, 4.6vw, 68px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .coin-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .coin-left,
+    .coin-right{
+      padding: 16px 18px;
+    }
+
+    .coin-left p,
+    .coin-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .compact-heading{
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .compact-table{
+      font-size: 14px;
+      line-height: 1.15;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 9px 10px;
+    }
+
+    .coin-idea{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin: 16px 0 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+    }
+
+    .coin-pill{
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      font-weight: 950;
+      font-size: 18px;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+    }
+
+    .coin-pill.small{
+      font-size: 14px;
+      background: rgba(217, 204, 24, 0.733);
+      color: #744ad5;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .coin-arrow{
+      color:#ffd166;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.05em;
+    }
+
+    .coin-callout{
+      margin-top: 12px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .coin-note{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .sim-subtitle{
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #d8edf2;
+    }
+
+    .coin-root{
+      display:grid;
+      justify-items:center;
+      gap:8px;
+      margin-bottom: 12px;
+    }
+
+    .coin-root-label,
+    .coin-options-label,
+    .coin-path-label{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color:#71e4c2;
+      margin: 2px 0 8px;
+    }
+
+    .coin-root-node{
+      min-width: 130px;
+      height: 64px;
+      padding: 0 18px;
+      border-radius: 18px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      font-weight: 950;
+      font-size: 26px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      box-shadow: 0 12px 22px rgba(0,0,0,.22);
+    }
+
+    .coin-options{
+      display:grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .coin-choice{
+      border: 0;
+      border-radius: 18px;
+      padding: 12px 10px;
+      background: rgba(255,255,255,.10);
+      color: #fff;
+      cursor: pointer;
+      text-align: left;
+      box-shadow: 0 12px 18px rgba(0,0,0,.16);
+      transition: transform .2s ease, background .2s ease;
+    }
+
+    .coin-choice:hover{
+      transform: translateY(-2px);
+      background: rgba(255,255,255,.16);
+    }
+
+    .coin-choice strong{
+      display:block;
+      font-size: 18px;
+      color:#ffd166;
+    }
+
+    .coin-choice small{
+      display:block;
+      margin-top: 4px;
+      font-size: 13px;
+      color:#d8edf2;
+    }
+
+    .coin-tree-path{
+      display:flex;
+      align-items:center;
+      flex-wrap:wrap;
+      gap:10px;
+      min-height: 54px;
+      padding: 10px 0 6px;
+    }
+
+    .coin-path-node{
+      min-width: 70px;
+      height: 44px;
+      border-radius: 12px;
+      background: #24364a;
+      border: 1px solid rgba(255,255,255,.12);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight: 950;
+      font-size: 18px;
+      color:#fff;
+    }
+
+    .coin-path-node.active{
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color:#071421;
+    }
+
+    .coin-path-arrow{
+      color:#ffd166;
+      font-weight:900;
+      font-size:14px;
+      white-space:nowrap;
+    }
+
+    .coin-path-arrow span{
+      display:block;
+      font-size:11px;
+      color:#71e4c2;
+      margin-top:2px;
+      text-align:center;
+    }
+
+    .coin-output{
+      margin-top: 10px;
+      min-height: 64px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 1100px){
+      .coin-intro-slide{
+        overflow:auto;
+      }
+
+      .coin-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .coin-options{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const coinDenoms = [1, 5, 10];
+      let coinAmount = 12;
+      let coinPath = [12];
+      let coinChoices = [];
+
+      function renderCoinIntro() {
+        const amountEl = document.getElementById("coinAmount");
+        const optionsEl = document.getElementById("coinOptions");
+        const pathEl = document.getElementById("coinTreePath");
+        const outputEl = document.getElementById("coinIntroOutput");
+
+        if (!amountEl || !optionsEl || !pathEl || !outputEl) return;
+
+        amountEl.textContent = `${coinAmount}¢`;
+
+        optionsEl.innerHTML = "";
+        const valid = coinDenoms.filter(c => c <= coinAmount);
+
+        if (valid.length === 0) {
+          optionsEl.innerHTML = `<div class="coin-note" style="margin:0;">No coin fits. This branch stops here.</div>`;
+        } else {
+          valid.forEach(c => {
+            const rem = coinAmount - c;
+            const btn = document.createElement("button");
+            btn.className = "coin-choice";
+            btn.innerHTML = `<strong>${c}¢</strong><small>leaves ${rem}¢</small>`;
+            btn.onclick = () => coinChoose(c);
+            optionsEl.appendChild(btn);
+          });
+        }
+
+        pathEl.innerHTML = "";
+        coinPath.forEach((amt, i) => {
+          const node = document.createElement("div");
+          node.className = "coin-path-node" + (i === coinPath.length - 1 ? " active" : "");
+          node.textContent = `${amt}¢`;
+          pathEl.appendChild(node);
+
+          if (i < coinChoices.length) {
+            const arrow = document.createElement("div");
+            arrow.className = "coin-path-arrow";
+            arrow.innerHTML = `→<span>use ${coinChoices[i]}¢</span>`;
+            pathEl.appendChild(arrow);
+          }
+        });
+
+        if (coinAmount === 0) {
+          outputEl.innerHTML = "<b>Base case reached.</b><br>0¢ needs 0 more coins.";
+        } else {
+          outputEl.innerHTML = `Current subproblem: <b>${coinAmount}¢</b><br>Choose one coin and solve the smaller remainder.`;
+        }
+      }
+
+      window.coinChoose = function (coin) {
+        if (coin > coinAmount) return;
+
+        const next = coinAmount - coin;
+        coinChoices.push(coin);
+        coinAmount = next;
+        coinPath.push(next);
+
+        if (next === 0) {
+          document.getElementById("coinIntroOutput").innerHTML =
+            `<b>Base case reached.</b><br>Using ${coin}¢ leaves 0¢, so this branch stops.`;
+        } else {
+          document.getElementById("coinIntroOutput").innerHTML =
+            `<b>Use ${coin}¢.</b><br>That leaves ${next}¢ for the next recursive call.`;
+        }
+
+        renderCoinIntro();
+      };
+
+      window.coinReset = function () {
+        coinAmount = 12;
+        coinPath = [12];
+        coinChoices = [];
+        renderCoinIntro();
+      };
+
+      renderCoinIntro();
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- COIN CHANGE SLIDE 2: CODE + TIME COMPLEXITY -->
+<!-- ===================================================== -->
+
+<section class="slide coin-code-slide" data-title="Coin Change Code">
+  <div class="topline">
+    <span class="badge">Chapter 10</span>
+    <span>COIN CHANGE ALGORITHM</span>
+  </div>
+
+  <h2>Memoization and tabulation are both dynamic programming.</h2>
+
+  <div class="grid g2 coin-code-grid">
+    <div class="card dark coin-code-left">
+      <h3>Memoized solution</h3>
+      <div class="code tiny-code coin-code-block">
+def better_memo_fewest_coins(coins_list, amt, known_results=None):
+    if known_results is None:
+        known_results = {0: 0}
+    return _better_helper_memo_fewest_coins(coins_list, amt, known_results)
+
+def _better_helper_memo_fewest_coins(coins_list, amt, known_results):
+    if amt in known_results:
+        return known_results[amt]
+
+    minCoins = amt
+
+    for coin in coins_list:
+        if coin &lt;= amt:
+            num_coins = 1 + _better_helper_memo_fewest_coins(
+                coins_list, amt - coin, known_results
+            )
+            if num_coins &lt; minCoins:
+                minCoins = num_coins
+
+    known_results[amt] = minCoins
+    return minCoins
+      </div>
+
+      <div class="chips" style="margin-top:12px;">
+        <span class="chip">top-down DP</span>
+        <span class="chip">cache repeated subproblems</span>
+        <span class="chip">same recurrence as recursion</span>
+      </div>
+    </div>
+
+    <div class="card blue coin-code-right">
+      <h3>Time complexity</h3>
+
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Approach</th>
+          <th>Time</th>
+          <th>Idea</th>
+        </tr>
+        <tr>
+          <td><code>Recursive</code></td>
+          <td><b>O(C^n)</b></td>
+          <td>Tries many combinations and repeats the same subproblems.</td>
+        </tr>
+        <tr>
+          <td><code>Memoization</code></td>
+          <td><b>O(C × amt)</b></td>
+          <td>Solves each amount once and stores the answer.</td>
+        </tr>
+        <tr>
+          <td><code>Tabulation</code></td>
+          <td><b>O(C × amt)</b></td>
+          <td>Builds answers from small amounts up to the target.</td>
+        </tr>
+      </table>
+
+      <div class="coin-complexity-note">
+        <b>DP = memoization or tabulation.</b><br><br>
+        Memoization is the top-down version. Tabulation is the bottom-up version.
+        Both avoid solving the same subproblem more than once.
+      </div>
+
+      <div class="coin-summary">
+        <span style="color:#089047;">✓ cache repeated work</span>
+        <span style="color:#d3980d;">✓ build from smaller amounts</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .coin-code-slide{
+      overflow:hidden;
+    }
+
+    .coin-code-slide h2{
+      font-size: clamp(38px, 4.6vw, 68px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .coin-code-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .coin-code-left,
+    .coin-code-right{
+      padding: 16px 18px;
+    }
+
+    .coin-code-left p,
+    .coin-code-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .coin-code-block{
+      font-size: 13px;
+      line-height: 1.18;
+      padding: 14px;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    .coin-complexity-note{
+      margin-top: 12px;
+      padding: 14px 16px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .coin-summary{
+      margin-top: 12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:15px;
+      font-weight:900;
+    }
+
+    @media (max-width: 1100px){
+      .coin-code-slide{
+        overflow:auto;
+      }
+
+      .coin-code-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .coin-code-block{
+        max-height:none;
+      }
+    }
+  </style>
+</section>
+<!-- end coin change new -->
+
+<!-- tail rec -->
+
+<!--  tail rec -->
+<section class="slide" data-title="Tail Recursion">
+
+<div class="topline">
+    <span class="badge">Recursion</span>
+    <span>TAIL RECURSION</span>
+</div>
+
+<h2>Tail recursion is a special form of recursion that can be transformed into an iterative solution.</h2>
+
+<div class="grid g2 grow">
+
+<!-- ================================================= -->
+<!-- LEFT -->
+<!-- ================================================= -->
+
+<div class="card blue">
+
+<h3>Definition</h3>
+
+<p>
+<b>Tail recursion</b> is a recursive function in which the
+<b>recursive call is the last operation executed.</b>
+</p>
+
+<div class="callout"
+style="margin-top:18px;background:#fff7d0;color:#102332;">
+
+Once the recursive call is made,
+<b>there is nothing left for the current function to do.</b>
+
+The function simply returns the result of that recursive call.
+
+</div>
+
+<h3 style="margin-top:20px;">How can you recognize it?</h3>
+
+<ul style="line-height:1.7;">
+<li>✔ The recursive call is the <b>last statement</b>.</li>
+<li>✔ No calculations happen after the recursive call.</li>
+<li>✔ No additional values need to be returned or combined.</li>
+<li>✔ The function simply passes updated parameters to the next call.</li>
+</ul>
+
+</div>
+
+<!-- ================================================= -->
+<!-- RIGHT -->
+<!-- ================================================= -->
+
+<div class="card green">
+
+<h3>Tail Recursion ⇄ Iteration</h3>
+
+<div class="grid g2" style="gap:18px;align-items:start;">
+
+<div>
+
+<h4 style="margin-bottom:8px;">Tail Recursive</h4>
+
+<div class="code">
+def countdown(n):
+    if n == 0:
+        return
+    print(n)
+    countdown(n-1)
+</div>
+
+</div>
+
+<div>
+
+<h4 style="margin-bottom:8px;">Iterative</h4>
+
+<div class="code">
+def countdown_iter(n):
+    while n > 0:
+        print(n)
+        n -= 1
+</div>
+
+</div>
+
+</div>
+
+<h3 style="margin-top:20px;">Key Takeaway</h3>
+Tail recursion does <b>not change the time complexity</b>;
+both versions still perform the same number of operations.
+
+However, replacing tail recursion with a loop
+<b>reduces the auxiliary space complexity</b>
+because the program no longer needs to store multiple recursive function calls on the call stack.
+
+</div>
+
+</div>
+
+</div>
+
+<!-- ================================================= -->
+<!-- BOTTOM -->
+<!-- ================================================= -->
+
+<div class="card dark" style="margin-top:20px;">
+
+<h3>Why does this matter?</h3>
+
+<div class="grid g2">
+
+<div>
+
+<h4>Recursive Version</h4>
+
+<ul style="line-height:1.8;">
+<li>Creates a new function call every iteration.</li>
+<li>Each call is stored on the <b>call stack</b>.</li>
+<li>Requires <b>O(n)</b> auxiliary space for n recursive calls.</li>
+</ul>
+
+</div>
+
+<div>
+
+<h4>Iterative Version</h4>
+
+<ul style="line-height:1.8;">
+<li>Reuses the same variables.</li>
+<li>No additional function calls.</li>
+<li>Requires only <b>O(1)</b> auxiliary space.</li>
+</ul>
+
+</div>
+
+</div>
+
+<div class="callout"
+style="
+margin-top:18px;
+background:#fff7d0;
+color:#102332;
+border-left:6px solid #ffd166;">
+
+</div>
+
+</div>
+
+</section> 
+
+<!-- end tail rec -->
+ 
+<!-- last -->
+<section class="slide" data-title="Module summary">
+  <div class="topline">
+    <span class="badge">Wrap-up</span>
+    <span>Week 5 summary</span>
+  </div>
+
+  <h2>Recursion, memoization, and dynamic programming are all about solving smaller problems first.</h2>
+
+  <div class="grid g3 grow">
+    <div class="card blue">
+      <div class="emoji">🔁</div>
+      <h3>Recursion</h3>
+      <p>Break a problem into smaller versions of the same problem.</p>
+      <p><b>Always need:</b> a base case and progress toward it.</p>
+    </div>
+
+    <div class="card green">
+      <div class="emoji">🧠</div>
+      <h3>Memoization</h3>
+      <p>Top-down dynamic programming.</p>
+      <p>Save answers to repeated subproblems so you do not solve them twice.</p>
+    </div>
+
+    <div class="card yellow">
+      <div class="emoji">🧱</div>
+      <h3>Tabulation</h3>
+      <p>Bottom-up dynamic programming.</p>
+      <p>Build solutions from small subproblems up to the final answer.</p>
+    </div>
+  </div>
+
+  <div class="grid g2" style="margin-top:18px;">
+    <div class="card dark">
+      <h3>What to remember</h3>
+      <ul>
+        <li><b>Recursion</b> is the idea.</li>
+        <li><b>Memoization</b> and <b>tabulation</b> are both dynamic programming.</li>
+        <li>Dynamic programming avoids repeated work.</li>
+        <li>Coin change is a good example of why that matters.</li>
+      </ul>
+    </div>
+
+    <div class="card coral">
+      <h3>Big takeaway</h3>
+      <p>
+        Choose the approach that makes the problem easier to solve and efficient to run.
+        Sometimes recursion is the clearest starting point, and then memoization or tabulation
+        turns it into a much faster algorithm.
+      </p>
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">base case</span>
+        <span class="chip">repeated subproblems</span>
+        <span class="chip">cache results</span>
+        <span class="chip">build bottom-up</span>
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end last slide -->
+
+</div>
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 12</div>
+</div>
+<script>
+
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+function show(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===idx));
+  const c = document.getElementById('counter');
+  const f = document.getElementById('progress');
+  if(c) c.textContent = `${idx+1} / ${slides.length}`;
+  if(f) f.style.width = `${((idx+1)/slides.length)*100}%`;
+  window.scrollTo(0,0);
+  requestAnimationFrame(()=>{ renderFibTree(); renderCoinTree(); renderMemo(); renderCoinMemo(); renderTab(); renderClassroom(); renderFact(); renderCountdown(); });
+}
+function nextSlide(){ show(idx+1); }
+function prevSlide(){ show(idx-1); }
+document.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); nextSlide(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+});
+
+document.querySelectorAll('.flipcard').forEach(card=>{
+  card.addEventListener('click', ()=>card.classList.toggle('flipped'));
+});
+
+function showTab(prefix, key){
+  document.querySelectorAll(`[data-tabset="${prefix}"] .tabpane`).forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll(`[data-tabset="${prefix}"] .tabs button`).forEach(b=>b.classList.remove('active'));
+  const pane = document.getElementById(`${prefix}-${key}`);
+  if(pane) pane.classList.add('active');
+}
+
+// ---------- classroom ----------
+const classroom = { parts:[10,20,7], revealed:[false,false,false] };
+function classroomReveal(which){
+  if(which === 'all') classroom.revealed = [true,true,true];
+  else { const map={a:0,b:1,c:2}; const i = map[which]; classroom.revealed[i] = true; }
+  renderClassroom();
+}
+function renderClassroom(){
+  const ids = ['secA','secB','secC'];
+  ids.forEach((id,i)=>{ const el = document.getElementById(id); if(el) el.textContent = classroom.revealed[i] ? classroom.parts[i] : '?'; });
+  const out = document.getElementById('classroomOut');
+  if(out){
+    const total = classroom.parts.reduce((a,b)=>a+b,0);
+    const shown = classroom.parts.map((v,i)=> classroom.revealed[i] ? v : '?').join(' + ');
+    out.innerHTML = `<b>${shown}</b><br>${classroom.revealed.every(Boolean) ? 'Total = ' + total : 'Reveal all three sections to see the total.'}`;
+  }
+}
+
+// ---------- countdown call stack ----------
+let cdState = null;
+function buildCountdownSteps(n){
+  const steps = [];
+  for(let k=n;k>=1;k--) steps.push({kind:'call', n:k});
+  for(let k=1;k<=n;k++) steps.push({kind:'return', n:k});
+  return steps;
+}
+function initCountdown(){
+  const n = parseInt(document.getElementById('cdN')?.value || '5', 10);
+  cdState = { n, steps: buildCountdownSteps(n), step: 0, stack: [], log: [] };
+  renderCountdown();
+}
+function syncCountdownN(){
+  const el = document.getElementById('cdN');
+  const out = document.getElementById('cdNVal');
+  if(out) out.textContent = el.value;
+  initCountdown();
+}
+function cdReset(){ initCountdown(); }
+function cdNext(){
+  if(!cdState) initCountdown();
+  if(cdState.step >= cdState.steps.length) return;
+  const s = cdState.steps[cdState.step++];
+  if(s.kind === 'call'){
+    cdState.stack.push(s.n);
+    cdState.log.push(`call count_down(${s.n}) → print ${s.n}`);
+  } else {
+    cdState.log.push(`return from count_down(${s.n})`);
+    cdState.stack.pop();
+  }
+  renderCountdown();
+}
+function renderCountdown(){
+  const panel = document.getElementById('cdStack');
+  const out = document.getElementById('cdOut');
+  if(!panel || !out) return;
+  if(!cdState) initCountdown();
+  const stack = [...cdState.stack].reverse();
+  panel.innerHTML = stack.length ? stack.map((n,i)=>`<div class="cd-frame ${i===0 ? 'top':''}" style="background:${['#e9fbff','#dfffe9','#fff1c7','#ffe6df','#eee8ff'][i%5]}">count_down(${n})</div>`).join('') : '<div class="stackbox" style="background:#fff7e8;color:#112331">Call stack empty</div>';
+  out.innerHTML = cdState.log.slice(-4).map(x=>`• ${x}`).join('<br>') || 'Step through the recursive calls.';
+}
+
+// ---------- mistakes ----------
+function mistakeTab(name, btn){
+  document.querySelectorAll('[data-title="Base case"] .tabs button').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  ['base','progress','deep'].forEach(k=>document.getElementById(`mistake-${k}`)?.classList.remove('active'));
+  document.getElementById(`mistake-${name}`)?.classList.add('active');
+}
+
+// ---------- factorial ----------
+let factState = { n:5 };
+function factReset(){
+  document.getElementById('factN').value = 5;
+  factState.n = 5;
+  renderFact();
+}
+function renderFact(){
+  const n = parseInt(document.getElementById('factN')?.value || factState.n || 5, 10);
+  factState.n = n;
+  const nVal = document.getElementById('factNVal'); if(nVal) nVal.textContent = n;
+  const chain = document.getElementById('factChain');
+  const out = document.getElementById('factOut');
+  if(!chain || !out) return;
+  const arr = [];
+  let ans = 1;
+  for(let i=n;i>=1;i--){ arr.push(i); ans *= i; }
+  chain.innerHTML = arr.map(v=>`<div class="factor-chip">${v}</div>`).join('<div class="bigarrow" style="font-size:28px;line-height:1;color:#ffd166">×</div>') + `<div class="factor-chip" style="background:#dfffe9">= ${ans}</div>`;
+  out.innerHTML = `<b>${n}!</b> = ${ans}`;
+}
+
+// ---------- fib tree ----------
+let fibState = { n:5, root:null, seed:0 };
+function newFibNode(n, path='r'){
+  return { id:`${path}-${Math.random().toString(36).slice(2,7)}`, n, expanded:false, children:[] };
+}
+function fibInit(n=5){
+  fibState.n = n;
+  fibState.root = newFibNode(n, 'fib');
+  renderFibTree();
+}
+function fibSetN(n){ fibInit(n); }
+function fibReset(){ fibInit(fibState.n || 5); }
+function fibExpandAll(){
+  function rec(node){ if(node.n <= 1) return; if(!node.children.length) node.children = [newFibNode(node.n-1, node.id+'a'), newFibNode(node.n-2, node.id+'b')]; node.expanded = true; node.children.forEach(rec); }
+  if(fibState.root) rec(fibState.root);
+  renderFibTree();
+}
+function fibFind(node, id){ if(!node) return null; if(node.id === id) return node; for(const ch of node.children){ const f = fibFind(ch, id); if(f) return f; } return null; }
+function fibToggle(id){
+  const node = fibFind(fibState.root, id);
+  if(!node) return;
+  if(node.n <= 1) return;
+  if(!node.children.length) node.children = [newFibNode(node.n-1, id+'a'), newFibNode(node.n-2, id+'b')];
+  node.expanded = !node.expanded;
+  if(node.expanded) node.children.forEach(ch=>{ if(!ch.children.length && ch.n > 1) ; });
+  renderFibTree();
+}
+function fibCount(node, counts){ counts[node.n] = (counts[node.n] || 0) + 1; node.children.forEach(ch=>fibCount(ch, counts)); }
+function fibRenderNode(node, counts, seen, depth=0){
+  const repeat = (seen[node.n] || 0) > 0;
+  seen[node.n] = (seen[node.n] || 0) + 1;
+  const repeatCount = counts[node.n] || 1;
+  const canExpand = node.n > 1;
+  const label = node.n <= 1 ? 'base case' : 'expand';
+  const badge = repeat ? `<span class="node-tag cool">repeated</span>` : (node.n <= 1 ? `<span class="node-tag ok">base case</span>` : `<span class="node-tag hot">subproblem</span>`);
+  const children = node.expanded && node.children.length ? `<div class="tree-children">${node.children.map(ch=>fibRenderNode(ch, counts, seen, depth+1)).join('')}</div>` : '';
+  return `<div class="tree-node ${repeat ? 'repeat':''}"><div class="tree-head" onclick="fibToggle('${node.id}')"><div><div class="tree-title">fib(${node.n})</div><div class="tree-meta">${repeat ? `seen ${repeatCount} times in the tree` : 'click to expand'}</div></div><div class="tree-badges">${badge}${canExpand ? `<span class="node-tag">${node.expanded ? 'collapse' : 'expand'}</span>` : ''}</div></div>${children}</div>`;
+}
+function renderFibTree(){
+  const host = document.getElementById('fibTree');
+  if(!host) return;
+  if(!fibState.root) fibInit(5);
+  const counts = {}; fibCount(fibState.root, counts);
+  host.innerHTML = fibRenderNode(fibState.root, counts, {});
+}
+
+// ---------- memoized fib ----------
+function fibCacheGrid(n, cache, hits, computed){
+  let html = '';
+  for(let i=0;i<=n;i++){
+    const val = cache[i];
+    const filled = val !== undefined;
+    const hit = hits.includes(i);
+    html += `<div class="cache-tile ${filled ? 'filled':''} ${hit ? 'hit':''}"><strong>${i}</strong><small>${filled ? val : '—'}</small></div>`;
+  }
+  return html;
+}
+let memoState = null;
+function memoReset(){ memoState = null; renderMemo(); }
+function renderMemo(){
+  const n = parseInt(document.getElementById('memoN')?.value || '8', 10);
+  const val = document.getElementById('memoNVal'); if(val) val.textContent = n;
+  const host = document.getElementById('memoCache');
+  if(!host) return;
+  if(!memoState || memoState.n !== n){
+    const base = {0:1,1:1};
+    memoState = { n, cache: base, hits: [], trace: [], result: null };
+  }
+  host.innerHTML = fibCacheGrid(n, memoState.cache, memoState.hits, []);
+  const out = document.getElementById('memoOut');
+  if(out) out.textContent = memoState.result ? `Result: fib(${n}) = ${memoState.result}` : 'Solve to fill the cache.';
+}
+function runMemoFib(){
+  const n = parseInt(document.getElementById('memoN')?.value || '8', 10);
+  const cache = {0:1,1:1};
+  const hits = [];
+  const trace = [];
+  function fib(n){
+    trace.push(`call fib(${n})`);
+    if(n in cache){ hits.push(n); trace.push(`cache hit fib(${n}) = ${cache[n]}`); return cache[n]; }
+    const v = fib(n-1) + fib(n-2);
+    cache[n] = v;
+    trace.push(`store fib(${n}) = ${v}`);
+    return v;
+  }
+  const result = fib(n);
+  memoState = { n, cache, hits, trace, result };
+  renderMemo();
+  const host = document.getElementById('memoCache');
+  if(host) host.innerHTML = fibCacheGrid(n, cache, hits);
+  const out = document.getElementById('memoOut');
+  if(out) out.innerHTML = `<b>fib(${n}) = ${result}</b><br>${trace.slice(0,6).join('<br>')}${trace.length>6 ? '<br>…' : ''}`;
+}
+
+// ---------- tabulation ----------
+let tabState = { mode:'list', n:8, step:2, arr:[1,1], fib1:1, fib2:1, done:false };
+function tabMode(mode){ tabState.mode = mode; tabReset(); }
+function tabReset(){ tabState.n = 8; tabState.step = 2; tabState.arr = [1,1]; tabState.fib1 = 1; tabState.fib2 = 1; tabState.done = false; renderTab(); }
+function tabNext(){
+  const n = tabState.n;
+  if(tabState.mode === 'list'){
+    if(tabState.step <= n){ tabState.arr[tabState.step] = tabState.arr[tabState.step-1] + tabState.arr[tabState.step-2]; tabState.step++; }
+    else tabState.done = true;
+  } else {
+    if(tabState.step <= n){ const fib_n = tabState.fib1 + tabState.fib2; tabState.fib1 = tabState.fib2; tabState.fib2 = fib_n; tabState.step++; }
+    else tabState.done = true;
+  }
+  renderTab();
+}
+function renderTab(){
+  const host = document.getElementById('tabWidget');
+  const out = document.getElementById('tabOut');
+  if(!host || !out) return;
+  const n = tabState.n;
+  if(tabState.mode === 'list'){
+    const arr = [1,1,...Array(Math.max(0,n-1)).fill('')];
+    for(let i=2;i<=Math.min(tabState.step,n);i++) arr[i] = tabState.arr[i] ?? (tabState.arr[i-1] + tabState.arr[i-2]);
+    host.innerHTML = `<div class="memo-cache" style="grid-template-columns:repeat(6,1fr)">${arr.map((v,i)=>`<div class="cache-tile ${v!=='' ? 'filled':''}"><strong>${i}</strong><small>${v!=='' ? v : '—'}</small></div>`).join('')}</div><div class="small" style="margin-top:10px">Fill the table from 0 upward.</div><div class="small" style="margin-top:10px">Time compexity: O(n), Space compexity: O(n)</div><div class="code tiny-code" style="margin-top:10px">for i in range(2, n+1):
+    fib[i] = fib[i-1] + fib[i-2]</div>`;
+    const current = Math.min(tabState.step-1, n);
+    out.innerHTML = tabState.step <= n ? `Filled up to <b>fib[${current}]</b>.` : `Done: fib(${n}) = <b>${tabState.arr[n]}</b>.`;
+  } else {
+    const fib_n = tabState.step <= 2 ? 1 : tabState.fib2;
+    host.innerHTML = `<div class="flowline" style="grid-template-columns:repeat(5,1fr)"><div class="phase greenbox">fib1: ${tabState.fib1}</div><div class="bigarrow">+</div><div class="phase greenbox">fib2: ${tabState.fib2}</div></div><div class="small" style="margin-top:10px">Two-variable tabulation keeps only the last two answers.</div><div class="small" style="margin-top:10px">Time compexity: O(n), Space compexity: O(1)</div><div class="code tiny-code" style="margin-top:10px">fib1 = 1
+fib2 = 1
+for i in range(2, n+1):
+    fib_n = fib1 + fib2
+    fib1 = fib2
+    fib2 = fib_n</div>`;
+    out.innerHTML = tabState.step <= n ? `At step <b>${Math.max(1,tabState.step-1)}</b>.` : `Done.`;
+  }
+}
+
+// ---------- coin tree ----------
+let coinState = { amt:12, root:null };
+function newCoinNode(amt, used=null, path='c'){ return { id:`${path}-${Math.random().toString(36).slice(2,7)}`, amt, used, expanded:false, children:[] }; }
+function coinInit(){ coinState.root = newCoinNode(parseInt(document.getElementById('coinAmt')?.value || '12',10), null, 'coin'); renderCoinTree(); }
+function coinReset(){ coinInit(); }
+function coinSetAmt(a){ const el = document.getElementById('coinAmt'); if(el){ el.value=a; document.getElementById('coinAmtVal').textContent = a; } coinInit(); }
+function coinFind(node, id){ if(!node) return null; if(node.id===id) return node; for(const ch of node.children){ const f = coinFind(ch,id); if(f) return f; } return null; }
+function coinToggle(id){ const node = coinFind(coinState.root, id); if(!node) return; if(node.amt===0) return; if(!node.children.length){ const coins=[10,5,1]; node.children = coins.filter(c=>c<=node.amt).map((c,i)=>newCoinNode(node.amt-c, c, id+String(i))); } node.expanded = !node.expanded; renderCoinTree(); }
+function coinExpandAll(){ function rec(node){ if(node.amt===0) return; if(!node.children.length){ const coins=[10,5,1]; node.children = coins.filter(c=>c<=node.amt).map((c,i)=>newCoinNode(node.amt-c, c, node.id+String(i))); } node.expanded = true; node.children.forEach(rec); } if(coinState.root) rec(coinState.root); renderCoinTree(); }
+function coinCount(node, counts){ counts[node.amt] = (counts[node.amt] || 0)+1; node.children.forEach(ch=>coinCount(ch, counts)); }
+function coinRenderNode(node, counts, seen){ const repeat = (seen[node.amt] || 0) > 0; seen[node.amt] = (seen[node.amt] || 0)+1; const badge = node.amt===0 ? `<span class="node-tag ok">goal</span>` : repeat ? `<span class="node-tag cool">repeat</span>` : `<span class="node-tag hot">subproblem</span>`; const label = node.used===null ? '' : `<span class="branch-label">via -${node.used}¢</span>`; const children = node.expanded && node.children.length ? `<div class="tree-children">${node.children.map(ch=>`<div class="branch-wrap">${ch.used!==null ? `<div class="branch-label">try -${ch.used}¢</div>` : ''}${coinRenderNode(ch, counts, seen)}</div>`).join('')}</div>` : ''; return `<div class="tree-node ${repeat ? 'repeat':''}"><div class="tree-head" onclick="coinToggle('${node.id}')"><div><div class="tree-title">${node.amt}¢</div><div class="tree-meta">${node.amt===0 ? 'base case reached' : repeat ? `${counts[node.amt]} paths reach this amount` : 'click to expand'}</div></div><div class="tree-badges">${badge}${node.amt===0 ? '' : `<span class="node-tag">${node.expanded ? 'collapse' : 'expand'}</span>`}</div></div>${label}${children}</div>`; }
+function renderCoinTree(){ const host = document.getElementById('coinTree'); if(!host) return; if(!coinState.root) coinInit(); const counts={}; coinCount(coinState.root, counts); host.innerHTML = coinRenderNode(coinState.root, counts, {}); }
+
+// ---------- coin memo ----------
+let coinMemoState = null;
+function coinMemoReset(){ coinMemoState = null; renderCoinMemo(); }
+function renderCoinMemo(){
+  const amt = parseInt(document.getElementById('coinAmt')?.value || '12',10);
+  const el = document.getElementById('coinAmtVal'); if(el) el.textContent = amt;
+  if(!coinMemoState || coinMemoState.amt !== amt){ coinMemoState = { amt, cache:{0:0}, hits:[], trace:[], result:null }; }
+  const host = document.getElementById('coinCache');
+  if(host){
+    const tiles = [];
+    for(let i=0;i<=amt;i++){
+      const filled = coinMemoState.cache[i] !== undefined;
+      const hit = coinMemoState.hits.includes(i);
+      tiles.push(`<div class="cache-tile ${filled ? 'filled':''} ${hit ? 'hit':''}"><strong>${i}¢</strong><small>${filled ? coinMemoState.cache[i] : '—'}</small></div>`);
+    }
+    host.innerHTML = tiles.join('');
+  }
+  const out = document.getElementById('coinOut'); if(out) out.textContent = coinMemoState.result ? `Result: ${coinMemoState.result} coins` : 'Solve to fill the table.';
+}
+function runCoinMemo(){
+  const amt = parseInt(document.getElementById('coinAmt')?.value || '12',10);
+  const coins = [1,5,10];
+  const cache = {0:0};
+  const hits = [];
+  const trace = [];
+  function fewest(a){
+    trace.push(`call(${a})`);
+    if(a in cache){ hits.push(a); trace.push(`hit(${a}) = ${cache[a]}`); return cache[a]; }
+    let best = Infinity;
+    for(const c of coins){ if(c<=a){ best = Math.min(best, 1 + fewest(a-c)); } }
+    cache[a] = best;
+    trace.push(`store(${a}) = ${best}`);
+    return best;
+  }
+  const result = fewest(amt);
+  coinMemoState = { amt, cache, hits, trace, result };
+  renderCoinMemo();
+  const host = document.getElementById('coinCache');
+  if(host){
+    const tiles = [];
+    for(let i=0;i<=amt;i++){
+      const filled = cache[i] !== undefined;
+      const hit = hits.includes(i);
+      tiles.push(`<div class="cache-tile ${filled ? 'filled':''} ${hit ? 'hit':''}"><strong>${i}¢</strong><small>${filled ? cache[i] : '—'}</small></div>`);
+    }
+    host.innerHTML = tiles.join('');
+  }
+  const out = document.getElementById('coinOut');
+  if(out) out.innerHTML = `<b>${amt}¢ needs ${result} coins</b><br>${trace.slice(0,6).join('<br>')}${trace.length>6 ? '<br>…' : ''}`;
+}
+
+window.addEventListener('load', ()=>{
+  renderClassroom();
+  initCountdown();
+  renderFact();
+  fibInit(5);
+  renderMemo();
+  renderTab();
+  coinInit();
+  renderCoinMemo();
+  show(0);
+});
+
+</script>
+</body>
+</html>

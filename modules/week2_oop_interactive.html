@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Object-Oriented Programming — Interactive Week 2 · Responsible AI</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,106px);line-height:.92;margin:0 0 22px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,58px);line-height:1;margin:0 0 18px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:28px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}.lead{font-size:26px;line-height:1.35;color:#d7edf3;max-width:980px}.small{font-size:16px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:20px;line-height:1.35}.card ul{margin:12px 0 0;padding-left:1.1em}.card .emoji{font-size:54px;margin-bottom:10px}.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:20px;font-size:20px;line-height:1.5;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}.code .cm{color:#8b949e}.code .kw{color:#ff7b72}.code .str{color:#a5d6ff}.code .num{color:#ffd166}.code .good{color:#73e2a7}.code .bad{color:#ff6f61}.tiny-code{font-size:17px;line-height:1.38}.mini-title{font-size:18px;text-transform:uppercase;letter-spacing:.12em;color:var(--yellow);font-weight:900;margin-bottom:8px}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:18px;padding:0 28px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:70px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:16px 18px;font-size:20px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:20px;font-weight:900}.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:22px;border-radius:0 22px 22px 0;font-size:23px;color:#e8fbff}.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.ai-note{position:absolute;top:96px;right:64px;width:340px;background:#eefcff;color:#0f2230;border-left:8px solid var(--teal);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.35;z-index:6}.ai-note b{display:block;font-size:17px;margin-bottom:6px;color:#082b35}.ai-note code{background:#d9f8ff;color:#071421;border-radius:6px;padding:1px 4px}.ai-note .verify{display:block;margin-top:8px;font-weight:900;color:#0f5d66}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}.card .chip{background:#102436;color:#dffaff}.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.object-map{display:grid;grid-template-columns:1fr .16fr 1fr;gap:18px;align-items:center}.arrow{font-size:70px;color:var(--yellow);text-align:center}.classbox,.objbox{border-radius:24px;padding:22px;background:#fff7e8;color:#0f2230;box-shadow:var(--shadow);font-size:24px;font-weight:900}.objbox{background:#e9fbff}.uml{background:#fff7e8;color:#102332;border-radius:24px;box-shadow:var(--shadow);overflow:hidden;border:2px solid rgba(255,255,255,.28)}.uml .title{background:#102436;color:#dffaff;padding:14px 18px;font-weight:950;text-align:center;font-size:24px}.uml .rowline{padding:12px 18px;border-top:2px solid rgba(16,35,50,.12);font-size:20px;font-weight:800}.playbox{border-radius:24px;padding:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow)}.playbox h3{color:#fff}.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.18)}.output{font-size:24px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:74px}.meter{height:16px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:16px 0}.meter div{height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));width:0;transition:.3s}.dragzone{min-height:105px;border:2px dashed rgba(255,255,255,.28);border-radius:22px;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-content:flex-start;background:rgba(255,255,255,.07)}.dragitem{cursor:pointer;user-select:none}.relationship{font-size:42px;font-weight:950;text-align:center;color:var(--yellow);align-self:center}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}.compact-card{padding:22px 24px;border-radius:24px}
+@media(max-width:900px){.slide{padding:56px 24px 80px;overflow:auto}.g2,.g3,.g4,.object-map{grid-template-columns:1fr}.row{display:grid}.arrow{transform:rotate(90deg)}h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}.nav{height:58px;padding:0 12px}.counter{min-width:52px}.ai-note{position:static;width:auto;margin-top:14px}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 2</span><span>Interactive HTML deck</span></div>
+  <div class="spark">🧱</div>
+  <h1>Object-Oriented<br>Programming</h1>
+  <p class="lead">Classes, objects, methods, encapsulation, inheritance, composition, polymorphism, duck typing, and professional design habits.</p>
+  <div class="chips"><span class="chip">click quizzes</span><span class="chip">flip cards</span><span class="chip">mini demos</span><span class="chip">AI reflection notes</span></div>
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Learning goals</span><span>Week 2 map</span></div>
+  <h2>By the end, students can explain and build small Python classes.</h2>
+  <div class="grid g3 grow">
+    <div class="card"><h3>Core vocabulary</h3><p>class, object, instance, attribute, method, constructor, self.</p></div>
+    <div class="card blue"><h3>State + behavior</h3><p>Represent data with instance variables and actions with methods.</p></div>
+    <div class="card yellow"><h3>Class vs instance</h3><p>Distinguish class variables from instance variables.</p></div>
+    <div class="card green"><h3>Design principles</h3><p>Use encapsulation, abstraction, and information hiding.</p></div>
+    <div class="card coral"><h3>Relationships</h3><p>Model <em>is-a</em> with inheritance and <em>has-a</em> with composition.</p></div>
+    <div class="card purple"><h3>Flexible code</h3><p>Apply polymorphism and duck typing to write reusable functions.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="AI as a Learning Partner">
+  <div class="topline"><span class="badge">Responsible AI</span><span>OOP edition</span></div>
+  <h2>AI can describe a design — but you must understand the objects.</h2>
+  <div class="grid g2 grow">
+    <div class="card green"><h3>✅ Good AI Use</h3><ul><li>Ask for another analogy for classes and objects.</li><li>Ask it to generate extra practice prompts.</li><li>Ask it to explain an error involving <code>self</code>.</li><li>Ask it to review a class you wrote.</li><li>Ask it to compare inheritance and composition.</li></ul></div>
+    <div class="card coral"><h3>⚠️ Risky AI Use</h3><ul><li>Submitting a class design you cannot explain.</li><li>Copying magic methods without knowing when they run.</li><li>Trusting a hierarchy without testing it.</li><li>Letting AI hide poor names or unclear responsibilities.</li><li>Skipping your own tracing of method calls.</li></ul></div>
+  </div>
+  <div class="callout"><b>Course mantra:</b> If you cannot draw the objects and explain who owns each piece of data, you do not own the design.</div>
+</section>
+
+<section class="slide section" data-title="Big Picture">
+  <div class="topline"><span class="badge">Part 0</span><span>Why OOP?</span></div>
+  <h1>Programs model the world.</h1>
+  <p class="lead">Object-oriented programming lets us group related data and behavior into reusable pieces.</p>
+</section>
+
+<section class="slide" data-title="Objects around us">
+  <div class="topline"><span class="badge">Warm-up</span><span>Think: objects in a course app</span></div>
+  <h2>Objects combine <span class="accent">state</span> and <span class="sun">behavior</span>.</h2>
+  <div class="grid g4 grow">
+    <div class="card blue"><div class="emoji">👩‍🎓</div><h3>Student</h3><p>name, id, grades<br><b>enroll()</b>, <b>submit()</b></p></div>
+    <div class="card green"><div class="emoji">📚</div><h3>Course</h3><p>title, roster<br><b>add_student()</b>, <b>average()</b></p></div>
+    <div class="card coral"><div class="emoji">📝</div><h3>Assignment</h3><p>due date, points<br><b>grade()</b>, <b>is_late()</b></p></div>
+    <div class="card yellow"><div class="emoji">💬</div><h3>Message</h3><p>sender, text<br><b>send()</b>, <b>archive()</b></p></div>
+  </div>
+  <div class="note">Prompt: Pick one object from an app you use. What data and behavior does it have?</div>
+</section>
+
+
+<section class="slide" data-title="Flip vocabulary">
+  <div class="topline"><span class="badge">Vocabulary</span><span>Click each card</span></div>
+  <h2>Class's Core Components.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card purple"><h3>Class</h3><p>The template that defines the attributes and methods every student should have.</p><div class="code"><span class="kw">class</span> Student:
+    ...</div></div>
+    <div class="card green"><h3>Instance / Object</h3><p>A real student object with its own data.</p><div class="code">ada = Student(<span class="str">"Ada"</span>, <span class="num">19</span>)
+lin = Student(<span class="str">"Lin"</span>, <span class="num">20</span>)</div></div>
+  </div>
+
+  <div class="grid g4 grow">
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🏷️</div><h3>Attribute (instance variables)</h3><p>Click me.</p></div><div class="back"><p>Data stored on an object</p><p>Example: <code>student.name</code> or <code>student.gpa</code>.</p></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">⚙️</div><h3>Method</h3><p>Click me.</p></div><div class="back"><p>Function attached to a class that dictate what an object can do.</p><p>Example: <code>student.update_gpa()</code>.</p></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🏷️</div><h3>__init__ method</h3><p>Click me.</p></div><div class="back"><p>The constructor that automatically runs when you create a new object. It sets the initial data for the object.</p></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🙋</div><h3>self</h3><p>Click me.</p></div><div class="back"><p>A reference to the specific object you are currently creating or modifying. It must be the first parameter of any instance method.</p></div></div></div>
+    
+  </div>
+</section>
+
+
+<section class="slide" data-title="Class anatomy">
+  <div class="topline"><span class="badge">Class anatomy</span><span>constructor + method</span></div>
+  <h2>A Python class usually starts with <code>__init__</code>.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+    <p>The __init__() function is a special built-in method that acts as the constructor or initializer for a Python class. It runs automatically every time you create a new instance of a class to assign initial values to object attributes.
+</p> <h3>Read it aloud</h3>
+      <ul><li><code>Student</code> is the class.</li><li><code>ada</code> is one object.</li><li><code>name</code>, <code>major</code>, <code>credits</code> are instance variables.</li><li><code>add_credits</code> is a method.</li></ul></div>
+  <div class="card dark"><div class="code"><span class="cm">""" class name """</span>
+  <span class="kw">class</span> Student:
+    <span class="cm"># __init__ method</span>
+    <span class="kw">def</span> __init__(self, name, major): 
+        <span class="cm">""" instance variables """</span>
+        self.name = name 
+        self.major = major
+        self.credits = <span class="num">0</span>
+
+    <span class="kw">def</span> add_credits(self, amount):
+        <span class="cm">"""method"""</span>
+        self.credits += amount
+
+ada = Student(<span class="str">"Ada"</span>, <span class="str">"CS"</span>) <span class="cm"># object</span>
+ada.add_credits(<span class="num">3</span>) <span class="cm"># method call</span></div></div>
+    
+    </div>
+
+</section>
+
+<section class="slide" data-title="Constructor quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 1</span></div>
+  <h2>When does <code>__init__</code> run?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Book:
+    <span class="kw">def</span> __init__(self, title):
+        self.title = title
+
+b = Book(<span class="str">"Python"</span>)</div></div>
+    <div class="card quiz" data-answer="B">
+      <button class="option" data-choice="A">A) When the class definition is read</button>
+      <button class="option" data-choice="B">B) When a new object is created</button>
+      <button class="option" data-choice="C">C) Only when we print the object</button>
+      <button class="option" data-choice="D">D) Never; Python ignores double underscores</button>
+      <div class="feedback"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="self">
+  <div class="topline"><span class="badge">Mental model</span><span>self</span></div>
+  <h2><code>self</code> means: the specific instance <br> of a class</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Car:
+    <span class="kw">def</span> __init__(self, brand, color):
+        self.brand = brand  <span class="cm"># unique to the instance</span>
+        self.color = color  <span class="cm"># unique to the instance</span>
+    <span class="cm"># Use self to read the object's specific data</span>
+    <span class="kw">def</span> drive(self):
+        print(f<span class="str">"The {</span>self.color<span class="str">} {</span>self.brand<span class="str">} is driving away!"</span>)
+
+<span class="cm"># Creating two unique car objects (instances)</span>
+car1 = Car(<span class="str">"Toyota"</span>, <span class="str">"Red"</span>)
+car2 = Car(<span class="str">"Ford"</span>, <span class="str">"Blue"</span>)
+<span class="cm"># Calling methods</span>
+car1.drive() <span class="cm">#Output:The Red Toyota is driving away!</span>
+car2.drive() <span class="cm">#Output:The Blue Ford is driving away!</span>
+      
+</div></div>
+    <div class="card yellow"><h3>Common beginner bug</h3><p>Forgetting <code>self.</code> creates or reads a local name, not an instance variable.</p><div class="code tiny-code"><span class="kw">def</span> add_credits(self, amount):
+    credits += amount  <span class="cm"># NameError</span></div></div>
+  </div>
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Explain <code>self</code> in Python."</div>
+</section>
+
+<section class="slide" data-title="Object Builder">
+  <div class="topline"><span class="badge">Mini demo</span><span>Build an object</span></div>
+  <h2>Click to construct and update a <code>Student</code> object.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Student:
+    <span class="kw">def</span> __init__(self, name):
+        self.name = name
+        self.credits = <span class="num">0</span>
+
+    <span class="kw">def</span> add_credits(self, amount):
+        self.credits += amount</div><button class="option" onclick="makeStudent()">Create Student("Ada")</button><button class="option" onclick="addStudentCredits()">add_credits(3)</button><button class="option" onclick="resetStudentDemo()">Reset</button></div>
+    <div class="card blue"><h3>Object state</h3><div class="uml"><div class="title">ada : Student</div><div class="rowline" id="stuName">name = ?</div><div class="rowline" id="stuCredits">credits = ?</div></div><div class="feedback" id="studentText">No object yet.</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Instance vs Class Variables">
+  <div class="topline"><span class="badge">Variables</span><span>class vs instance</span></div>
+  <h2>Instance variables belong to one object. Class variables are shared.</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+  <h3>Instance variable</h3>
+  <p>Each object has its own copy.</p>
+
+  <div class="code tiny-code">
+<span class="kw">class</span> Dog:
+    <span class="kw">def</span> __init__(self, name):
+        self.name = name
+
+dog1 = Dog(<span class="str">"Buddy"</span>)
+dog2 = Dog(<span class="str">"Luna"</span>)
+
+print(dog1.name) <span class="cm"># Buddy</span>
+print(dog2.name) <span class="cm"># Luna</span>
+
+
+
+  </div>
+</div>
+
+
+    <div class="card yellow">
+  <h3>Class variable</h3>
+  <p>Stored on the class and shared by all instances.</p>
+
+  <div class="code tiny-code">
+<span class="kw">class</span> Dog:
+    species = <span class="str">"Canis familiaris"</span>
+
+    <span class="kw">def</span> __init__(self, name):
+        self.name = name
+
+dog1 = Dog(<span class="str">"Buddy"</span>)
+dog2 = Dog(<span class="str">"Luna"</span>)
+
+print(dog1.species) <span class="cm"># Canis familiaris</span>
+print(dog2.species) <span class="cm"># Canis familiaris</span>
+
+  </div>
+</div>
+  </div>
+</section>
+
+<section class="slide" data-title="Class variable quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 2</span></div>
+  <h2>What does this print?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Counter:
+    count = <span class="num">0</span>
+    <span class="kw">def</span> __init__(self):
+        Counter.count += <span class="num">1</span>
+
+c1 = Counter()
+c2 = Counter()
+print(Counter.count)</div></div>
+    <div class="card quiz" data-answer="C"><button class="option" data-choice="A">A) 0</button><button class="option" data-choice="B">B) 1</button><button class="option" data-choice="C">C) 2</button><button class="option" data-choice="D">D) Error</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+<section class="slide section" data-title="Part 2">
+  <div class="topline"><span class="badge">Part 2</span><span>Magic methods</span></div>
+  <h1>Objects can feel natural in Python.</h1>
+  <p class="lead">Magic methods let your classes work with built-in operations such as printing, length, equality, and operators.</p>
+</section>
+
+<section class="slide" data-title="Magic methods">
+  <div class="topline"><span class="badge">Dunder methods</span><span>__str__, __repr__, __len__</span></div>
+  <h2>Magic methods have double underscores: <code>__name__</code>.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Playlist:
+    <span class="kw">def</span> __init__(self, title, songs):
+        self.title = title
+        self.songs = songs
+
+    <span class="kw">def</span> __len__(self):
+        <span class="kw">return</span> len(self.songs)
+
+    <span class="kw">def</span> __str__(self):
+        <span class="kw">return</span> f<span class="str">"{self.title}: {len(self)} songs"</span></div></div>
+    <div class="card blue">
+    <p> Python magic (dunder) methods are special methods with double underscores __ that enable operator overloading and custom object behavior.</p>
+      <h3>Examples: </h3><ul><li><code>len(p)</code> calls <code>p.__len__()</code>.</li><li><code>print(p)</code> calls <code>p.__str__()</code>.</li><li><code>p1 == p2</code> can call <code>p1.__eq__(p2)</code>.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Magic method demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Click to call</span></div>
+  <h2>Which magic method gets triggered?</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>Choose an operation</h3><button class="actionbtn" onclick="magicDemo('print')">print(p)</button><button class="actionbtn" onclick="magicDemo('len')">len(p)</button><button class="actionbtn" onclick="magicDemo('eq')">p == other</button><div class="output" id="magicOut">Choose an operation.</div></div>
+    <div class="card dark"><div class="code">p = Playlist(<span class="str">"Study Mix"</span>, [<span class="str">"lofi"</span>, <span class="str">"jazz"</span>])
+
+print(p)     <span class="cm"># __str__</span>
+len(p)       <span class="cm"># __len__</span>
+p == other   <span class="cm"># __eq__</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Magic quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 3</span></div>
+  <h2>Which method should you define to make <code>len(obj)</code> work?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Python calls special methods behind the scenes when you use built-in syntax and functions.</p></div>
+    <div class="card quiz" data-answer="A"><button class="option" data-choice="A">A) <code>__len__</code></button><button class="option" data-choice="B">B) <code>__size__</code></button><button class="option" data-choice="C">C) <code>length</code></button><button class="option" data-choice="D">D) <code>__print__</code></button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 3">
+  <div class="topline"><span class="badge">Part 3</span><span>Encapsulation + abstraction</span></div>
+  <h1>Hide messy details. Show a clean interface.</h1>
+  <p class="lead">Good objects protect their state and expose meaningful operations.</p>
+</section>
+
+<section class="slide" data-title="Four pillars">
+  <div class="topline"><span class="badge">Design map</span><span>OOP concepts</span></div>
+  <h2>The big OOP ideas support class design. <br>  The four fundamental pillars of OPP</h2>
+  <div class="grid g4 grow">
+    <div class="card blue"><div class="emoji">🫥</div><h3>Abstraction</h3><p>Hide unnecessary details.</p></div>
+    <div class="card green"><div class="emoji">📦</div><h3>Encapsulation</h3><p>Bundle and protect state.</p></div>
+    <div class="card yellow"><div class="emoji">🧬</div><h3>Inheritance</h3><p>Model <b>is-a</b> relationships.</p></div>
+    <div class="card coral"><div class="emoji">🦆</div><h3>Polymorphism</h3><p>Same interface, different behavior.</p></div>
+  </div>
+  <div class="callout">Composition is also central: it models <b>has-a</b> relationships.</div>
+</section>
+
+<section class="slide" data-title="Abstraction">
+  <div class="topline"><span class="badge">Design principle</span><span>Abstraction</span></div>
+  <h2>Abstraction is hiding unnecessary information from user. </h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Abstraction</h3><p>Focuses on hiding the internal implementations of a process or method from the user. In this way, the user knows what they doing but not how the work is being done.
+</p><h3>Driver view</h3><p>Press brake. Turn wheel. Start engine.</p><p>You do not need to understand the entire engine to use the car safely.</p></div>
+    <div class="card dark"><h3>Programmer view</h3><div class="code">cart.add_item(book)
+cart.total()
+cart.checkout()</div><p class="small">The outside code uses a simple interface.</p></div>
+  </div>
+  <div class="callout"><b>Design question:</b> What should users of this class know? What should stay hidden inside?</div>
+</section>
+
+<section class="slide with-note" data-title="Encapsulation">
+  <div class="topline"><span class="badge">OOP pillar</span><span>Encapsulation</span></div>
+  <h2>Encapsulation is binding data and functions in single unit.</h2>
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: “What is the difference between abstraction and encapsulation in python?”</div>
+  <div class="grid g2 grow">
+    <div class="card green"><h3>Meaning 1</h3><p>Put related data and behavior together in one class.</p><div class="bigicon center">📦</div></div>
+    <div class="card coral"><h3>Meaning 2</h3><p>Separate the inside of a class from the outside interface.</p><div class="pillrow"><span class="pill">public data</span><span class="pill">private data</span><span class="pill">controlled access</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Private attributes">
+  <div class="topline"><span class="badge">Encapsulation</span><span>Private-ish attributes</span></div>
+  <h2>Python uses naming conventions to signal visibility.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Student:
+    <span class="kw">def</span> __init__(self, name, age):
+        self.full_name = name
+        self.age = age
+        self.__max_students = 15
+
+s = Student("John", 19)
+print(s.__max_students)  <span class="cm"># AttributeError</span></div></div>
+    <div class="card yellow"><h3>Important nuance</h3><ul><li><code>_name</code>: internal use by convention.</li><li><code>__name</code>: name mangling to reduce accidental access or conflicts.</li><li>Note: can still be accessed using <code>._className__variableName</code>
+</li><li>Python privacy is not absolute like some languages.</li><li>Design the public interface clearly.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Public private">
+  <div class="topline"><span class="badge">Visibility</span><span>public, protected-ish, private-ish</span></div>
+  <h2>Python uses naming conventions <br> to signal access.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Public</h3><p>Normal name. Intended for outside use.</p><div class="code tiny-code">account.deposit(<span class="num">50</span>)
+account.owner</div></div>
+    <div class="card yellow"><h3>Single underscore</h3><p>Convention: internal use. Please do not touch from outside.</p><div class="code tiny-code">self._balance</div></div>
+    <div class="card coral"><h3>Double underscore</h3><p>Name mangling makes accidental access harder, not impossible.</p><div class="code tiny-code">self.__pin</div></div>
+  </div>
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Does Python have truly private variables like Java?" <span class="verify">Verify by explaining public, _name, and __name.</span></div>
+</section>
+
+<section class="slide" data-title="Access demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Public vs internal</span></div>
+  <h2>Use methods to protect object state.</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>Bank account</h3><button class="actionbtn" onclick="depositDemo(50)">deposit(50)</button><button class="actionbtn" onclick="withdrawDemo(20)">withdraw(20)</button><button class="actionbtn ghostbtn" onclick="badWithdrawDemo()">withdraw(999)</button><button class="actionbtn ghostbtn" onclick="resetBankDemo()">Reset</button><div class="output" id="bankOut">balance = 0</div></div>
+    <div class="card dark"><div class="code"><span class="kw">def</span> withdraw(self, amount):
+    <span class="kw">if</span> amount > self._balance:
+        <span class="kw">raise</span> ValueError(<span class="str">"not enough funds"</span>)
+    self._balance -= amount</div><p class="small">The method enforces the rule.</p></div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-title="Inheritance">
+  <div class="topline"><span class="badge">Inheritance</span><span>superclass + subclass</span></div>
+  <h2>Inheritance: a subclass reuses a superclass.</h2>
+  <div class="grid g2 grow">
+    <div class="card yellow"><p>Inheritance allows us to define a class that inherits all the methods and properties from another class.</p><h3>Vocabulary</h3><p><b>Superclass / parent:</b> the more general class.</p><p><b>Subclass / child:</b> the more specific class.</p><p><b><code>super()</code>:</b> call behavior from the superclass.</p><p><b>Relationship: </b>is-a (Student is a Person)</p></div>
+  
+    <div class="card dark"><div class="code"><span class="kw">class</span> Person:
+    <span class="kw">def</span> __init__(self, name):
+        self.name = name
+
+    <span class="kw">def</span> greet(self):
+        <span class="kw">return</span> f<span class="str">"Hi, I am {self.name}"</span>
+
+<span class="kw">class</span> Student(Person): <span class = "cm"># Inheritance</span>
+    <span class="kw">pass</span> </div></div>
+   </div>
+</section>
+
+
+<section class="slide" data-title="MRO">
+  <div class="topline"><span class="badge">Method resolution order</span><span>Where does Python look?</span></div>
+  <h2>Method resolution order: When a method is called, Python searches for the best match.</h2>
+  <div class="flow g3 grow">
+    <div class="card blue"><p>When we call a method on an object, Python will check: </p></div>
+    <div class="card yellow"><b>1. </b>Python always checks a child class before moving to its parent classes.</div>
+    <div class="card yellow"><b>2.  </b>If missing, look in the superclass</div>
+    <div class="card green"><b>3. </b>If overridden, use the subclass version</div>
+  </div>
+  <div class="callout">The superclass initializer is not automatically called if the subclass defines its own <code>__init__</code>. Use <code>super().__init__(...)</code>.</div>
+</section>
+
+
+<section class="slide" data-title="super">
+  <div class="topline"><span class="badge">Inheritance</span><span>super()</span></div>
+  <h2><code>super()</code> lets the child call the parent initializer.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+  <div class="code">
+<span class="kw">class</span> Person:
+    <span class="kw">def</span> __init__(self, fname, lname):
+        self.firstname = fname
+        self.lastname = lname
+<span class="kw">class</span> Student(Person):
+    <span class="kw">def</span> __init__(self, fname, lname, year):
+        super().__init__(fname, lname)
+        self.graduationyear = year
+
+    <span class="kw">def</span> welcome(self):
+        print("Welcome", self.firstname, self.lastname, "to the class of", self.graduationyear)</div></div>
+    <div class="card blue"><p>The initializer of the superclass is not called automatically when we create a new instance (unless we didn’t have __init__ in the subclass). In this case, we manually call the super().__init__ function.
+    </p></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Overriding">
+  <div class="topline"><span class="badge">Inheritance</span><span>Overriding methods</span></div>
+  <h2>A subclass can override a method to customize behavior.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Animal:
+    <span class="kw">def</span> speak(self):
+        <span class="kw">return</span> <span class="str">"..."</span>
+
+<span class="kw">class</span> Dog(Animal):
+    <span class="kw">def</span> speak(self):
+        <span class="kw">return</span> <span class="str">"woof"</span>
+
+<span class="kw">class</span> Cat(Animal):
+    <span class="kw">def</span> speak(self):
+        <span class="kw">return</span> <span class="str">"meow"</span></div></div>
+    <div class="card green"><h3>Key idea</h3><p>The method name is the same, but each subclass can provide its own version.</p><button class="option" onclick="toggleAnswer('overrideAns')">Reveal output</button><div class="answer" id="overrideAns"><p><code>Dog().speak()</code> returns <b>woof</b>. <br><code>Cat().speak()</code> returns <b>meow</b>.</p></div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Inheritance quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 4</span></div>
+  <h2>Which phrase best describes inheritance?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Choose the relationship that inheritance is meant to represent.</p></div>
+    <div class="card quiz" data-answer="A"><button class="option" data-choice="A">A) A Student <b>is a</b> Person</button><button class="option" data-choice="B">B) A Student <b>has a</b> Person</button><button class="option" data-choice="C">C) A Student <b>prints a</b> Person</button><button class="option" data-choice="D">D) A Student <b>deletes a</b> Person</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Inheritance vs composition">
+  <div class="topline"><span class="badge">Design decision</span><span>is-a vs has-a</span></div>
+  <h2>Use the relationship test before writing code.</h2>
+  <div class="grid g3 grow">
+    <div class="card purple"><h3>Inheritance</h3><p><b>Student is a Person.</b></p><div class="code"><span class="kw">class</span> Student(Person):
+    ...</div></div>
+    <div class="relationship"><h3>vs</h3></div>
+    <div class="card green"><h3>Composition</h3><p><b>Course has students.</b></p><div class="code"><span class="kw">class</span> Course:
+    <span class="kw">def</span> __init__(self):
+        self.students = []</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Composition">
+  <div class="topline"><span class="badge">Composition</span><span>has-a relationship</span></div>
+  <h2>Composition builds objects out of other objects.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">class</span> Engine:
+    <span class="kw">def</span> start(self):
+        <span class="kw">return</span> <span class="str">"engine on"</span>
+
+<span class="kw">class</span> Car:
+    <span class="kw">def</span> __init__(self):
+        self.engine = Engine() <span class="cm"># Composition </span>
+
+    <span class="kw">def</span> start(self):
+        <span class="kw">return</span> self.engine.start()</div></div>
+    <div class="card purple"><p>A class is composed of one or more objects of other classes</p><h3>Use composition when...</h3><ul><li>One object owns or uses another object.</li><li>The relationship is <b>has-a</b>, not <b>is-a</b>.</li><li>You want flexible parts that can be swapped.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Inheritance or composition">
+  <div class="topline"><span class="badge">Activity</span><span>Click to sort</span></div>
+  <h2>Sort each relationship: inheritance or composition?</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>Click each chip</h3><div class="visual-list"><span class="item dragitem" onclick="sortRel(this,'inherit')">Cat → Animal</span><span class="item dragitem" onclick="sortRel(this,'compose')">Car → Engine</span><span class="item dragitem" onclick="sortRel(this,'compose')">Course → Roster</span><span class="item dragitem" onclick="sortRel(this,'inherit')">TA → StudentEmployee</span></div><div class="mini-note">First click sends the chip to the correct bucket.</div></div>
+    <div class="grid g2"><div><h3>Inheritance<br><span class="small">is-a</span></h3><div class="dragzone" id="inheritBucket"></div></div><div><h3>Composition<br><span class="small">has-a</span></h3><div class="dragzone" id="composeBucket"></div></div><div class="feedback" id="sortText" style="grid-column:1/3"></div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Polymorphism">
+  <div class="topline"><span class="badge">Polymorphism</span><span>Polymorphism / duck typing</span></div>
+  <h2>Polymorphism: Same interface, <br>different behavior.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> print_report(item):
+    print(item.summary())
+
+print_report(student)
+print_report(course)
+print_report(project)</div></div>
+    <div class="card purple"><h3>Polymorphism</h3><p>If an object has the method we need, Python can use it. It does not need to inherit from a shared parent every time.</p><div class="callout" style="color:#102332;background:#fff7e8">Focus on behavior: “Can this object do the job?”</div>
+     <h3> Duck typing </h3> <p>if something walks like a duck and quacks like a duck, then it is a duck.</p>
+    </div>
+    <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Give me two examples of duck typing in Python."</div>
+
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Polymorphism demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Same function, different objects</span></div>
+  <h2>Click an object to pass it into <code>render(shape)</code>.</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>Choose shape</h3><button class="actionbtn" onclick="shapeDemo('circle')">Circle</button><button class="actionbtn" onclick="shapeDemo('square')">Square</button><button class="actionbtn" onclick="shapeDemo('triangle')">Triangle</button><div class="output" id="shapeOut">render(?)</div></div>
+    <div class="card dark"><div class="code"><span class="kw">def</span> render(shape):
+    <span class="kw">return</span> shape.draw()
+
+<span class="cm"># Any object with draw() works.</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Duck typing quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 5</span></div>
+  <h2>Which object can be passed to this function?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> print_area(shape):
+    print(shape.area())</div></div>
+    <div class="card quiz" data-answer="D"><button class="option" data-choice="A">A) Only objects whose class is named Shape</button><button class="option" data-choice="B">B) Only Circle objects</button><button class="option" data-choice="C">C) Only subclasses of Rectangle</button><button class="option" data-choice="D">D) Any object with an <code>area()</code> method</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+
+
+
+<section class="slide section" data-title="Part 6">
+  <div class="topline"><span class="badge">Part 6</span><span>Design practice</span></div>
+  <h1>Good classes have clear responsibilities.</h1>
+  <p class="lead">A class should represent one coherent idea and expose methods that make sense for that idea.</p>
+</section>
+
+<section class="slide" data-title="Design checklist">
+  <div class="topline"><span class="badge">Design habits</span><span>Before coding</span></div>
+  <h2>Before writing a class, ask four questions.</h2>
+  <div class="grid g4 grow">
+    <div class="card blue"><div class="emoji">1️⃣</div><h3>Identity</h3><p>What real or conceptual thing is this?</p></div>
+    <div class="card green"><div class="emoji">2️⃣</div><h3>State</h3><p>What data does each object need?</p></div>
+    <div class="card yellow"><div class="emoji">3️⃣</div><h3>Behavior</h3><p>What actions belong inside the class?</p></div>
+    <div class="card coral"><div class="emoji">4️⃣</div><h3>Rules</h3><p>What invalid states must be prevented?</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Responsibility activity">
+  <div class="topline"><span class="badge">Activity</span><span>Class design</span></div>
+  <h2>Design a <code>LibraryBook</code> class.</h2>
+  <div class="grid g2 grow">
+    <div class="activity"><h3>Partner prompt</h3><p class="lead">List 3 attributes, 3 methods, and 2 rules that should be enforced.</p><div class="chips"><span class="chip">attributes</span><span class="chip">methods</span><span class="chip">rules</span><span class="chip">edge cases</span></div></div>
+    <div class="card dark"><h3>Possible starter</h3><div class="code tiny-code"><span class="kw">class</span> LibraryBook:
+    <span class="kw">def</span> __init__(self, title, author):
+        self.title = title
+        self.author = author
+        self._checked_out = <span class="kw">False</span>
+
+    <span class="kw">def</span> check_out(self):
+        <span class="kw">pass</span></div><button class="option" onclick="toggleAnswer('bookDesign')">Reveal sample ideas</button><div class="answer" id="bookDesign"><p>Attributes: title, author, checked_out. Methods: check_out, return_book, is_available. Rules: cannot check out twice; cannot return if not checked out.</p></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bring it together">
+  <div class="topline"><span class="badge">Bring it together</span><span>Mini project shape</span></div>
+  <h2>Build a tiny course roster model.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Requirements</h3><ul><li>Create a <code>Student</code> class.</li><li>Create a <code>Course</code> class that has a roster.</li><li>Use methods to add students and compute roster size.</li><li>Use <code>__str__</code> for readable printing.</li><li>Keep direct list mutation hidden inside methods.</li></ul></div>
+    <div class="card dark"><h3>Starter shape</h3><div class="code tiny-code"><span class="kw">class</span> Student:
+    <span class="kw">def</span> __init__(self, name):
+        self.name = name
+
+<span class="kw">class</span> Course:
+    <span class="kw">def</span> __init__(self, title):
+        self.title = title
+        self._roster = []
+
+    <span class="kw">def</span> add_student(self, student):
+        self._roster.append(student)</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="OOP review quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 6</span></div>
+  <h2>Which design uses composition?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Remember: composition means one object contains or uses another object.</p></div>
+    <div class="card quiz" data-answer="B"><button class="option" data-choice="A">A) <code>class Dog(Animal)</code></button><button class="option" data-choice="B">B) <code>self.engine = Engine()</code> inside <code>Car</code></button><button class="option" data-choice="C">C) <code>def __str__(self)</code></button><button class="option" data-choice="D">D) <code>print(type(x))</code></button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+</div>
+<div class="nav"><button id="prev">← Prev</button><button id="next">Next →</button><div class="bar"><div class="fill" id="fill"></div></div><div class="counter" id="counter"></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let idx=0;
+const fill=document.getElementById('fill'), counter=document.getElementById('counter');
+function show(i){idx=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,n)=>s.classList.toggle('active',n===idx));fill.style.width=((idx+1)/slides.length*100)+'%';counter.textContent=(idx+1)+' / '+slides.length;document.title=(slides[idx].dataset.title||'Object-Oriented Programming')+' — Interactive Week 2';}
+document.getElementById('next').onclick=()=>show(idx+1);document.getElementById('prev').onclick=()=>show(idx-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(idx+1)} if(e.key==='ArrowLeft'||e.key==='PageUp'){show(idx-1)} if(e.key.toLowerCase()==='f'){document.documentElement.requestFullscreen?.()} if(e.key.toLowerCase()==='r'){resetAll()}});
+function resetAll(){document.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong'));document.querySelectorAll('.feedback').forEach(f=>f.textContent='');document.querySelectorAll('.answer').forEach(a=>a.classList.remove('visible'));resetStudentDemo();resetBankDemo();document.getElementById('inheritBucket').innerHTML='';document.getElementById('composeBucket').innerHTML='';document.getElementById('sortText').textContent='';}
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.option').forEach(btn=>{btn.addEventListener('click',()=>{const ans=q.dataset.answer; q.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong')); if(btn.dataset.choice===ans){btn.classList.add('correct'); q.querySelector('.feedback').textContent='Correct! Nice reasoning.';} else {btn.classList.add('wrong'); const c=[...q.querySelectorAll('.option')].find(b=>b.dataset.choice===ans); if(c)c.classList.add('correct'); q.querySelector('.feedback').textContent='Not quite — trace the object relationship carefully.';}})})});
+document.querySelectorAll('.flipcard').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flipped')));
+document.querySelectorAll('.tabs').forEach(t=>{t.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{t.querySelectorAll('button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const container=t.nextElementSibling; container.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.dataset.pane===btn.dataset.tab));}))});
+function toggleAnswer(id){document.getElementById(id)?.classList.toggle('visible')}
+let studentMade=false, studentCredits=0;
+function makeStudent(){studentMade=true;studentCredits=0;document.getElementById('stuName').textContent='name = "Ada"';document.getElementById('stuCredits').textContent='credits = 0';document.getElementById('studentText').textContent='Object created: ada is now an instance of Student.';}
+function addStudentCredits(){if(!studentMade){document.getElementById('studentText').textContent='Create the object first.';return;}studentCredits+=3;document.getElementById('stuCredits').textContent='credits = '+studentCredits;document.getElementById('studentText').textContent='Method call updated this object\'s instance variable.';}
+function resetStudentDemo(){studentMade=false;studentCredits=0;const n=document.getElementById('stuName'),c=document.getElementById('stuCredits'),t=document.getElementById('studentText');if(n)n.textContent='name = ?';if(c)c.textContent='credits = ?';if(t)t.textContent='No object yet.';}
+function magicDemo(kind){const out=document.getElementById('magicOut'); if(kind==='print')out.innerHTML='print(p) → calls <code>__str__</code><br>"Study Mix: 2 songs"'; if(kind==='len')out.innerHTML='len(p) → calls <code>__len__</code><br>2'; if(kind==='eq')out.innerHTML='p == other → can call <code>__eq__</code><br>True or False depending on your definition';}
+let balance=0;function updateBank(msg){document.getElementById('bankOut').innerHTML='balance = '+balance+'<br><span class="small">'+msg+'</span>';}function depositDemo(amount){balance+=amount;updateBank('Deposit accepted.');}function withdrawDemo(amount){if(amount>balance){updateBank('ValueError: not enough funds');return;}balance-=amount;updateBank('Withdrawal accepted.');}function badWithdrawDemo(){withdrawDemo(999)}function resetBankDemo(){balance=0;const out=document.getElementById('bankOut');if(out)out.textContent='balance = 0';}
+function inheritDemo(kind){const out=document.getElementById('inheritOut');if(kind==='greet')out.innerHTML='Found in Person after checking Student.<br>"Hi, I am Ada"';if(kind==='study')out.innerHTML='Found in Student.<br>"Ada is studying"';if(kind==='unknown')out.innerHTML='AttributeError: Student object has no attribute fly';}
+function sortRel(el,type){const clone=el.cloneNode(true);clone.onclick=null;clone.classList.add('active');document.getElementById(type==='inherit'?'inheritBucket':'composeBucket').appendChild(clone);el.style.opacity='.35';el.style.pointerEvents='none';document.getElementById('sortText').textContent='Nice: '+(type==='inherit'?'is-a relationship':'has-a relationship')+'.';}
+function shapeDemo(shape){const out=document.getElementById('shapeOut');const drawings={circle:'render(Circle) → ○ from Circle.draw()',square:'render(Square) → □ from Square.draw()',triangle:'render(Triangle) → △ from Triangle.draw()'};out.textContent=drawings[shape];}
+show(0);
+</script>
+</body>
+</html>

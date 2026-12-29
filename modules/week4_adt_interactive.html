@@ -1,0 +1,3080 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 4 · ADT — Interactive HTML Slides</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:20px 22px;border-radius:0 22px 22px 0;font-size:22px;color:#e8fbff}
+.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.ai-note{position:absolute;top:96px;right:64px;width:350px;background:#eefcff;color:#0f2230;border-left:8px solid var(--teal);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.35;z-index:6}.ai-note b{display:block;font-size:17px;margin-bottom:6px;color:#082b35}.ai-note code{background:#d9f8ff;color:#071421;border-radius:6px;padding:1px 4px}.ai-note .verify{display:block;margin-top:8px;font-weight:900;color:#0f5d66}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.playbox{border-radius:24px;padding:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow)}.playbox h3{color:#fff}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.18)}.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}
+.compact-card{padding:22px 24px;border-radius:24px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.stackviz{display:flex;flex-direction:column-reverse;gap:10px;align-items:center;justify-content:flex-end;min-height:270px;padding:14px 0}.stackbox{width:min(320px,100%);border-radius:18px;padding:13px 16px;font-weight:900;text-align:center;box-shadow:0 12px 22px rgba(0,0,0,.18)}.qviz{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}.qbox{border-radius:18px;padding:13px 14px;background:#fff;color:#102332;font-weight:900;text-align:center;box-shadow:0 12px 22px rgba(0,0,0,.14)}
+.listnode{display:inline-flex;align-items:center;background:#fff;color:#112331;border-radius:16px;overflow:hidden;box-shadow:0 12px 22px rgba(0,0,0,.12);font-weight:900}.listnode span{padding:12px 16px}.listnode .data{background:#dfffe9}.listnode .link{background:#e9fbff;border-left:1px solid rgba(0,0,0,.08)}
+.dlist{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dblnode{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:16px;overflow:hidden;box-shadow:0 12px 22px rgba(0,0,0,.12);font-weight:900;background:#fff;color:#112331}.dblnode span{padding:12px 14px}.dblnode .prev,.dblnode .next{background:#e9fbff}.dblnode .data{background:#dfffe9}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.compare .card{min-height:100%}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.g4,.compare{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}.ai-note{position:static;width:auto;margin-top:14px}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 4</span><span>Interactive HTML deck</span></div>
+  <div class="spark">🧩</div>
+  <h1>Abstract Data Types<br>&amp; Linear Structures</h1>
+  <p class="lead">A cleaner, interactive walkthrough of stacks, queues, deques, linked lists, doubly-linked lists, and the wrapper pattern.</p>
+  <div class="chips"><span class="chip">flip cards</span><span class="chip">code views</span><span class="chip">mini quizzes</span><span class="chip">structure diagrams</span><span class="chip">click-through demos</span></div>
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Learning goals</span><span>Week 4 map</span></div>
+  <h2>By the end of the module, you should be able to do five things.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Vocabulary</h3><p>Use the terms <b>abstract data type</b>, <b>data structure</b>, and <b>wrapper</b> correctly.</p></div>
+    <div class="card yellow"><h3>Linear ADTs</h3><p>Describe stacks, queues, and deques as abstract data types.</p></div>
+    <div class="card blue"><h3>Linear Structures</h3><p>Describe lists, linked lists, and doubly-linked lists as implementations.</p></div>
+    <div class="card purple"><h3>Running time</h3><p>Analyze the cost of ADT operations when they are implemented with different structures.</p></div>
+    <div class="card coral"><h3>Implementation</h3><p>Implement linear ADTs using composition and the wrapper pattern.</p></div>
+    <div class="card"><h3>Big picture</h3><p>Choose the right structure for the job instead of forcing one data structure to do everything.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="ADT vs Data Structure">
+  <div class="topline"><span class="badge">Core idea</span><span>Logic vs implementation</span></div>
+  <h2>Abstract data type and data structure are not the same thing.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Abstract Data Type (ADT)</h3>
+      <ul>
+        <li>A mathematical or logical model.</li>
+        <li>Defined by values, operations, inputs, outputs, and error behavior.</li>
+        <li>Focuses on <b>what should happen</b>.</li>
+      </ul>
+      <div class="code tiny-code">Stack ADT:
+push(item)
+pop()
+peek()
+isEmpty()
+len()</div>
+    </div>
+    <div class="card blue">
+      <h3>Data Structure</h3>
+      <ul>
+        <li>An implementation of an ADT.</li>
+        <li>A concrete representation of the data.</li>
+        <li>Focuses on <b>how it is stored</b>.</li>
+      </ul>
+      <div class="code tiny-code">List
+Linked list
+Doubly-linked list</div>
+    </div>
+  </div>
+  <div class="callout">The ADT gives the interface; the data structure gives the implementation.</div>
+</section>
+
+<section class="slide" data-title="ADT map">
+  <div class="topline"><span class="badge">Overview</span><span>Linear ADTs and structures</span></div>
+  <h2>Three linear ADTs, three common structures.</h2>
+  <div class="compare grow">
+    <div class="card green"><h3>Stack</h3><p>LIFO: last in, first out.</p><p>Good fit: list wrapper.</p></div>
+    <div class="card yellow"><h3>Queue</h3><p>FIFO: first in, first out.</p><p>Good fit: list wrapper or linked list.</p></div>
+    <div class="card purple"><h3>Deque</h3><p>Double-ended queue.</p><p>Good fit: linked list or doubly-linked list.</p></div>
+  </div>
+  <div class="grid g3 grow" style="margin-top:18px">
+    <div class="card blue"><h3>List</h3><p>Sequential memory; fast access at the end.</p></div>
+    <div class="card coral"><h3>Linked list</h3><p>Nodes connected by links; fast insert/remove at the front.</p></div>
+    <div class="card"><h3>Doubly-linked list</h3><p>Each node knows both next and previous.</p></div>
+  </div>
+</section>
+<section class="slide stack-slide" data-title="Stack">
+  <div class="topline">
+    <span class="badge">Chapter 6</span>
+    <span>STACK ADT</span>
+  </div>
+
+  <h2 class="stack-title">Stack (LIFO - Last In, First Out)</h2>
+
+  <div class="grid g2 stack-grid">
+    <div class="card blue stack-left">
+      <h3>How does a Stack work?</h3>
+      <p>A <b>Stack</b> only allows insertion and deletion from <span class="green"><b>ONE END</b></span>, called the <b>Top</b>.</p>
+      <p>The <b>last</b> item inserted is always the <b>first</b> item removed.</p>
+
+
+      <h3 class="compact-heading">Stack Operations</h3>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Operation</th>
+          <th>Purpose</th>
+          <th>Cost</th>
+        </tr>
+        <tr>
+          <td><code>push(x)</code></td>
+          <td>Add to the top</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td><code>pop()</code></td>
+          <td>Remove the top</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td><code>peek()</code></td>
+          <td>Look at the top</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td><code>isEmpty()</code></td>
+          <td>Check if empty</td>
+          <td>O(1)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card dark stack-right">
+      <h3>Interactive Stack Simulator</h3>
+      <p class="sim-subtitle">Type a value and press <span class="green"><b>Push</b></span>.</p>
+
+      <div class="stack-controls">
+        <input
+          id="stackInput"
+          type="number"
+          placeholder="Value"
+          class="stack-input"
+        >
+        <button class="actionbtn stack-btn" onclick="pushStack()">Push</button>
+        <button class="actionbtn stack-btn" onclick="popStack()">Pop</button>
+        <button class="actionbtn ghostbtn stack-btn" onclick="peekStack()">Peek</button>
+        <button class="actionbtn ghostbtn stack-btn" onclick="resetStack()">Reset</button>
+      </div>
+
+      <div class="stackArea">
+        <div class="topArrow"> TOP  -></div>
+        <div id="stackVisual" class="stackVisual"></div>
+        <div class="stackBase">Bottom</div>
+      </div>
+
+      <div id="stackOutput" class="output stack-output">
+        Try pushing a value.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .stack-slide{
+      overflow:hidden;
+    }
+
+    .stack-title{
+      font-size: clamp(42px, 4.8vw, 76px);
+      line-height: .95;
+      margin: 10px 0 18px;
+    }
+
+    .stack-grid{
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .stack-left,
+    .stack-right{
+      padding: 16px 18px;
+    }
+
+    .stack-left p,
+    .stack-right p{
+      font-size: 16px;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
+
+    .compact-heading{
+      margin-top: 12px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .compact-table{
+      font-size: 14px;
+      line-height: 1.15;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 9px 10px;
+    }
+
+    .stack-illustration{
+      height: 110px;
+      margin: 10px 0 8px;
+      position: relative;
+      display: flex;
+      align-items: flex-end;
+      gap: 10px;
+      padding-left: 8px;
+    }
+
+    .stack-rule{
+      width: 8px;
+      height: 92px;
+      background: #ffd166;
+      border-radius: 999px;
+      position: absolute;
+      left: 0;
+      bottom: 4px;
+    }
+
+    .stack-mini-note{
+      position: absolute;
+      left: 52%;
+      top: 6px;
+      transform: translateX(-50%);
+      font-weight: 900;
+      color: #71e4c2;
+      font-size: 14px;
+    }
+
+    .stack-plate{
+      width: 64px;
+      height: 16px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      opacity: .9;
+    }
+
+    .sim-subtitle{
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .stack-controls{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .stack-input{
+      width: 86px;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 10px;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+
+    .stack-btn{
+      padding: 11px 18px;
+      font-size: 16px;
+      min-height: 44px;
+    }
+
+    .stackArea{
+      width: 100%;
+      max-width: 300px;
+      margin: 6px auto 0;
+      position: relative;
+      padding-top: 12px;
+    }
+
+    .topArrow{
+      position: absolute;
+      left: -62px;
+      top: 180px;
+      color: #ffd166;
+      font-weight: 900;
+      font-size: 20px;
+      transition: .35s;
+      white-space: nowrap;
+    }
+
+    .stackVisual{
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: center;
+      min-height: 250px;
+      justify-content: flex-start;
+    }
+
+    .stackItem{
+      width: 110px;
+      height: 42px;
+      margin: 4px;
+      border-radius: 11px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #071421;
+      font-size: 18px;
+      font-weight: 900;
+      transition: .25s;
+      animation: drop .28s ease;
+    }
+
+    .stackTop{
+      outline: 3px solid #ffd166;
+      transform: scale(1.03);
+    }
+
+    .stackBase{
+      width: 120px;
+      height: 8px;
+      background: #8892a0;
+      border-radius: 999px;
+      margin: 6px auto 0;
+      text-align: center;
+      color: #cdd6df;
+      padding-top: 8px;
+      font-size: 12px;
+    }
+
+    .stack-output{
+      margin-top: 10px;
+      min-height: 56px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+
+    @keyframes drop{
+      from{
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to{
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes glow{
+      0%{ box-shadow: 0 0 0px gold; }
+      50%{ box-shadow: 0 0 24px gold; }
+      100%{ box-shadow: 0 0 0px gold; }
+    }
+
+    .peek{
+      animation: glow .7s ease;
+    }
+
+    @media (max-width: 1100px){
+      .stack-slide{
+        overflow: auto;
+      }
+
+      .stack-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .stackArea{
+        max-width: 260px;
+      }
+
+      .stackVisual{
+        min-height: 210px;
+      }
+
+      .topArrow{
+        left: -54px;
+        font-size: 18px;
+      }
+    }
+  </style>
+
+  <script>
+    let stack = [3, 7, 1, 4];
+
+    const colors = [
+      "#22d3ee",
+      "#8bc34a",
+      "#ffd54f",
+      "#ff8a65",
+      "#ba68c8",
+      "#4db6ac",
+      "#f06292",
+      "#90caf9"
+    ];
+
+    function renderStack() {
+      const visual = document.getElementById("stackVisual");
+      visual.innerHTML = "";
+
+      stack.forEach((value, index) => {
+        const box = document.createElement("div");
+        box.className = "stackItem";
+        box.style.background = colors[index % colors.length];
+        box.textContent = value;
+
+        if (index === stack.length - 1) {
+          box.classList.add("stackTop");
+        }
+
+        visual.appendChild(box);
+      });
+
+      moveArrow();
+    }
+
+    function moveArrow() {
+      const arrow = document.querySelector(".topArrow");
+      const top = document.querySelector(".stackTop");
+
+      if (!arrow) return;
+
+      if (!top || stack.length === 0) {
+        arrow.style.visibility = "hidden";
+        return;
+      }
+
+      arrow.style.visibility = "visible";
+      arrow.style.top = (top.offsetTop + 8) + "px";
+    }
+
+    function pushStack() {
+      const input = document.getElementById("stackInput");
+      const output = document.getElementById("stackOutput");
+      const value = input.value;
+
+      if (value === "") return;
+
+      stack.push(value);
+      renderStack();
+      output.innerHTML = "<b>push(" + value + ")</b><br>Added to the TOP.";
+      input.value = "";
+    }
+
+    function popStack() {
+      const output = document.getElementById("stackOutput");
+
+      if (stack.length === 0) {
+        output.innerHTML = "Stack is empty.";
+        return;
+      }
+
+      const value = stack.pop();
+      renderStack();
+      output.innerHTML = "<b>pop()</b><br>Returned: <span class='yellow'>" + value + "</span>";
+    }
+
+    function peekStack() {
+      const output = document.getElementById("stackOutput");
+
+      if (stack.length === 0) {
+        output.innerHTML = "Stack is empty.";
+        return;
+      }
+
+      const top = document.querySelector(".stackTop");
+      if (top) {
+        top.classList.add("peek");
+        setTimeout(() => top.classList.remove("peek"), 700);
+      }
+
+      output.innerHTML = "<b>peek()</b><br>Top item is <span class='yellow'>" + stack[stack.length - 1] + "</span>";
+    }
+
+    function resetStack() {
+      stack = [3, 7, 1, 4];
+      renderStack();
+      document.getElementById("stackOutput").innerHTML = "Stack reset.";
+    }
+
+    renderStack();
+  </script>
+</section>
+
+<section class="slide" data-title="Stack implementation">
+  <div class="topline"><span class="badge">Implementation</span><span>List wrapper</span></div>
+  <h2>Python list + wrapper class = efficient stack.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Clean implementation</h3>
+      <div class="code tiny-code"><span class="kw">class</span> ListStack:
+    <span class="kw">def</span> __init__(self):
+        self._items = []
+
+    <span class="kw">def</span> push(self, item):
+        self._items.append(item)
+
+    <span class="kw">def</span> pop(self):
+        <span class="kw">return</span> self._items.pop()
+
+    <span class="kw">def</span> peek(self):
+        <span class="kw">return</span> self._items[-1]</div>
+    </div>
+    <div class="card green">
+      <h3>Why this is good</h3>
+      <ul>
+        <li><code>append</code> adds to the end in O(1) amortized time.</li>
+        <li><code>pop()</code> from the end is O(1).</li>
+        <li>The stack interface prevents users from poking in the middle.</li>
+      </ul>
+      <div class="callout" style="color:#102332;background:#fff7e8;margin-top:16px;">This is the wrapper pattern: the stack <b>has a</b> list.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Stack applications">
+  <div class="topline"><span class="badge">Applications</span><span>Where stacks show up</span></div>
+  <h2>Stacks are useful whenever the most recent thing should be handled first.</h2>
+  <div class="grid g4 grow">
+    <div class="card blue"><div class="emoji">🧠</div><h3>Function calls</h3><p>The call stack remembers where to return.</p></div>
+    <div class="card green"><div class="emoji">↩️</div><h3>Undo</h3><p>Editors often keep recent actions on a stack.</p></div>
+    <div class="card yellow"><div class="emoji">🧭</div><h3>Backtracking</h3><p>Try a path, then back up if it fails.</p></div>
+    <div class="card coral"><div class="emoji">()()</div><h3>Balanced parentheses</h3><p>Check matching opens and closes.</p></div>
+  </div>
+  </section>
+
+
+<section class="slide queue-slide" data-title="Queue">
+  <div class="topline">
+    <span class="badge">Chapter 6</span>
+    <span>QUEUE ADT</span>
+  </div>
+
+  <h2 class="queue-title">Queue (FIFO - First In, First Out)</h2>
+
+  <div class="grid g2 queue-grid">
+    <div class="card blue queue-left">
+      <h3>How does a Queue work?</h3>
+      <p>A <b>Queue</b> only allows insertion at the <span class="green"><b>REAR</b></span> and deletion from the <b>FRONT</b>.</p>
+      <p>The <b>first</b> item inserted is always the <b>first</b> item removed.</p>
+
+      <div class="queue-illustration">
+        <div class="queue-arrow front-arrow">FRONT</div>
+        <div class="queue-arrow rear-arrow">REAR</div>
+        <div class="queue-line"></div>
+        <div class="queue-dot"></div>
+        <div class="queue-dot"></div>
+        <div class="queue-dot"></div>
+        <div class="queue-dot"></div>
+      </div>
+
+      <h3 class="compact-heading">Queue Operations</h3>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Operation</th>
+          <th>Purpose</th>
+          <th>Cost</th>
+        </tr>
+        <tr>
+          <td><code>enqueue(x)</code></td>
+          <td>Add to the rear</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td><code>dequeue()</code></td>
+          <td>Remove from the front</td>
+          <td>O(?)</td>
+        </tr>
+        <tr>
+          <td><code>peek()</code></td>
+          <td>Look at the front</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td><code>isEmpty()</code></td>
+          <td>Check if empty</td>
+          <td>O(1)</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="card dark queue-right">
+      <h3>Interactive Queue Simulator</h3>
+      <p class="sim-subtitle">Type a value and press <span class="green"><b>Enqueue</b></span>.</p>
+
+      <div class="queue-controls">
+        <input
+          id="queueInput"
+          type="number"
+          placeholder="Value"
+          class="queue-input"
+        >
+        <button class="actionbtn queue-btn" onclick="enqueueQueue()">Enqueue</button>
+        <button class="actionbtn queue-btn" onclick="dequeueQueue()">Dequeue</button>
+        <button class="actionbtn ghostbtn queue-btn" onclick="peekQueue()">Peek</button>
+        <button class="actionbtn ghostbtn queue-btn" onclick="resetQueue()">Reset</button>
+      </div>
+
+      <div class="queueArea">
+        <div class="queueLabels">
+          <div class="queue-label front-label">FRONT</div>
+          <div class="queue-label rear-label">REAR</div>
+        </div>
+
+        <div id="queueVisual" class="queueVisual"></div>
+        <div class="queueBase">Queue line</div>
+      </div>
+
+      <div id="queueOutput" class="output queue-output">
+        Try enqueuing a value.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .queue-slide{
+      overflow:hidden;
+    }
+
+    .queue-title{
+      font-size: clamp(42px, 4.8vw, 76px);
+      line-height: .95;
+      margin: 10px 0 18px;
+    }
+
+    .queue-grid{
+      align-items: stretch;
+      gap: 16px;
+    }
+
+    .queue-left,
+    .queue-right{
+      padding: 16px 18px;
+    }
+
+    .queue-left p,
+    .queue-right p{
+      font-size: 16px;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
+
+    .compact-heading{
+      margin-top: 12px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .compact-table{
+      font-size: 14px;
+      line-height: 1.15;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 9px 10px;
+    }
+
+    .queue-illustration{
+      height: 90px;
+      margin: 10px 0 8px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+    }
+
+    .queue-line{
+      position: absolute;
+      left: 18px;
+      right: 18px;
+      top: 50%;
+      height: 8px;
+      transform: translateY(-50%);
+      background: linear-gradient(90deg, #ffd166, #24d4c7);
+      border-radius: 999px;
+      opacity: .85;
+    }
+
+    .queue-dot{
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #dce9ec;
+      position: relative;
+      z-index: 2;
+      box-shadow: 0 0 0 5px rgba(255,255,255,.04);
+    }
+
+    .queue-arrow{
+      position: absolute;
+      top: 6px;
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: .04em;
+      color: #71e4c2;
+      z-index: 2;
+    }
+
+    .front-arrow{ left: 6px; }
+    .rear-arrow{ right: 6px; }
+
+    .sim-subtitle{
+      margin-bottom: 12px;
+      font-size: 16px;
+    }
+
+    .queue-controls{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .queue-input{
+      width: 86px;
+      height: 44px;
+      border: 0;
+      border-radius: 12px;
+      padding: 0 10px;
+      font-size: 16px;
+      text-align: center;
+      outline: none;
+    }
+
+    .queue-btn{
+      padding: 11px 18px;
+      font-size: 16px;
+      min-height: 44px;
+    }
+
+    .queueArea{
+      width: 100%;
+      max-width: 360px;
+      margin: 10px auto 0;
+      position: relative;
+      padding-top: 16px;
+    }
+
+    .queueLabels{
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #ffd166;
+    }
+
+    .queueVisual{
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+      gap: 8px;
+      min-height: 150px;
+      padding: 8px 4px 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+    }
+
+    .queueItem{
+      min-width: 62px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #071421;
+      font-size: 18px;
+      font-weight: 900;
+      transition: .25s;
+      animation: slideIn .28s ease;
+      flex: 0 0 auto;
+    }
+
+    .queueFront{
+      outline: 3px solid #ffd166;
+      transform: scale(1.03);
+    }
+
+    .queueBase{
+      width: 100%;
+      height: 8px;
+      background: #8892a0;
+      border-radius: 999px;
+      margin: 8px auto 0;
+      text-align: center;
+      color: #cdd6df;
+      padding-top: 8px;
+      font-size: 12px;
+    }
+
+    .queue-output{
+      margin-top: 10px;
+      min-height: 56px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+
+    @keyframes slideIn{
+      from{
+        opacity: 0;
+        transform: translateX(-24px);
+      }
+      to{
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes glow{
+      0%{ box-shadow: 0 0 0px gold; }
+      50%{ box-shadow: 0 0 24px gold; }
+      100%{ box-shadow: 0 0 0px gold; }
+    }
+
+    .peek{
+      animation: glow .7s ease;
+    }
+
+    @media (max-width: 1100px){
+      .queue-slide{
+        overflow: auto;
+      }
+
+      .queue-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .queueArea{
+        max-width: 320px;
+      }
+
+      .queueVisual{
+        min-height: 120px;
+      }
+    }
+  </style>
+
+  <script>
+    let queue = [3, 7, 1, 4];
+
+    const queueColors = [
+      "#22d3ee",
+      "#8bc34a",
+      "#ffd54f",
+      "#ff8a65",
+      "#ba68c8",
+      "#4db6ac",
+      "#f06292",
+      "#90caf9"
+    ];
+
+    function renderQueue() {
+      const visual = document.getElementById("queueVisual");
+      visual.innerHTML = "";
+
+      queue.forEach((value, index) => {
+        const box = document.createElement("div");
+        box.className = "queueItem";
+        box.style.background = queueColors[index % queueColors.length];
+        box.textContent = value;
+
+        if (index === 0) {
+          box.classList.add("queueFront");
+        }
+
+        visual.appendChild(box);
+      });
+    }
+
+    function enqueueQueue() {
+      const input = document.getElementById("queueInput");
+      const output = document.getElementById("queueOutput");
+      const value = input.value;
+
+      if (value === "") return;
+
+      queue.push(value);
+      renderQueue();
+      output.innerHTML = "<b>enqueue(" + value + ")</b><br>Added to the REAR.";
+      input.value = "";
+    }
+
+    function dequeueQueue() {
+      const output = document.getElementById("queueOutput");
+
+      if (queue.length === 0) {
+        output.innerHTML = "Queue is empty.";
+        return;
+      }
+
+      const value = queue.shift();
+      renderQueue();
+      output.innerHTML = "<b>dequeue()</b><br>Returned: <span class='yellow'>" + value + "</span>";
+    }
+
+    function peekQueue() {
+      const output = document.getElementById("queueOutput");
+
+      if (queue.length === 0) {
+        output.innerHTML = "Queue is empty.";
+        return;
+      }
+
+      const front = document.querySelector(".queueFront");
+      if (front) {
+        front.classList.add("peek");
+        setTimeout(() => front.classList.remove("peek"), 700);
+      }
+
+      output.innerHTML = "<b>peek()</b><br>Front item is <span class='yellow'>" + queue[0] + "</span>";
+    }
+
+    function resetQueue() {
+      queue = [3, 7, 1, 4];
+      renderQueue();
+      document.getElementById("queueOutput").innerHTML = "Queue reset.";
+    }
+
+    renderQueue();
+  </script>
+</section>
+<section class="slide" data-title="Queue implementation">
+  <div class="topline"><span class="badge">Implementation</span><span>List queue and lazy delete</span></div>
+  <h2>A naive queue works, but one operation can become expensive.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Naive list queue</h3>
+      <div class="code">
+class Queue:
+    def __init__(self):
+        self._L = []
+
+    def enqueue(self, item):
+        self._L.append(item)
+
+    def dequeue(self):
+        return self._L.pop(0)
+
+    def peek(self):
+        return self._L[0]</div>
+    </div>
+    <div class="card coral">
+      <h3>The issue</h3>
+      <p><code>pop(0)</code> shifts every remaining element left, so dequeue is O(n).</p>
+      <p>That is fine for small lists, but not ideal for large ones.</p>
+      <div class="callout" style="color:#102332;background:#fff7e8;border-left-color:#ff6f61">We want to keep dequeue efficient without constantly moving everything.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide lazy-slide" data-title="Lazy Delete">
+  <div class="topline">
+    <span class="badge">Chapter 6</span>
+    <span>QUEUE IMPLEMENTATION</span>
+  </div>
+
+  <h2 class="lazy-title">Lazy delete makes <code>dequeue()</code> amortized O(1)</h2>
+
+  <div class="grid g2 lazy-grid">
+    <div class="card blue lazy-left">
+      <h3>What is lazy delete/update?</h3>
+      <p>Instead of shifting every item left when we remove from the front, we just move a <b>head pointer</b>.</p>
+      <p>The removed items stay in the list for now, but we treat them as <b>already deleted</b>.</p>
+
+      <div class="lazy-callout">
+        <b>Idea:</b> <code>dequeue()</code> does not always clean up immediately.<br>
+        It postpones the expensive work until it is worth doing.
+      </div>
+
+      <h3 class="compact-heading">Why this helps</h3>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Method</th>
+          <th>Typical cost</th>
+          <th>Meaning</th>
+        </tr>
+        <tr>
+          <td><code>enqueue(x)</code></td>
+          <td>O(1)</td>
+          <td>Add at the end</td>
+        </tr>
+        <tr>
+          <td><code>dequeue()</code></td>
+          <td>O(1) most of the time</td>
+          <td>Move head forward</td>
+        </tr>
+        <tr>
+          <td><code>cleanup()</code></td>
+          <td>O(n) sometimes</td>
+          <td>Remove old unused items</td>
+        </tr>
+      </table>
+
+      <p>
+        Because cleanup happens only occasionally, the total cost spread across many dequeues is <b>amortized O(1)</b>.
+      </p>
+    </div>
+
+    <div class="card dark lazy-right">
+      <h3>Interactive lazy queue</h3>
+      <p class="sim-subtitle">Watch the front move without shifting the whole list.</p>
+
+      <div class="lazy-controls">
+        <input id="lazyInput" type="number" placeholder="Value" class="queue-input">
+        <button class="actionbtn queue-btn" onclick="lazyQueueEnqueue()">Enqueue</button>
+        <button class="actionbtn queue-btn" onclick="lazyQueueDequeue()">Dequeue</button>
+        <button class="actionbtn ghostbtn queue-btn" onclick="lazyQueueCleanup()">Cleanup</button>
+        <button class="actionbtn ghostbtn queue-btn" onclick="lazyQueueReset()">Reset</button>
+      </div>
+
+      <div class="lazy-visual-wrap">
+        <div class="lazy-arrow" id="lazyArrow">FRONT</div>
+        <div id="lazyVisual" class="lazyVisual"></div>
+      </div>
+
+      <div id="lazyOutput" class="output queue-output">
+        Dequeue removes from the front by moving the head index.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .lazy-slide{overflow:hidden;}
+    .lazy-title{font-size: clamp(40px, 4.5vw, 70px); line-height: .95; margin: 10px 0 16px;}
+    .lazy-grid{align-items: stretch; gap: 16px;}
+    .lazy-left,.lazy-right{padding: 16px 18px;}
+    .lazy-left p,.lazy-right p{font-size: 16px; line-height: 1.28; margin: 8px 0;}
+    .lazy-callout{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+    }
+    .compact-heading{margin-top: 14px; margin-bottom: 8px; font-size: 18px;}
+    .compact-table{font-size: 14px; line-height: 1.15;}
+    .compact-table th,.compact-table td{padding: 9px 10px;}
+    .lazy-note{margin-top: 12px; font-size: 15px; color: #dce9ec;}
+    .sim-subtitle{margin-bottom: 10px; font-size: 16px;}
+    .lazy-controls{display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px;}
+    .lazy-visual-wrap{position: relative; margin: 8px auto 0; max-width: 390px; padding-top: 18px;}
+    .lazy-arrow{
+      position: absolute;
+      left: 2px;
+      top: 28px;
+      color: #ffd166;
+      font-weight: 900;
+      font-size: 13px;
+      letter-spacing: .06em;
+      white-space: nowrap;
+      z-index: 2;
+    }
+    .lazyVisual{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-height: 170px;
+      padding: 18px 8px 12px 72px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: thin;
+      position: relative;
+    }
+    .lazy-slot{
+      min-width: 58px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #071421;
+      font-size: 18px;
+      font-weight: 900;
+      transition: .28s;
+      flex: 0 0 auto;
+      position: relative;
+    }
+    .lazy-slot.active{
+      outline: 3px solid rgba(255,209,102,.95);
+      transform: scale(1.03);
+    }
+    .lazy-slot.deleted{
+      opacity: .25;
+      filter: grayscale(1);
+      text-decoration: line-through;
+      transform: translateY(10px);
+    }
+    .lazy-slot.head{
+      box-shadow: 0 0 0 4px rgba(255,209,102,.35);
+    }
+    .lazy-slot .tag{
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 900;
+      color: #71e4c2;
+      white-space: nowrap;
+    }
+    .queue-output{
+      margin-top: 10px;
+      min-height: 56px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+    .flash-clean{animation: cleanPulse .45s ease;}
+    @keyframes cleanPulse{
+      0%{transform: scale(1);}
+      50%{transform: scale(1.04);}
+      100%{transform: scale(1);}
+    }
+    @media (max-width: 1100px){
+      .lazy-slide{overflow: auto;}
+      .lazy-grid{grid-template-columns: 1fr;}
+      .lazy-visual-wrap{max-width: 330px;}
+      .lazyVisual{min-height: 140px; padding-left: 62px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      let lazyQueue = [3, 7, 1, 4, 9, 2];
+      let head = 0;
+
+      const lazyColors = [
+        "#22d3ee",
+        "#8bc34a",
+        "#ffd54f",
+        "#ff8a65",
+        "#ba68c8",
+        "#4db6ac",
+        "#f06292",
+        "#90caf9"
+      ];
+
+      function renderLazyQueue() {
+        const visual = document.getElementById("lazyVisual");
+        const arrow = document.getElementById("lazyArrow");
+        if (!visual || !arrow) return;
+
+        visual.innerHTML = "";
+
+        for (let i = 0; i < lazyQueue.length; i++) {
+          const box = document.createElement("div");
+          box.className = "lazy-slot";
+          box.style.background = lazyColors[i % lazyColors.length];
+          box.textContent = lazyQueue[i];
+
+          if (i < head) box.classList.add("deleted");
+
+          if (i === head && head < lazyQueue.length) {
+            box.classList.add("active", "head");
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "HEAD";
+            box.appendChild(tag);
+          }
+
+          visual.appendChild(box);
+        }
+
+        arrow.style.visibility = (head >= lazyQueue.length) ? "hidden" : "visible";
+      }
+
+      window.lazyQueueEnqueue = function () {
+        const input = document.getElementById("lazyInput");
+        const output = document.getElementById("lazyOutput");
+        if (!input || !output) return;
+
+        const value = input.value;
+        if (value === "") return;
+
+        lazyQueue.push(value);
+        output.innerHTML = "<b>enqueue(" + value + ")</b><br>Added to the rear in O(1).";
+        input.value = "";
+        renderLazyQueue();
+      };
+
+      window.lazyQueueDequeue = function () {
+        const output = document.getElementById("lazyOutput");
+        if (!output) return;
+
+        if (head >= lazyQueue.length) {
+          output.innerHTML = "Queue is empty.";
+          return;
+        }
+
+        const value = lazyQueue[head];
+        head += 1;
+
+        output.innerHTML =
+          "<b>dequeue()</b><br>Returned: <span class='yellow'>" + value + "</span><br>The head moved forward. No shifting yet.";
+
+        renderLazyQueue();
+      };
+
+      window.lazyQueueCleanup = function () {
+        const output = document.getElementById("lazyOutput");
+        const visual = document.getElementById("lazyVisual");
+        if (!output || !visual) return;
+
+        if (head === 0) {
+          output.innerHTML = "Nothing to clean up yet.";
+          return;
+        }
+
+        lazyQueue = lazyQueue.slice(head);
+        head = 0;
+
+        visual.classList.add("flash-clean");
+        setTimeout(() => visual.classList.remove("flash-clean"), 450);
+
+        output.innerHTML =
+          "<b>cleanup()</b><br>Old deleted items were removed all at once.<br>This step is O(n), but it happens only occasionally.";
+
+        renderLazyQueue();
+      };
+
+      window.lazyQueueReset = function () {
+        lazyQueue = [3, 7, 1, 4, 9, 2];
+        head = 0;
+        const output = document.getElementById("lazyOutput");
+        if (output) output.innerHTML = "Reset. Dequeue still works by moving the head pointer.";
+        renderLazyQueue();
+      };
+
+      renderLazyQueue();
+    })();
+  </script>
+</section>
+
+<section class="slide lazy-code-slide" data-title="Lazy Delete Implementation">
+
+<div class="topline">
+    <span class="badge">Chapter 6</span>
+    <span>QUEUE IMPLEMENTATION</span>
+</div>
+
+<h2 class="lazy-code-title">
+    Queue with Lazy Delete
+</h2>
+
+<div class="grid g2 lazy-code-grid">
+
+    <!-- LEFT CARD -->
+
+    <div class="card dark lazy-code-left">
+
+        <h3>From Queue → Lazy Queue</h3>
+
+        <p class="small" style="margin-bottom:10px;">
+            Only a few small changes make <code>dequeue()</code> amortized <b>O(1)</b>.
+        </p>
+
+<div class="code lazy-code-block">
+
+<span class="kw">class</span> LazyListQueue:
+
+    <span class="kw">def</span> __init__(self):
+        self._L = []
+        <span class="cm" style="color:#73e2a7;"># index of front item</span>
+        <span style="color:#ffd166;font-weight:900;">self._head = 0</span>
+        
+    <span class="kw">def</span> enqueue(self,item):
+        self._L.append(item)
+
+    <span class="kw">def</span> dequeue(self):
+        <span style="color:#ffd166;font-weight:900;">item = self._L[self._head]</span>
+        <span style="color:#ffd166;font-weight:900;">self._head += 1</span>
+        <span class="cm" style="color:#73e2a7;"># Occasionally clean up</span>
+        <span style="color:#ffd166;font-weight:900;">if self._head > len(self._L)//2:
+            self._L = self._L[self._head:]
+            self._head = 0</span>
+        <span class="kw">return</span> item
+    
+        <span class="kw">def</span> peek(self):
+        <span style="color:#ffd166;font-weight:900;">return self._L[self._head]</span>
+
+    <span class="kw">def</span> __len__(self):
+        <span style="color:#ffd166;font-weight:900;">return len(self._L)-self._head</span>
+
+</div>
+
+    </div>
+
+    <!-- RIGHT CARD -->
+
+    <div class="card blue lazy-code-right">
+
+        <h3>Time Complexity</h3>
+
+        <table class="mini-table compact-table">
+
+            <tr>
+                <th>Method</th>
+                <th>Cost</th>
+                <th>Reason</th>
+            </tr>
+
+            <tr>
+                <td><code>enqueue()</code></td>
+                <td><b>O(1)</b></td>
+                <td>Append to the end.</td>
+            </tr>
+
+            <tr>
+                <td><code>dequeue()</code></td>
+                <td><b>Amortized O(1)</b></td>
+                <td>Usually only moves <code>_head</code>. Occasionally performs cleanup.</td>
+            </tr>
+
+            <tr>
+                <td><code>peek()</code></td>
+                <td><b>O(1)</b></td>
+                <td>Read the element at <code>_head</code>.</td>
+            </tr>
+
+            <tr>
+                <td><code>__len__()</code></td>
+                <td><b>O(1)</b></td>
+                <td>Compute <code>len(_L)-_head</code>.</td>
+            </tr>
+
+        </table>
+
+        <div class="callout lazy-explain">
+
+            <b>Why is dequeue() amortized O(1)?</b>
+
+            <br><br>
+
+            Most calls to <code>dequeue()</code> only move the
+            <span class="green"><b>head pointer</b></span>,
+            which takes constant time.
+
+            <br><br>
+
+            Only after many dequeues does the queue perform a
+            <b>cleanup</b> by slicing the list and resetting
+            <code>_head</code>.
+
+            <br><br>
+
+            Since cleanup happens <b>rarely</b>, its cost is
+            spread across many dequeue operations, giving an
+            <span class="green"><b>amortized O(1)</b></span>
+            running time.
+
+        </div>
+
+        <div class="lazy-summary">
+
+            <span style="color:#045f2e;">
+            ✓ Most dequeues are constant time
+            </span>
+
+            <span style="color:#ba8304;">
+            ✓ Cleanup happens only occasionally
+            </span>
+
+        </div>
+
+    </div>
+
+</div>
+
+<style>
+
+.lazy-code-slide{
+    overflow:hidden;
+}
+
+.lazy-code-title{
+
+    font-size:clamp(34px,3.8vw,56px);
+    line-height:.95;
+    margin:8px 0 12px;
+
+}
+
+.lazy-code-grid{
+
+    gap:14px;
+    align-items:stretch;
+
+}
+
+.lazy-code-left,
+.lazy-code-right{
+
+    padding:14px 16px;
+
+}
+
+.lazy-code-left h3,
+.lazy-code-right h3{
+
+    margin:0 0 8px;
+    font-size:22px;
+
+}
+
+.lazy-code-block{
+
+    font-size:13px;
+    line-height:1.18;
+
+    padding:14px;
+
+    max-height:420px;
+
+    overflow:auto;
+
+}
+
+.compact-table{
+
+    font-size:13px;
+
+}
+
+.compact-table th,
+.compact-table td{
+
+    padding:8px;
+
+}
+
+.lazy-legend{
+
+    margin-top:12px;
+    display:flex;
+    flex-wrap:wrap;
+    gap:10px;
+
+}
+
+.lazy-explain{
+
+    margin-top:14px;
+
+    padding:14px 18px;
+
+    background:#fff7d0;
+
+    color:#102332;
+
+    font-size:15px;
+
+    line-height:1.3;
+
+}
+
+.lazy-summary{
+
+    margin-top:14px;
+
+    display:flex;
+
+    justify-content:space-between;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    font-size:15px;
+
+    font-weight:900;
+
+}
+
+@media(max-width:1100px){
+
+    .lazy-code-slide{
+
+        overflow:auto;
+
+    }
+
+    .lazy-code-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+</style>
+
+</section>
+
+
+
+<section class="slide" data-title="Queue applications">
+  <div class="topline"><span class="badge">Applications</span><span>Shared resources</span></div>
+  <h2>Queues are used when requests should be served in arrival order.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><div class="emoji">🖨️</div><h3>Printer queue</h3><p>A shared printer handles one request at a time.</p></div>
+    <div class="card yellow"><div class="emoji">🎟️</div><h3>Waiting line</h3><p>First person to arrive should be served first.</p></div>
+    <div class="card coral"><div class="emoji">🚦</div><h3>Task scheduling</h3><p>Programs often keep work in FIFO order.</p></div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- DEQUE SLIDE 2: INTERACTIVE SIMULATOR -->
+<!-- ===================================================== -->
+
+<section class="slide deque-slide" data-title="Deque">
+  <div class="topline">
+    <span class="badge">Chapter 7</span>
+    <span>DEQUE ADT</span>
+  </div>
+
+  <h2 class="deque-title">Deque = double-ended queue</h2>
+
+  <div class="grid g2 deque-grid">
+    <div class="card blue deque-left">
+      <h3>What is a Deque?</h3>
+      <p>
+        A <b>deque</b> is a collection that lets us insert and remove items from
+        <b>both ends</b>.
+      </p>
+      <p>
+        It acts like a mix of a <b>stack</b> and a <b>queue</b>.
+      </p>
+
+
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Operation</th>
+          <th>Meaning</th>
+        </tr>
+        <tr>
+          <td><code>add_first(x)</code></td>
+          <td>Insert at the front</td>
+        </tr>
+        <tr>
+          <td><code>add_last(x)</code></td>
+          <td>Insert at the rear</td>
+        </tr>
+        <tr>
+          <td><code>remove_first()</code></td>
+          <td>Remove from the front</td>
+        </tr>
+        <tr>
+          <td><code>remove_last()</code></td>
+          <td>Remove from the rear</td>
+        </tr>
+      </table>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        A deque can behave like a <b>stack</b> if you use one end, or like a <b>queue</b> if you use both ends in a FIFO style.
+      </div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <code>add_first(x)</code> and <code>remove_first()</code> operations cost O(n) if a list is used to implement the deque 
+      </div>
+    </div>
+
+    <div class="card dark deque-sim-right">
+      <h3>Deque simulator</h3>
+      <p class="sim-subtitle">Add to either end, then remove from either end.</p>
+
+      <div class="deque-controls">
+        <input id="dequeInput" type="number" placeholder="Value" class="deque-input">
+        <button class="actionbtn deque-btn" onclick="dequeAddFirst()">Add First</button>
+        <button class="actionbtn deque-btn" onclick="dequeAddLast()">Add Last</button>
+        <button class="actionbtn deque-btn" onclick="dequeRemoveFirst()">Remove First</button>
+        <button class="actionbtn deque-btn" onclick="dequeRemoveLast()">Remove Last</button>
+        <button class="actionbtn ghostbtn deque-btn" onclick="dequePeekFirst()">Peek First</button>
+        <button class="actionbtn ghostbtn deque-btn" onclick="dequePeekLast()">Peek Last</button>
+        <button class="actionbtn ghostbtn deque-btn" onclick="dequeReset()">Reset</button>
+      </div>
+
+      <div class="deque-area">
+        <div class="deque-labels">
+          <span class="deque-label">FRONT</span>
+          <span class="deque-label">REAR</span>
+        </div>
+        <div id="dequeVisual" class="dequeVisual"></div>
+      </div>
+
+      <div id="dequeOutput" class="output deque-output">
+        Start by adding an item to either end.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .deque-sim-slide{
+      overflow:hidden;
+    }
+
+    .deque-sim-title{
+      font-size: clamp(38px, 4.6vw, 66px);
+      line-height: .95;
+      margin: 8px 0 14px;
+    }
+
+    .deque-sim-grid{
+      align-items: stretch;
+      gap: 14px;
+    }
+
+    .deque-sim-left,
+    .deque-sim-right{
+      padding: 14px 16px;
+    }
+
+    .deque-sim-left p,
+    .deque-sim-right p{
+      font-size: 16px;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
+
+    .sim-subtitle{
+      margin-bottom: 10px;
+      font-size: 16px;
+    }
+
+    .deque-controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin-bottom: 10px;
+    }
+
+    .deque-input{
+      width: 86px;
+      height: 44px;
+      border:0;
+      border-radius:12px;
+      padding:0 10px;
+      font-size:16px;
+      text-align:center;
+      outline:none;
+    }
+
+    .deque-btn{
+      padding: 11px 16px;
+      font-size: 15px;
+      min-height: 44px;
+    }
+
+    .deque-area{
+      width:100%;
+      max-width: 460px;
+      margin: 10px auto 0;
+      position: relative;
+    }
+
+    .deque-labels{
+      display:flex;
+      justify-content:space-between;
+      margin: 0 8px 8px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color:#ffd166;
+    }
+
+    .dequeVisual{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      min-height: 130px;
+      padding: 10px 8px;
+      overflow-x:auto;
+      overflow-y:hidden;
+      scrollbar-width: thin;
+      background: rgba(255,255,255,.05);
+      border-radius: 18px;
+    }
+
+    .deque-item{
+      min-width: 58px;
+      height: 44px;
+      padding: 0 10px;
+      border-radius: 12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#071421;
+      font-size: 18px;
+      font-weight: 900;
+      flex: 0 0 auto;
+      transition: .25s;
+      animation: dequeIn .28s ease;
+      position: relative;
+    }
+
+    .deque-front{
+      outline: 3px solid #ffd166;
+      transform: scale(1.03);
+    }
+
+    .deque-rear{
+      box-shadow: 0 0 0 3px rgba(113,228,194,.28);
+    }
+
+    .deque-item .tag{
+      position:absolute;
+      top:-18px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size: 11px;
+      font-weight: 900;
+      white-space: nowrap;
+      color:#71e4c2;
+    }
+
+    .deque-output{
+      margin-top: 10px;
+      min-height: 56px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+
+    @keyframes dequeIn{
+      from{
+        opacity:0;
+        transform: translateY(-18px);
+      }
+      to{
+        opacity:1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes glow{
+      0%{ box-shadow: 0 0 0px gold; }
+      50%{ box-shadow: 0 0 24px gold; }
+      100%{ box-shadow: 0 0 0px gold; }
+    }
+
+    .peek{
+      animation: glow .7s ease;
+    }
+
+    @media (max-width: 1100px){
+      .deque-sim-slide{
+        overflow:auto;
+      }
+
+      .deque-sim-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .deque-area{
+        max-width: 380px;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      let deque = [3, 7, 1, 4];
+
+      const dequeColors = [
+        "#22d3ee",
+        "#8bc34a",
+        "#ffd54f",
+        "#ff8a65",
+        "#ba68c8",
+        "#4db6ac",
+        "#f06292",
+        "#90caf9"
+      ];
+
+      function renderDeque() {
+        const visual = document.getElementById("dequeVisual");
+        if (!visual) return;
+
+        visual.innerHTML = "";
+
+        deque.forEach((value, index) => {
+          const box = document.createElement("div");
+          box.className = "deque-item";
+          box.style.background = dequeColors[index % dequeColors.length];
+          box.textContent = value;
+
+          if (index === 0) box.classList.add("deque-front");
+          if (index === deque.length - 1) {
+            box.classList.add("deque-rear");
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "REAR";
+            box.appendChild(tag);
+          }
+
+          if (index === 0) {
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "FRONT";
+            box.appendChild(tag);
+          }
+
+          visual.appendChild(box);
+        });
+      }
+
+      window.dequeAddFirst = function () {
+        const input = document.getElementById("dequeInput");
+        const output = document.getElementById("dequeOutput");
+        if (!input || !output) return;
+
+        const value = input.value;
+        if (value === "") return;
+
+        deque.unshift(value);
+        output.innerHTML = "<b>add_first(" + value + ")</b><br>Inserted at the FRONT.";
+        input.value = "";
+        renderDeque();
+      };
+
+      window.dequeAddLast = function () {
+        const input = document.getElementById("dequeInput");
+        const output = document.getElementById("dequeOutput");
+        if (!input || !output) return;
+
+        const value = input.value;
+        if (value === "") return;
+
+        deque.push(value);
+        output.innerHTML = "<b>add_last(" + value + ")</b><br>Inserted at the REAR.";
+        input.value = "";
+        renderDeque();
+      };
+
+      window.dequeRemoveFirst = function () {
+        const output = document.getElementById("dequeOutput");
+        if (!output) return;
+
+        if (deque.length === 0) {
+          output.innerHTML = "Deque is empty.";
+          return;
+        }
+
+        const value = deque.shift();
+        output.innerHTML = "<b>remove_first()</b><br>Returned: <span class='yellow'>" + value + "</span>";
+        renderDeque();
+      };
+
+      window.dequeRemoveLast = function () {
+        const output = document.getElementById("dequeOutput");
+        if (!output) return;
+
+        if (deque.length === 0) {
+          output.innerHTML = "Deque is empty.";
+          return;
+        }
+
+        const value = deque.pop();
+        output.innerHTML = "<b>remove_last()</b><br>Returned: <span class='yellow'>" + value + "</span>";
+        renderDeque();
+      };
+
+      window.dequePeekFirst = function () {
+        const output = document.getElementById("dequeOutput");
+        if (!output) return;
+
+        if (deque.length === 0) {
+          output.innerHTML = "Deque is empty.";
+          return;
+        }
+
+        const first = document.querySelector(".deque-front");
+        if (first) {
+          first.classList.add("peek");
+          setTimeout(() => first.classList.remove("peek"), 700);
+        }
+
+        output.innerHTML = "<b>peek_first()</b><br>Front item is <span class='yellow'>" + deque[0] + "</span>";
+      };
+
+      window.dequePeekLast = function () {
+        const output = document.getElementById("dequeOutput");
+        if (!output) return;
+
+        if (deque.length === 0) {
+          output.innerHTML = "Deque is empty.";
+          return;
+        }
+
+        const last = document.querySelector(".deque-rear");
+        if (last) {
+          last.classList.add("peek");
+          setTimeout(() => last.classList.remove("peek"), 700);
+        }
+
+        output.innerHTML = "<b>peek_last()</b><br>Rear item is <span class='yellow'>" + deque[deque.length - 1] + "</span>";
+      };
+
+      window.dequeReset = function () {
+        deque = [3, 7, 1, 4];
+        const output = document.getElementById("dequeOutput");
+        if (output) output.innerHTML = "Deque reset.";
+        renderDeque();
+      };
+
+      renderDeque();
+    })();
+  </script>
+</section>
+
+<section class="slide" data-title="Deque applications">
+  <div class="topline"><span class="badge">Applications</span><span>Where deques show up</span></div>
+  <h2>Deques are useful whenever items may need to be added or removed from both ends.</h2>
+  <div class="grid g3 grow">
+    <div class="card blue">
+      <div class="emoji">🔁</div>
+      <h3>Undo / Redo</h3>
+      <p>Recent actions can be managed from the front and back.</p>
+    </div>
+    <div class="card green">
+      <div class="emoji">🚦</div>
+      <h3>Task scheduling</h3>
+      <p>Jobs can be added to either end depending on priority.</p>
+    </div>
+    
+    <div class="card coral">
+      <div class="emoji">↔️</div>
+      <h3>Palindromes</h3>
+      <p>Compare items from the front and rear while checking for a match.</p>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="ADT map">
+  <div class="topline"><span class="badge">Overview</span><span>Linear ADTs and structures</span></div>
+  <h2>Three linear ADTs, three common structures.</h2>
+  <div class="compare grow">
+    <div class="card green"><h3>Stack</h3><p>LIFO: last in, first out.</p><p>Good fit: list wrapper.</p></div>
+    <div class="card yellow"><h3>Queue</h3><p>FIFO: first in, first out.</p><p>Good fit: list wrapper or linked list.</p></div>
+    <div class="card purple"><h3>Deque</h3><p>Double-ended queue.</p><p>Good fit: linked list or doubly-linked list.</p></div>
+  </div>
+  <div class="grid g3 grow" style="margin-top:18px">
+    <div class="card blue"><h3>List</h3><p>Sequential memory; fast access at the end.</p></div>
+    <div class="card coral"><h3>Linked list</h3><p>Nodes connected by links; fast insert/remove at the front.</p></div>
+    <div class="card"><h3>Doubly-linked list</h3><p>Each node knows both next and previous.</p></div>
+  </div>
+</section>
+
+
+<!-- ===================================================== -->
+<!-- LINKED LIST SLIDE 1: VISUAL EXPLANATION -->
+<!-- ===================================================== -->
+
+<section class="slide ll-slide" data-title="Linked List">
+  <div class="topline">
+    <span class="badge">Chapter 7</span>
+    <span>LINKED LIST</span>
+  </div>
+
+  <h2 class="ll-title">A linked list stores items as connected nodes</h2>
+
+  <div class="grid g2 ll-grid">
+    <div class="card blue ll-left">
+      <h3>What is a Linked List?</h3>
+      <p>
+        A linked list is a sequential collection where each item is stored in a
+        separate <b>node</b>.
+      </p>
+      <p>
+        Each node stores:
+        <b>data</b> and a reference to the <b>next</b> node.
+      </p>
+      <p>
+        The first node is called the <b>head</b>.
+      </p>
+
+      <div class="ll-visual">
+        <div class="ll-head">HEAD</div>
+
+        <div class="ll-node">
+          <div class="ll-data">10</div>
+          <div class="ll-link">→</div>
+        </div>
+
+        <div class="ll-node">
+          <div class="ll-data">25</div>
+          <div class="ll-link">→</div>
+        </div>
+
+        <div class="ll-node">
+          <div class="ll-data">40</div>
+          <div class="ll-link">→</div>
+        </div>
+
+        <div class="ll-node">
+          <div class="ll-data">55</div>
+          <div class="ll-link">→ None</div>
+        </div>
+      </div>
+
+      <div class="callout ll-callout">
+        Unlike a Python list, a linked list does <b>not</b> store items next to each other in memory.
+        It stores separate nodes connected by links.
+      </div>
+    </div>
+
+    <div class="card dark ll-right">
+      <h3>Why use linked lists?</h3>
+
+      <div class="ll-benefits">
+        <div class="ll-benefit">
+          <b>Easy insertion at the front</b><br>
+          Add a new node by changing only a few links.
+        </div>
+        <div class="ll-benefit">
+          <b>Flexible structure</b><br>
+          Nodes can grow one by one without shifting the whole collection.
+        </div>
+        <div class="ll-benefit">
+          <b>Useful for building ADTs</b><br>
+          Stacks, queues, and deques can all be implemented with linked lists.
+        </div>
+      </div>
+
+      
+      <div class="dll-visual-wrap">
+        <div class="dll-visual">
+
+          <div class="dll-node">
+            <div class="dll-node-title">Head</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-data">10</div>
+            <div class="dll-link-right">next</div>
+          </div>
+
+          <div class="dll-arrow">→</div>
+
+         <div class="dll-node">
+            <div class="dll-node-title">Node</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-data">25</div>
+            <div class="dll-link-right">next</div>
+          </div>
+
+          <div class="dll-arrow">→</div>
+
+         <div class="dll-node">
+            <div class="dll-node-title">Tail</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-data">40</div>
+            <div class="dll-link-right">next</div>
+          </div>
+
+          <div class="dll-right-arrow">→</div>
+          <div class="dll-end">None</div>
+
+        </div>
+      </div>
+
+      <div class="chips dll-chips">
+        <span class="chip">head</span>
+        <span class="chip">tail</span>
+        <span class="chip">next link</span>
+      </div>
+    </div>
+
+  <style>
+    .ll-slide{
+      overflow:hidden;
+    }
+
+    .ll-title{
+      font-size: clamp(38px, 4.4vw, 66px);
+      line-height: .95;
+      margin: 8px 0 14px;
+    }
+
+    .ll-grid{
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .ll-left,
+    .ll-right{
+      padding: 14px 16px;
+    }
+
+    .ll-left p,
+    .ll-right p{
+      font-size: 16px;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
+
+    .ll-visual{
+      margin: 12px 0 10px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      justify-content: center;
+    }
+
+    .ll-head{
+      font-size: 13px;
+      font-weight: 900;
+      color: #71e4c2;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 7px 10px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .ll-node{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ll-data{
+      width: 64px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+    }
+
+    .ll-link{
+      font-size: 18px;
+      font-weight: 900;
+      color: #dffaff;
+      white-space: nowrap;
+    }
+
+    .ll-callout{
+      margin-top: 10px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .ll-benefits{
+      display: grid;
+      gap: 10px;
+      margin-top: 6px;
+    }
+
+    .ll-benefit{
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .ll-flow{
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    .ll-flow-card{
+      border-radius: 16px;
+      padding: 14px 10px;
+      background: rgba(255,255,255,.08);
+      text-align: center;
+      border: 1px solid rgba(255,255,255,.12);
+    }
+
+    .ll-flow-card span{
+      display: block;
+      font-weight: 900;
+      font-size: 18px;
+      color: #fff;
+    }
+
+    .ll-flow-card small{
+      display: block;
+      margin-top: 4px;
+      color: #a8c5d0;
+      font-size: 12px;
+    }
+
+    .ll-flow-arrow{
+      color: #ffd166;
+      font-weight: 900;
+      font-size: 26px;
+      text-align: center;
+    }
+
+    .ll-chips{
+      margin-top: 14px;
+    }
+
+    @media (max-width: 1100px){
+      .ll-slide{
+        overflow: auto;
+      }
+
+      .ll-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .ll-flow{
+        grid-template-columns: 1fr;
+      }
+
+      .ll-flow-arrow{
+        transform: rotate(90deg);
+      }
+    }
+  </style>
+</section>
+
+<!-- ===================================================== -->
+<!-- LINKED LIST SLIDE 2: CODE + TIME COMPLEXITY -->
+<!-- ===================================================== -->
+
+<section class="slide ll-code-slide" data-title="Linked List Code">
+  <div class="topline">
+    <span class="badge">Chapter 7</span>
+    <span>LINKED LIST IMPLEMENTATION</span>
+  </div>
+
+  <h2 class="ll-code-title">Linked list node + list code</h2>
+
+  <div class="grid g2 ll-code-grid">
+    <div class="card dark ll-code-left">
+      <h3>Code</h3>
+
+      <div class="code tiny-code ll-code-block">
+<span class="kw">class</span> ListNode:
+    <span class="kw">def</span> __init__(self, data, link=<span class="kw">None</span>):
+        self.data = data
+        self.link = link
+
+
+<span class="kw">class</span> LinkedList:
+    <span class="kw">def</span> __init__(self):
+        self._head = <span class="kw">None</span>
+        self._tail = <span class="kw">None</span>
+
+    <span class="kw">def</span> addfirst(self, item):
+        self._head = ListNode(item, self._head)
+        <span class="kw">if</span> self._tail <span class="kw">is</span> <span class="kw">None</span>:
+            self._tail = self._head
+
+    <span class="kw">def</span> removefirst(self):
+        item = self._head.data
+        self._head = self._head.link
+        <span class="kw">if</span> self._head <span class="kw">is</span> <span class="kw">None</span>:
+            self._tail = <span class="kw">None</span>
+        <span class="kw">return</span> item
+
+    <span class="kw">def</span> addlast(self, item):
+        <span class="kw">if</span> self._head <span class="kw">is</span> <span class="kw">None</span>:
+            self.addfirst(item)
+        <span class="kw">else</span>:
+            self._tail.link = ListNode(item)
+            self._tail = self._tail.link
+
+    <span class="kw">def</span> removelast(self):
+        <span class="kw">if</span> self._head <span class="kw">is</span> self._tail:
+            <span class="kw">return</span> self.removefirst()
+        currentnode = self._head
+        <span class="kw">while</span> currentnode.link <span class="kw">is not</span> self._tail:
+            currentnode = currentnode.link
+        item = self._tail.data
+        self._tail = currentnode
+        self._tail.link = <span class="kw">None</span>
+        <span class="kw">return</span> item
+      </div>
+
+      <div class="chips ll-legend">
+        <span class="chip" style="background:#163b22;color:#73e2a7;">head/tail wrapper</span>
+        <span class="chip" style="background:#4b3b0d;color:#ffd166;">link updates</span>
+        <span class="chip">node-based structure</span>
+      </div>
+    </div>
+
+    <div class="card blue ll-code-right">
+      <h3>Time complexity</h3>
+
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Method</th>
+          <th>Cost</th>
+          <th>Why?</th>
+        </tr>
+        <tr>
+          <td><code>addfirst()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Create one new node and update <code>_head</code>.</td>
+        </tr>
+        <tr>
+          <td><code>removefirst()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Move <code>_head</code> to the next node.</td>
+        </tr>
+        <tr>
+          <td><code>addlast()</code></td>
+          <td><b>O(1)</b> with tail</td>
+          <td>Use <code>_tail</code> to jump right to the end.</td>
+        </tr>
+        <tr>
+          <td><code>removelast()</code></td>
+          <td><b>O(n)</b></td>
+          <td>Must walk to the second-to-last node.</td>
+        </tr>
+      </table>
+
+      <div class="callout ll-explain">
+        <b>Main idea:</b> linked lists make front operations fast.  
+        With a tail pointer, adding at the end is also fast.  
+        Removing from the end is still linear because we must find the node before the tail.
+      </div>
+
+      <div class="ll-summary">
+        <span style="color:#09b157;">✓ addfirst is O(1)</span>
+        <span style="color:#09b157;">✓ removefirst is O(1)</span>
+        <span style="color:#ca8f04;">✓ removelast is O(n)</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .ll-code-slide{
+      overflow:hidden;
+    }
+
+    .ll-code-title{
+      font-size: clamp(38px, 4.4vw, 64px);
+      line-height: .95;
+      margin: 8px 0 14px;
+    }
+
+    .ll-code-grid{
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .ll-code-left,
+    .ll-code-right{
+      padding: 14px 16px;
+    }
+
+    .ll-code-left h3,
+    .ll-code-right h3{
+      margin: 0 0 8px;
+      font-size: 22px;
+    }
+
+    .ll-code-block{
+      font-size: 13px;
+      line-height: 1.18;
+      padding: 14px;
+      max-height: 420px;
+      overflow: auto;
+    }
+
+    .compact-table{
+      font-size: 13px;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 8px 9px;
+    }
+
+    .ll-legend{
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .ll-explain{
+      margin-top: 12px;
+      padding: 14px 16px;
+      font-size: 15px;
+      line-height: 1.28;
+      color: #102332;
+      background: #fff7d0;
+    }
+
+    .ll-summary{
+      margin-top: 12px;
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    @media (max-width: 1100px){
+      .ll-code-slide{
+        overflow: auto;
+      }
+
+      .ll-code-grid{
+        grid-template-columns: 1fr;
+      }
+
+      .ll-code-block{
+        max-height: none;
+      }
+    }
+  </style>
+</section>
+
+
+<section class="slide" data-title="Queue with linked list">
+  <div class="topline"><span class="badge">Better queue</span><span>LinkedQueue</span></div>
+  <h2>Linked lists let us implement queue operations efficiently.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Implementation plan</h3>
+      <ul>
+        <li><code>enqueue</code> uses <code>addlast</code>.</li>
+        <li><code>dequeue</code> uses <code>removefirst</code>.</li>
+        <li><code>peek</code> looks at the front item.</li>
+        <li>Both main queue operations are O(1).</li>
+      </ul>
+    </div>
+    <div class="card dark">
+      <h3>Code sketch</h3>
+      <div class="code tiny-code">class LinkedQueue:
+    def __init__(self):
+        self._L = LinkedList()
+
+    def enqueue(self, item):
+        self._L.addlast(item)
+
+    def dequeue(self):
+        return self._L.removefirst()</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- DOUBLY LINKED LIST SLIDE 1: VISUAL EXPLANATION -->
+<!-- ===================================================== -->
+
+<section class="slide dll-slide" data-title="Doubly Linked List">
+  <div class="topline">
+    <span class="badge">Chapter 8</span>
+    <span>DOUBLY LINKED LIST</span>
+  </div>
+
+  <h2 class="dll-title">A doubly linked list stores items with links in both directions</h2>
+
+  <div class="grid g2 dll-grid">
+    <div class="card blue dll-left">
+      <h3>What is a Doubly Linked List?</h3>
+      <p>
+        A doubly linked list is a linked list where each node stores
+        <b>data</b>, a link to the <b>next</b> node, and a link to the
+        <b>previous</b> node.
+      </p>
+      <p>
+        The first node is called the <b>head</b>, and the last node is called the <b>tail</b>.
+      </p>
+
+      <div class="callout dll-callout">
+        Because each node knows both its previous and next neighbor, we can move in both directions.
+      </div>
+
+      <div class="dll-benefits">
+        <div class="dll-benefit">
+          <b>Two-way traversal</b><br>
+          Move from front to back or back to front.
+        </div>
+        <div class="dll-benefit">
+          <b>Efficient deque operations</b><br>
+          Add and remove from both ends efficiently when head and tail are tracked.
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark dll-right">
+      <h3>Visualization</h3>
+
+      <div class="dll-visual-wrap">
+        <div class="dll-visual">
+
+          <div class="dll-end">None</div>
+          <div class="dll-left-arrow">←</div>
+
+          <div class="dll-node">
+            <div class="dll-node-title">Head</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-node-row">
+              <span class="dll-link-left">prev</span>
+              <span class="dll-data">10</span>
+              <span class="dll-link-right">next</span>
+            </div>
+          </div>
+
+          <div class="dll-arrow">↔</div>
+
+          <div class="dll-node">
+            <div class="dll-node-title">Node</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-node-row">
+              <span class="dll-link-left">prev</span>
+              <span class="dll-data">25</span>
+              <span class="dll-link-right">next</span>
+            </div>
+          </div>
+
+          <div class="dll-arrow">↔</div>
+
+          <div class="dll-node">
+            <div class="dll-node-title">Tail</div>
+            <div class="dll-node-sub">data</div>
+            <div class="dll-node-row">
+              <span class="dll-link-left">prev</span>
+              <span class="dll-data">40</span>
+              <span class="dll-link-right">next</span>
+            </div>
+          </div>
+
+          <div class="dll-right-arrow">→</div>
+          <div class="dll-end">None</div>
+
+        </div>
+      </div>
+
+      <div class="chips dll-chips">
+        <span class="chip">head</span>
+        <span class="chip">tail</span>
+        <span class="chip">prev link</span>
+        <span class="chip">next link</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .dll-slide{
+      overflow:hidden;
+    }
+
+    .dll-title{
+      font-size: clamp(38px, 4.4vw, 66px);
+      line-height: .95;
+      margin: 8px 0 14px;
+    }
+
+    .dll-grid{
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .dll-left,
+    .dll-right{
+      padding: 14px 16px;
+    }
+
+    .dll-left p,
+    .dll-right p{
+      font-size: 16px;
+      line-height: 1.28;
+      margin: 8px 0;
+    }
+
+    .dll-callout{
+      margin-top: 12px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .dll-benefits{
+      display: grid;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .dll-benefit{
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .dll-visual-wrap{
+      margin-top: 14px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+      overflow-x: auto;
+    }
+
+    .dll-visual{
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+      min-width: max-content;
+    }
+
+    .dll-end{
+      font-size: 13px;
+      font-weight: 900;
+      color: #71e4c2;
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      padding: 8px 11px;
+      background: rgba(255,255,255,.08);
+      white-space: nowrap;
+    }
+
+    .dll-left-arrow,
+    .dll-right-arrow,
+    .dll-arrow{
+      font-size: 26px;
+      font-weight: 900;
+      color: #ffd166;
+      line-height: 1;
+      white-space: nowrap;
+    }
+
+    .dll-node{
+      min-width: 175px;
+      min-height: 116px;
+      border-radius: 18px;
+      background: #2a3140;
+      border: 1px solid rgba(255,255,255,.08);
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+      padding: 12px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dll-node-title{
+      font-size: 24px;
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1;
+    }
+
+    .dll-node-sub{
+      margin-top: 8px;
+      font-size: 14px;
+      color: #a8c5d0;
+      font-weight: 600;
+    }
+
+    .dll-node-row{
+      margin-top: 10px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 64px 1fr;
+      align-items: center;
+      gap: 8px;
+      text-align: center;
+    }
+
+    .dll-data{
+      width: 64px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 18px;
+      margin: auto;
+    }
+
+    .dll-link-left,
+    .dll-link-right{
+      font-size: 14px;
+      font-weight: 900;
+      color: #dffaff;
+      white-space: nowrap;
+    }
+
+    .dll-chips{
+      margin-top: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    @media (max-width: 1100px){
+      .dll-slide{
+        overflow: auto;
+      }
+
+      .dll-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+
+
+<!-- ===================================================== -->
+<!-- DOUBLY LINKED LIST SLIDE 2: CODE + TIME COMPLEXITY -->
+<!-- ===================================================== -->
+
+<section class="slide dll-code-slide" data-title="Doubly Linked List Code">
+  <div class="topline">
+    <span class="badge">Chapter 8</span>
+    <span>DLL IMPLEMENTATION</span>
+  </div>
+
+  <h2 class="dll-code-title">Doubly linked list code and time complexity</h2>
+
+  <div class="grid g2 dll-code-grid">
+    <div class="card dark dll-code-left">
+      <h3>Code</h3>
+
+      <div class="code tiny-code dll-code-block">
+<span class="kw">class</span> ListNode:
+    <span class="kw">def</span> __init__(self, data, prev=<span class="kw">None</span>, link=<span class="kw">None</span>):
+        self.data = data
+        self.prev = prev
+        self.link = link
+
+        <span class="kw">if</span> prev <span class="kw">is not</span> <span class="kw">None</span>:
+            self.prev.link = self
+        <span class="kw">if</span> link <span class="kw">is not</span> <span class="kw">None</span>:
+            self.link.prev = self
+
+
+<span class="kw">class</span> DoublyLinkedList:
+    <span class="kw">def</span> __init__(self):
+        self._head = <span class="kw">None</span>
+        self._tail = <span class="kw">None</span>
+
+    <span class="kw">def</span> _add_between(self, data, prev, link):
+        newnode = ListNode(data, prev, link)
+        <span class="kw">if</span> prev <span class="kw">is</span> <span class="kw">None</span>:
+            self._head = newnode
+        <span class="kw">if</span> link <span class="kw">is</span> <span class="kw">None</span>:
+            self._tail = newnode
+
+    <span class="kw">def</span> addfirst(self, item):
+        self._add_between(item, <span class="kw">None</span>, self._head)
+
+    <span class="kw">def</span> addlast(self, item):
+        self._add_between(item, self._tail, <span class="kw">None</span>)
+
+    <span class="kw">def</span> _remove_node(self, node):
+        <span class="kw">if</span> node.prev <span class="kw">is not</span> <span class="kw">None</span>:
+            node.prev.link = node.link
+        <span class="kw">else</span>:
+            self._head = node.link
+
+        <span class="kw">if</span> node.link <span class="kw">is not</span> <span class="kw">None</span>:
+            node.link.prev = node.prev
+        <span class="kw">else</span>:
+            self._tail = node.prev
+
+        <span class="kw">return</span> node.data
+
+    <span class="kw">def</span> removefirst(self):
+        <span class="kw">return</span> self._remove_node(self._head)
+
+    <span class="kw">def</span> removelast(self):
+        <span class="kw">return</span> self._remove_node(self._tail)
+
+    <span class="kw">def</span> __len__(self):
+        count = <span class="num">0</span>
+        current = self._head
+        <span class="kw">while</span> current <span class="kw">is not</span> <span class="kw">None</span>:
+            count += <span class="num">1</span>
+            current = current.link
+        <span class="kw">return</span> count
+      </div>
+
+      <div class="chips dll-legend">
+        <span class="chip" style="background:#163b22;color:#73e2a7;">prev/next links</span>
+        <span class="chip" style="background:#4b3b0d;color:#ffd166;">shared add/remove logic</span>
+        <span class="chip">head + tail maintained</span>
+      </div>
+    </div>
+
+    <div class="card blue dll-code-right">
+      <h3>Time complexity</h3>
+
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Method</th>
+          <th>Cost</th>
+          <th>Why?</th>
+        </tr>
+        <tr>
+          <td><code>addfirst()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Insert a node at the front and update links.</td>
+        </tr>
+        <tr>
+          <td><code>addlast()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Insert a node at the end and update <code>_tail</code>.</td>
+        </tr>
+        <tr>
+          <td><code>removefirst()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Remove the front node and move <code>_head</code>.</td>
+        </tr>
+        <tr>
+          <td><code>removelast()</code></td>
+          <td><b>O(1)</b></td>
+          <td>Remove the tail node and move <code>_tail</code>.</td>
+        </tr>
+      </table>
+
+      <div class="callout dll-explain">
+        <b>Why is this better than a singly linked list?</b><br><br>
+        Because each node knows both its next and previous neighbor, removing from either end is symmetric. The lecture emphasizes this symmetry and the shared logic that can be refactored into helper methods.
+      </div>
+
+      <div class="dll-summary">
+        <span style="color:#0ab75b;">✓ front and back are both fast</span>
+        <span style="color:#0ab75b;">✓ ideal for deque operations</span>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .dll-code-slide{overflow:hidden;}
+    .dll-code-title{
+      font-size:clamp(38px,4.4vw,64px);
+      line-height:.95;
+      margin:8px 0 14px;
+    }
+    .dll-code-grid{gap:14px;align-items:stretch;}
+    .dll-code-left,.dll-code-right{padding:14px 16px;}
+    .dll-code-left h3,.dll-code-right h3{
+      margin:0 0 8px;
+      font-size:22px;
+    }
+    .dll-code-block{
+      font-size:13px;
+      line-height:1.18;
+      padding:14px;
+      max-height:420px;
+      overflow:auto;
+    }
+    .compact-table{font-size:13px;}
+    .compact-table th,.compact-table td{padding:8px 9px;}
+    .dll-legend{
+      margin-top:12px;
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+    }
+    .dll-explain{
+      margin-top:12px;
+      padding:14px 16px;
+      font-size:15px;
+      line-height:1.28;
+      color:#102332;
+      background:#fff7d0;
+    }
+    .dll-summary{
+      margin-top:12px;
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      flex-wrap:wrap;
+      font-size:15px;
+      font-weight:900;
+    }
+    @media (max-width:1100px){
+      .dll-code-slide{overflow:auto;}
+      .dll-code-grid{grid-template-columns:1fr;}
+      .dll-code-block{max-height:none;}
+    }
+  </style>
+</section>
+
+
+
+<section class="slide" data-title="Wrapper pattern">
+  <div class="topline"><span class="badge">Design pattern</span><span>Wrapper pattern</span></div>
+  <h2>Composition plus delegation gives us a wrapper.</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>What the wrapper does</h3>
+      <ul>
+        <li>Stores another object inside the class.</li>
+        <li>Provides a smaller, specialized interface.</li>
+        <li>Hides implementation details from the user.</li>
+      </ul>
+      <div class="callout" style="color:#102332;background:#fff7e8;border-left-color:#73e2a7">The user uses the ADT interface, not the raw data structure.</div>
+    </div>
+    <div class="card dark">
+      <h3>Why it matters</h3>
+      <p>A <code>ListStack</code> is a wrapper around a list. A <code>LinkedQueue</code> is a wrapper around a linked list.</p>
+      <p>This is a practical example of <b>composition</b>: “my class has a ...”</p>
+      <div class="code tiny-code">class ListStack:
+    def __init__(self):
+        self._L = []  # has-a list</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Wrap up">
+  <div class="topline"><span class="badge">Takeaways</span><span>What to remember</span></div>
+  <h2>Choose the interface first, then choose the best structure.</h2>
+  <div class="grid g3 grow">
+    <div class="card blue"><h3>Stack</h3><p>LIFO. Best when the latest thing should be handled first.</p><p>Fast with a list wrapper.</p></div>
+    <div class="card yellow"><h3>Queue</h3><p>FIFO. Best when requests should be handled in arrival order.</p><p>Fast with lazy deletion or a linked list.</p></div>
+    <div class="card purple"><h3>Deque</h3><p>Operations on both ends.</p><p>Best supported by a doubly-linked list.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">
+    <b>Bottom line:</b> ADTs describe behavior, data structures implement behavior, and wrappers help you expose only the operations you want.
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 18</div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+
+function show(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===idx));
+  document.getElementById('counter').textContent = `${idx+1} / ${slides.length}`;
+  document.getElementById('progress').style.width = `${((idx+1)/slides.length)*100}%`;
+  window.scrollTo(0,0);
+}
+function nextSlide(){ show(idx+1); }
+function prevSlide(){ show(idx-1); }
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); nextSlide(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+});
+
+document.querySelectorAll('.flipcard').forEach(card=>{
+  card.addEventListener('click', ()=>card.classList.toggle('flipped'));
+});
+
+function quiz(key, answer, btn){
+  const fb = document.getElementById(`${key}Fb`);
+  const buttons = [...btn.parentElement.querySelectorAll('.option')];
+  buttons.forEach(b=>{
+    const choice = b.getAttribute('onclick') || '';
+    b.classList.remove('correct','wrong');
+  });
+  buttons.forEach(b=>{
+    const text = b.textContent.trim();
+    if(text.startsWith(`${answer})`)) b.classList.add('correct');
+    else if(b === btn) b.classList.add('wrong');
+  });
+  const good = {
+    stackEnd: 'Correct: both push and pop happen at the top/end of the stack.',
+    queueFront: 'Correct: dequeue happens at the front of the queue.'
+  };
+  fb.textContent = (btn.textContent.startsWith(`${answer})`)) ? good[key] : 'Try again — match the operation to the ADT rule.';
+}
+
+const stackData = ['Bottom', '1', '7', 'Top'];
+function stackDemo(action){
+  const out = document.getElementById('stackOut');
+  if(action === 'push') out.textContent = 'push(9) adds to the top; with a list wrapper it is O(1).';
+  if(action === 'pop') out.textContent = 'pop() removes the top item and returns it; still O(1).';
+  if(action === 'peek') out.textContent = 'peek() reads the top item without removing it; O(1).';
+}
+function queueDemo(action){
+  const out = document.getElementById('queueOut');
+  if(action === 'enqueue') out.textContent = 'enqueue(9) adds at the rear; list.append is O(1).';
+  if(action === 'dequeue') out.textContent = 'dequeue() removes from the front; pop(0) shifts items and can be O(n).';
+  if(action === 'peek') out.textContent = 'peek() reads the front item; the problem is not peek, it is shifting the list.';
+}
+
+let lazyState = {head:0, data:[6,5,3,4]};
+function lazyQueue(action){
+  const out = document.getElementById('lazyOut');
+  if(action === 'dequeue'){
+    if(lazyState.head < lazyState.data.length) lazyState.head += 1;
+  }
+  if(action === 'compact'){
+    lazyState.data = lazyState.data.slice(lazyState.head);
+    lazyState.head = 0;
+  }
+  const visible = lazyState.data.slice(lazyState.head);
+  out.textContent = `front=${lazyState.head}, size=${visible.length}, data=[${visible.join(', ')}]`;
+}
+show(0);
+</script>
+</body>
+</html>

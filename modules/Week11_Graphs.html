@@ -1,0 +1,3160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 11 · Graphs — Interactive HTML Slides</title>
+<style>
+
+
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden
+}
+body:before{
+  content:"";position:fixed;inset:-25%;
+  background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),
+             radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),
+             radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);
+  pointer-events:none;filter:blur(1px)
+}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{
+  display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden
+}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{
+  display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800
+}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{
+  background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+  border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden
+}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}
+.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}
+.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;
+  padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap
+}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{
+  position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;
+  padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)
+}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}
+.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}
+.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.option{
+  width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;
+  font-size:18px;font-weight:850;cursor:pointer;transition:.18s
+}
+.option:hover{transform:translateX(5px);border-color:var(--teal)}.option.correct{background:#dfffe9;border-color:#1fcf86}.option.wrong{background:#ffe1df;border-color:#ff6f61}
+.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:18px 22px;border-radius:0 22px 22px 0;font-size:20px;color:#e8fbff}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}
+.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}
+.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}
+.tabpane{display:none}.tabpane.active{display:block}
+.footer-note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+.tree-wrap{
+  display:grid;place-items:center;min-height:230px;background:rgba(255,255,255,.06);border-radius:18px;padding:10px;overflow:hidden
+}
+svg.tree{width:100%;height:100%;overflow:visible}
+.node{fill:#fff7e8;stroke:rgba(255,255,255,.9);stroke-width:2}
+.node.blue{fill:#e9fbff}.node.green{fill:#e7ffe9}.node.yellow{fill:#fff1c7}.node.coral{fill:#ffe6df}.node.purple{fill:#eee8ff}
+.node.active{stroke:var(--yellow);stroke-width:5}
+.node.path{fill:#f25a08}.node.leaf{fill:#dfffe9}
+.edge{stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round}
+.edge.path{stroke:var(--yellow);stroke-width:5}
+.label{font-size:30px;font-weight:900;fill:#102332;text-anchor:middle;dominant-baseline:middle}
+.label.dark{fill:#071421}
+.fig-card{border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:14px}
+.fig-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}.fig-col{flex:1;min-width:280px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.toggle{padding:10px 14px;border-radius:999px;background:rgba(218, 203, 203, 0.87);color:#034d5a;border:1px solid rgba(255,255,255,.16);font-weight:900;cursor:pointer}
+.toggle.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini-box{border-radius:16px;padding:12px;background:rgba(255,255,255,.08)}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{border-radius:20px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.metric b{display:block;font-size:18px;margin-bottom:4px}
+.hash-visual, .bucket-visual, .probe-visual, .rehash-visual, .iter-visual{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06)
+}
+.cell{
+  min-width:56px;height:52px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;
+  box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 8px
+}
+.cell small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--green);font-weight:900;white-space:nowrap}
+.cell.dim{opacity:.24;filter:grayscale(1)}.cell.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.bucket{
+  min-width:120px;min-height:88px;border-radius:18px;background:#fff;color:#112331;box-shadow:0 10px 18px rgba(0,0,0,.14);padding:12px 14px;font-weight:950;display:flex;flex-direction:column;gap:8px
+}
+.bucket .title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0f5d66;font-weight:900}
+.bucket .items{display:flex;flex-wrap:wrap;gap:8px}.bucket .items .cell{min-width:44px;height:38px;font-size:14px;background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.stackbox{
+  min-width:88px;height:44px;border-radius:12px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative
+}
+.stackbox small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:#e38409;font-weight:900;white-space:nowrap}
+.pq-list{display:flex;flex-direction:column;gap:8px}
+.pq-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;color:#112331;border-radius:14px;padding:11px 12px;font-weight:900}
+.pq-row .prio{font-size:12px;font-weight:900;color:#0f5d66;background:#e9fbff;padding:4px 8px;border-radius:999px}
+.pq-row.dim{opacity:.35}
+.pq-row.active{outline:3px solid var(--yellow)}
+.pq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.pq-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px}
+.pq-card b{display:block}
+.heap-visual{display:flex;align-items:flex-start;justify-content:center;min-height:220px}
+.heap-svg{width:min(100%,760px);height:auto}
+.heap-edge{stroke:rgba(255,255,255,.35);stroke-width:4;stroke-linecap:round}
+.heap-node circle{fill:#fff7e8;stroke:#fff7e8;stroke-width:4;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16))}
+.heap-node text{font-size:24px;font-weight:950;fill:#071421;text-anchor:middle;dominant-baseline:middle}
+.heap-node.active circle{fill:#ffd166;stroke:#ffd166}
+.heap-node.done circle{fill:#73e2a7;stroke:#73e2a7}
+.heap-node.dim{opacity:.28}
+.array-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.array-cell{min-width:52px;height:46px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;position:relative}
+.array-cell small{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;color:#71e4c2;font-weight:900}
+.array-cell.active{outline:3px solid var(--yellow)}
+.array-cell.sorted{background:#dfffe9}
+.array-cell.unsorted{opacity:.8}
+.timeline{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.timeline .step{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:900}
+.timeline .step.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.pq-table{width:100%;border-collapse:collapse;font-size:16px;overflow:hidden;border-radius:18px}.pq-table th,.pq-table td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}.pq-table th{background:#102436;color:#dffaff}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.badge-grid,.mini-grid,.pq-grid{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+}
+
+.kw { color:#ff7bd1; font-weight:900; }
+.cls { color:#6fded2; font-weight:900; }
+.fn { color:#ffd166; font-weight:900; }
+.cm { color:#8db7c8; font-style:italic; }
+.nm { color:#ff8a7a; font-weight:900; }
+.st { color:#fca5a5; }
+
+
+/* Graph module additions */
+.tree-wrap{min-height:260px;}
+.tree-wrap.small{min-height:220px;}
+.dir-slide .tree-wrap, .path-slide .tree-wrap, .conn-slide .tree-wrap, .dfs-slide .tree-wrap, .bfs-slide .tree-wrap{min-height:300px;}
+.hlist-right-list{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:flex-start;margin-top:4px;}
+.hlist-item{
+  min-width:68px;height:58px;border-radius:14px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;
+  box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;cursor:pointer;padding:0 10px;transition:transform .18s ease, outline .18s ease, opacity .18s ease
+}
+.hlist-item small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:#71e4c2;font-weight:900;white-space:nowrap}
+.hlist-item.active{outline:3px solid var(--yellow);transform:scale(1.04)}
+.hlist-item.dim{opacity:.3;filter:grayscale(1)}
+.hlist-node circle,.upheap-node circle,.downheap-node circle{fill:#ffffff;stroke:#ffffff;stroke-width:4;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;transform-origin:center}
+.hlist-node .heap-index,.upheap-node .upheap-index,.downheap-node .downheap-index{font-size:14px;font-weight:900;fill:#71e4c2;text-anchor:middle;pointer-events:none}
+.hlist-node .heap-key,.upheap-node .upheap-key,.downheap-node .downheap-key{font-size:22px;font-weight:950;fill:#08131f;text-anchor:middle;dominant-baseline:middle;pointer-events:none}
+.hlist-node.active circle{fill:#ffd166;stroke:var(--yellow);stroke-width:6;transform:scale(1.08)}
+.hlist-node.dim{opacity:.25}
+.hlist-edge-active{stroke:var(--yellow) !important;stroke-width:6 !important;opacity:1 !important}
+.dir-slide .edge.path,.path-slide .edge.path,.conn-slide .edge.path{stroke:var(--yellow);stroke-width:5}
+.pq-table{width:100%;border-collapse:collapse;font-size:16px;overflow:hidden;border-radius:18px}
+.pq-table th,.pq-table td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
+.pq-table th{background:#102436;color:#dffaff}
+.code{white-space:pre-wrap}
+
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide" data-title="Graphs">
+  <div class="topline"><span class="badge">CSE 2050 · Week 11</span><span>Graphs</span></div>
+
+<h1>Graphs</h1>
+<p class="lead">Graphs model relationships: vertices are the things we care about, and edges are the connections between them.</p>
+<div class="chips">
+  <span class="chip">vertex</span><span class="chip">edge</span><span class="chip">path</span><span class="chip">connectivity</span><span class="chip">DFS</span><span class="chip">BFS</span>
+</div>
+
+
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Overview</span><span>Objectives</span></div>
+
+<h2>What you should be able to do</h2>
+<div class="grid g3 grow">
+  <div class="card green"><h3>Vocabulary</h3><p>graph, vertex, edge, directed, undirected, path, connected.</p></div>
+  <div class="card blue"><h3>Representations</h3><p>Explain edge sets and adjacency sets, and compare their running times.</p></div>
+  <div class="card yellow"><h3>Traversals</h3><p>Implement and explain depth-first search and breadth-first search.</p></div>
+  <div class="card coral"><h3>Graph ideas</h3><p>Recognize simple graphs, cycles, and connectivity.</p></div>
+  <div class="card purple"><h3>Paths</h3><p>Understand paths, cycles, and connected components.</p></div>
+  <div class="card"><h3>Applications</h3><p>Use graphs to model routes, links, and networks.</p></div>
+</div>
+
+
+</section>
+
+<section class="slide" data-title="Graph examples">
+  <div class="topline"><span class="badge">Motivation</span><span>Graph examples</span></div>
+
+<h2>Graphs appear anywhere we track connections.</h2>
+<div class="grid g3 grow">
+  <div class="card blue"><div class="emoji">🌐</div><h3>Web pages</h3><p>Pages are vertices and links are edges.</p></div>
+  <div class="card green"><div class="emoji">🗺️</div><h3>Road maps</h3><p>Intersections connect road segments.</p></div>
+  <div class="card yellow"><div class="emoji">✈️</div><h3>Airline routes</h3><p>Airports are vertices and flights are edges.</p></div>
+  <div class="card coral"><div class="emoji">👥</div><h3>Social networks</h3><p>People connect through friendships.</p></div>
+  <div class="card purple"><div class="emoji">🧠</div><h3>Neural networks</h3><p>Neurons connect through synapses.</p></div>
+  <div class="card"><div class="emoji">🍽️</div><h3>Food webs</h3><p>Species connect by who eats whom.</p></div>
+</div>
+
+
+</section>
+
+<section class="slide" data-title="Graphs">
+  <div class="topline"><span class="badge">Basics</span><span>What is a graph?</span></div>
+
+<h2>Graphs</h2>
+<div class="grid g2 grow">
+  <div class="card blue">
+    <h3>Definition</h3>
+    <p><b>V</b> is the set of vertices.</p>
+    <p><b>E</b> is the set of edges, and each edge connects two vertices.</p>
+    <p>Formally, <b>a graph</b> is a set of vertices and set of edges <code> <strong>G = (V, E)</strong> </code></p>
+
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      For an edge <code>e = {u, v}</code> or <code>e = (u, v)</code>, we say that <code>u</code> and <code>v</code> are incident to <code>e</code> and e ∊ E.
+    </div>
+    <p style="margin-top:14px;">Example: <code>    V = {1,2,3,4,5}, and E = {(1,3), (3,4), (1,2), (2,5), (4,5)}, then <br>  G = ({1,2,3,4,5}, {(1,3), (3,4), (1,2), (2,5), (4,5)})</code>.</p>
+  </div>
+  <div class="card dark">
+    <h3>A small graph</h3>
+    <div class="tree-wrap" style="min-height:300px;">
+      <svg class="tree" viewBox="0 0 500 320">
+        <line class="edge" x1="130" y1="90" x2="250" y2="70"></line>
+        <line class="edge" x1="250" y1="70" x2="370" y2="120"></line>
+        <line class="edge" x1="130" y1="90" x2="190" y2="220"></line>
+        <line class="edge" x1="190" y1="220" x2="360" y2="220"></line>
+        <line class="edge" x1="370" y1="120" x2="360" y2="220"></line>
+        <circle class="node blue" cx="130" cy="90" r="28"/><text class="label dark" x="130" y="90">1</text>
+        <circle class="node green" cx="250" cy="70" r="28"/><text class="label dark" x="250" y="70">3</text>
+        <circle class="node yellow" cx="370" cy="120" r="28"/><text class="label dark" x="370" y="120">4</text>
+        <circle class="node coral" cx="190" cy="220" r="28"/><text class="label dark" x="190" y="220">2</text>
+        <circle class="node purple" cx="360" cy="220" r="28"/><text class="label dark" x="360" y="220">5</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+
+</section>
+<!-- undirected graph -->
+<section class="slide" data-title="Undirected graph">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>UNDIRECTED GRAPH</span>
+  </div>
+
+  <h2>Undirected graph</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Definition</h3>
+
+      <p>
+        An <b>undirected graph</b> is a graph where the edges do not point in any direction.
+        The connection between two vertices is written as an <b>unordered pair</b>.
+      </p>
+
+      <p>
+        If there is an edge between <b>u</b> and <b>v</b>, then <b>u</b> and <b>v</b> are
+        <b>neighbors</b> of each other.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Degree of a vertex</b> = the number of edges incident to that vertex.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        In an undirected graph, the order of the vertices in an edge does not matter.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Example graph</h3>
+
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 520 320" preserveAspectRatio="xMidYMid meet">
+          <line class="edge" x1="120" y1="85" x2="250" y2="70"></line>
+          <line class="edge" x1="120" y1="85" x2="180" y2="220"></line>
+          <line class="edge" x1="250" y1="70" x2="370" y2="120"></line>
+          <line class="edge" x1="180" y1="220" x2="360" y2="220"></line>
+          <line class="edge" x1="250" y1="70" x2="180" y2="220"></line>
+
+          <g>
+            <circle class="node blue" cx="120" cy="85" r="28"></circle>
+            <text class="label dark" x="120" y="85">A</text>
+            <text class="label" x="120" y="130" style="font-size:16px;fill:#71e4c2;">degree 2</text>
+          </g>
+
+          <g>
+            <circle class="node green" cx="250" cy="70" r="28"></circle>
+            <text class="label dark" x="250" y="70">B</text>
+            <text class="label" x="250" y="115" style="font-size:16px;fill:#71e4c2;">degree 3</text>
+          </g>
+
+          <g>
+            <circle class="node yellow" cx="370" cy="120" r="28"></circle>
+            <text class="label dark" x="370" y="120">C</text>
+            <text class="label" x="370" y="165" style="font-size:16px;fill:#71e4c2;">degree 1</text>
+          </g>
+
+          <g>
+            <circle class="node coral" cx="180" cy="220" r="28"></circle>
+            <text class="label dark" x="180" y="220">D</text>
+            <text class="label" x="180" y="265" style="font-size:16px;fill:#71e4c2;">degree 3</text>
+          </g>
+
+          <g>
+            <circle class="node purple" cx="360" cy="220" r="28"></circle>
+            <text class="label dark" x="360" y="220">E</text>
+            <text class="label" x="360" y="265" style="font-size:16px;fill:#71e4c2;">degree 1</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        Neighbors: A ↔ B, A ↔ D, B ↔ C, B ↔ D, and D ↔ E.
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end undirected graph -->
+
+<!-- directed graph -->
+
+<section class="slide" data-title="Directed graph">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>DIRECTED GRAPH</span>
+  </div>
+
+  <h2>Directed graph</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue directed-slide">
+      <h3>Definition</h3>
+
+      <p>
+        A <b>directed graph</b> is a graph where each edge has a direction.
+        The connection between two vertices is written as an <b>ordered pair</b>.
+      </p>
+
+      <p>
+        If there is an edge from <b>u</b> to <b>v</b>, then <b>u</b> is the
+        <b>source</b> and <b>v</b> is the <b>destination</b>.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Out-degree</b> = number of edges leaving a vertex.<br>
+        <b>In-degree</b> = number of edges entering a vertex.
+      </div>
+
+      <h3 style="margin-top:14px;">Neighbors depend on direction</h3>
+
+      <div class="chips directed-chips">
+        <button class="toggle active" type="button" data-node="A">A</button>
+        <button class="toggle" type="button" data-node="B">B</button>
+        <button class="toggle" type="button" data-node="C">C</button>
+        <button class="toggle" type="button" data-node="D">D</button>
+        <button class="toggle" type="button" data-node="E">E</button>
+      </div>
+
+      <div class="callout" id="dgNeighborText" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        For <b>A</b>: neighbors are <b>B</b> and <b>D</b>.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Neighbors</b>
+          <span id="dgNeighbors">B, D</span>
+        </div>
+        <div class="pq-card">
+          <b>Key idea</b>
+          <span>An edge does not always mean mutual neighbors.</span>
+        </div>
+        
+      </div>
+
+      <div class="output" style="margin-top:14px;" id="dgNote">
+        In a directed graph, neighbors depend on the arrow direction.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Example graph</h3>
+
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 520 320" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <line class="edge" x1="148" y1="82" x2="222" y2="73"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.85)"
+                   transform="translate(222 73) rotate(-6.9)"></polygon>
+
+          <line class="edge" x1="131" y1="111" x2="169" y2="194"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.85)"
+                   transform="translate(169 194) rotate(65.4)"></polygon>
+
+          <line class="edge" x1="224" y1="59" x2="344" y2="109"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.85)"
+                   transform="translate(344 109) rotate(22.6)"></polygon>
+
+          <line class="edge" x1="238" y1="95" x2="192" y2="195"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.85)"
+                   transform="translate(192 195) rotate(114.7)"></polygon>
+
+          <line class="edge" x1="208" y1="220" x2="332" y2="220"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.85)"
+                   transform="translate(332 220) rotate(0)"></polygon>
+
+          <g>
+            <circle class="node blue" cx="120" cy="85" r="28"></circle>
+            <text class="label dark" x="120" y="85">A</text>
+            <text class="label" x="120" y="130" style="font-size:16px;fill:#71e4c2;">out 2 / in 0</text>
+          </g>
+
+          <g>
+            <circle class="node green" cx="250" cy="70" r="28"></circle>
+            <text class="label dark" x="250" y="70">B</text>
+            <text class="label" x="250" y="115" style="font-size:16px;fill:#71e4c2;">out 2 / in 1</text>
+          </g>
+
+          <g>
+            <circle class="node yellow" cx="370" cy="120" r="28"></circle>
+            <text class="label dark" x="370" y="120">C</text>
+            <text class="label" x="370" y="165" style="font-size:16px;fill:#71e4c2;">out 0 / in 1</text>
+          </g>
+
+          <g>
+            <circle class="node coral" cx="180" cy="220" r="28"></circle>
+            <text class="label dark" x="180" y="220">D</text>
+            <text class="label" x="180" y="265" style="font-size:16px;fill:#71e4c2;">out 1 / in 2</text>
+          </g>
+
+          <g>
+            <circle class="node purple" cx="360" cy="220" r="28"></circle>
+            <text class="label dark" x="360" y="220">E</text>
+            <text class="label" x="360" y="265" style="font-size:16px;fill:#71e4c2;">out 0 / in 1</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;" id="dgGraphOut">
+        A → B, A → D, B → C, B → D, and D → E.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Directed graph"]');
+      if (!slide) return;
+
+      const data = {
+        A: { neighbors: 'B, D', note: 'A has outgoing edges to B and D, so those are A’s neighbors.' },
+        B: { neighbors: 'C, D', note: 'B points to C and D.' },
+        C: { neighbors: 'None', note: 'C has no outgoing edges, so it has no neighbors here.' },
+        D: { neighbors: 'E', note: 'D points to E.' },
+        E: { neighbors: 'None', note: 'E has no outgoing edges.' }
+      };
+
+      const text = slide.querySelector('#dgNeighborText');
+      const neighborsBox = slide.querySelector('#dgNeighbors');
+      const note = slide.querySelector('#dgNote');
+
+      function render(node) {
+        const d = data[node];
+        if (!d) return;
+
+        text.innerHTML = `For <b>${node}</b>: neighbors are <b>${d.neighbors}</b>.`;
+        neighborsBox.textContent = d.neighbors;
+        note.textContent = d.note;
+
+        slide.querySelectorAll('[data-node]').forEach(btn => {
+          btn.classList.toggle('active', btn.dataset.node === node);
+        });
+      }
+
+      slide.querySelectorAll('[data-node]').forEach(btn => {
+        btn.addEventListener('click', () => render(btn.dataset.node));
+      });
+
+      render('A');
+    })();
+  </script>
+</section>
+
+<!-- end directed graph -->
+
+<!-- path and cycle -->
+<section class="slide" data-title="Path and cycle">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>PATH AND CYCLE</span>
+  </div>
+
+  <h2>Path and cycle</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Definitions</h3>
+
+      <p>
+        A <b>path</b> is a sequence of vertices where every consecutive pair is connected by an edge. In a <b>simple path</b>, no vertex is repeated.
+      </p>
+
+      <p>
+        In an <b>undirected graph</b>, the edges can be followed in either direction.
+        In a <b>directed graph</b>, the path must follow the arrows.
+      </p>
+
+      <p>
+        A <b>cycle</b> is a path that starts and ends at the same vertex.
+        In a <b>simple cycle</b>, no vertex is repeated except the first and last one.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Path length</b> = the number of edges in the path.<br>
+        <b>Cycle length</b> = the number of edges in the cycle.
+      </div>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Examples</h3>
+
+      <div class="grid g2" style="gap:14px; margin-top:8px; align-items:start;">
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Undirected graph</div>
+          <div class="tree-wrap" style="min-height:240px;">
+            <svg class="tree" viewBox="0 0 380 240" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <line class="edge" x1="70" y1="70" x2="140" y2="70" style="stroke:#71e4c2; stroke-width:6;"></line>
+              <line class="edge" x1="140" y1="70" x2="210" y2="70" style="stroke:#71e4c2; stroke-width:6;"></line>
+              <line class="edge" x1="210" y1="70" x2="280" y2="70" style="stroke:#71e4c2; stroke-width:6;"></line>
+
+              <line class="edge" x1="140" y1="70" x2="110" y2="150" style="stroke:#ffd166; stroke-width:6;"></line>
+              <line class="edge" x1="110" y1="150" x2="210" y2="150" style="stroke:#ffd166; stroke-width:6;"></line>
+              <line class="edge" x1="210" y1="150" x2="140" y2="70" style="stroke:#ffd166; stroke-width:6;"></line>
+
+              <circle class="node blue" cx="70" cy="70" r="22"></circle>
+              <text class="label dark" x="70" y="70">1</text>
+
+              <circle class="node green" cx="140" cy="70" r="22"></circle>
+              <text class="label dark" x="140" y="70">2</text>
+
+              <circle class="node yellow" cx="210" cy="70" r="22"></circle>
+              <text class="label dark" x="210" y="70">3</text>
+
+              <circle class="node coral" cx="280" cy="70" r="22"></circle>
+              <text class="label dark" x="280" y="70">4</text>
+
+              <circle class="node purple" cx="110" cy="150" r="22"></circle>
+              <text class="label dark" x="110" y="150">5</text>
+
+              <circle class="node blue" cx="210" cy="150" r="22"></circle>
+              <text class="label dark" x="210" y="150">6</text>
+
+              <text x="18" y="194" fill="#71e4c2" font-size="20" font-weight="800">
+                Path
+              </text>
+              <text x="18" y="222" fill="#dffaff" font-size="18" font-weight="700">
+                1 - 2 - 3 - 4
+              </text>
+              <text x="18" y="242" fill="#dffaff" font-size="16" font-weight="700">
+                Path length = 3
+              </text>
+
+              <text x="190" y="194" fill="#ffd166" font-size="20" font-weight="800">
+                Cycle
+              </text>
+              <text x="190" y="222" fill="#dffaff" font-size="18" font-weight="700">
+                2 - 5 - 6 - 2
+              </text>
+              <text x="190" y="242" fill="#dffaff" font-size="16" font-weight="700">
+                Cycle length = 3
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Directed graph</div>
+          <div class="tree-wrap" style="min-height:240px;">
+            <svg class="tree" viewBox="0 0 380 240" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <defs>
+                <marker id="pathCycleArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,.85)"></path>
+                </marker>
+              </defs>
+
+              <line class="edge" x1="70" y1="70" x2="140" y2="70" style="stroke:#71e4c2; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+              <line class="edge" x1="140" y1="70" x2="210" y2="70" style="stroke:#71e4c2; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+              <line class="edge" x1="210" y1="70" x2="280" y2="70" style="stroke:#71e4c2; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+
+              <line class="edge" x1="210" y1="70" x2="150" y2="150" style="stroke:#ffd166; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+              <line class="edge" x1="150" y1="150" x2="250" y2="150" style="stroke:#ffd166; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+              <line class="edge" x1="250" y1="150" x2="210" y2="70" style="stroke:#ffd166; stroke-width:6;" marker-end="url(#pathCycleArrow)"></line>
+
+              <circle class="node blue" cx="70" cy="70" r="22"></circle>
+              <text class="label dark" x="70" y="70">A</text>
+
+              <circle class="node green" cx="140" cy="70" r="22"></circle>
+              <text class="label dark" x="140" y="70">B</text>
+
+              <circle class="node yellow" cx="210" cy="70" r="22"></circle>
+              <text class="label dark" x="210" y="70">C</text>
+
+              <circle class="node coral" cx="280" cy="70" r="22"></circle>
+              <text class="label dark" x="280" y="70">D</text>
+
+              <circle class="node purple" cx="150" cy="150" r="22"></circle>
+              <text class="label dark" x="150" y="150">E</text>
+
+              <circle class="node blue" cx="250" cy="150" r="22"></circle>
+              <text class="label dark" x="250" y="150">F</text>
+
+              <text x="18" y="194" fill="#71e4c2" font-size="20" font-weight="800">
+                Path
+              </text>
+              <text x="18" y="222" fill="#dffaff" font-size="18" font-weight="700">
+                A → B → C → D
+              </text>
+              <text x="18" y="242" fill="#dffaff" font-size="16" font-weight="700">
+                Path length = 3
+              </text>
+
+              <text x="165" y="194" fill="#ffd166" font-size="20" font-weight="800">
+                Cycle
+              </text>
+              <text x="165" y="222" fill="#dffaff" font-size="18" font-weight="700">
+                C → E → F → C
+              </text>
+              <text x="165" y="242" fill="#dffaff" font-size="16" font-weight="700">
+                Cycle length = 3
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        Path length is the number of edges in the path. In a directed graph, those edges must follow the arrows.
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end path and cycle -->
+
+<!-- define connectivity -->
+<section class="slide" data-title="Graph connectivity">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>GRAPH CONNECTIVITY</span>
+  </div>
+
+  <h2>Connectivity in undirected graphs</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Definitions</h3>
+
+      <p>
+        An <b>undirected graph</b> is <b>connected</b> if there is a path between every pair of vertices.
+      </p>
+
+      <p>
+        An undirected graph is <b>complete</b> if every pair of distinct vertices has an edge between them.
+        
+      </p>
+
+      <p>
+        A <b>component</b> is separate groups of vertices in a graph that are connected to each other.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Connected</b> means one group.<br>
+        <b>Complete</b> means every pair is directly connected.<br>
+        <b>Components</b> are the connected groups inside the graph.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Example</h3>
+
+      <div class="tree-wrap" style="min-height:290px;">
+        <svg class="tree" viewBox="0 0 520 280" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <!-- component 1: complete graph K3 -->
+          <line class="edge" x1="95" y1="85" x2="170" y2="55" style="stroke:#71e4c2; stroke-width:6;"></line>
+          <line class="edge" x1="170" y1="55" x2="210" y2="130" style="stroke:#71e4c2; stroke-width:6;"></line>
+          <line class="edge" x1="210" y1="130" x2="95" y2="85" style="stroke:#71e4c2; stroke-width:6;"></line>
+
+          <!-- component 2 -->
+          <line class="edge" x1="305" y1="70" x2="390" y2="70" style="stroke:#ffd166; stroke-width:6;"></line>
+
+          <!-- isolated vertex 6 -->
+          <circle class="node blue" cx="95" cy="85" r="24"></circle>
+          <text class="label dark" x="95" y="85">1</text>
+
+          <circle class="node green" cx="170" cy="55" r="24"></circle>
+          <text class="label dark" x="170" y="55">2</text>
+
+          <circle class="node yellow" cx="210" cy="130" r="24"></circle>
+          <text class="label dark" x="210" y="130">3</text>
+
+          <circle class="node coral" cx="305" cy="70" r="24"></circle>
+          <text class="label dark" x="305" y="70">4</text>
+
+          <circle class="node purple" cx="390" cy="70" r="24"></circle>
+          <text class="label dark" x="390" y="70">5</text>
+
+          <circle class="node blue" cx="355" cy="185" r="24"></circle>
+          <text class="label dark" x="355" y="185">6</text>
+
+          <text x="20" y="245" fill="#71e4c2" font-size="17" font-weight="800">
+            Component 1: {1, 2, 3} is connected and complete
+          </text>
+          <text x="20" y="268" fill="#ffd166" font-size="17" font-weight="800">
+            Component 2: {4, 5}
+          </text>
+          <text x="20" y="290" fill="#71e4c2" font-size="17" font-weight="800">
+            Component 3: {6}
+          </text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        This  is disconnected graph and has three components. 
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Directed connectivity">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>GRAPH CONNECTIVITY</span>
+  </div>
+
+  <h2>Connectivity in directed graphs</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Definitions</h3>
+
+      <p>
+        A <b>directed graph</b> is <b>strongly connected</b> if there is a path from every vertex to every other vertex.
+      </p>
+
+      <p>
+        A directed graph is <b>complete</b> if every pair of distinct vertices has edges in both directions.
+      </p>
+
+      <p>
+        In directed graphs, a <b>component</b> usually means a <b>strongly connected component</b>:
+        a subgraph where every vertex can reach every other vertex.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Strongly connected</b> means reachable in both directions by paths.<br>
+        <b>Complete</b> means every pair has edges both ways.<br>
+      </div>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Example</h3>
+
+      <div class="tree-wrap" style="min-height:280px;">
+        <svg class="tree" viewBox="0 0 520 280" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <!-- A -> B -->
+          <line class="edge" x1="112" y1="79" x2="158" y2="59" style="stroke:#71e4c2; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(158 59) rotate(-23.5)"></polygon>
+
+          <!-- B -> C -->
+          <line class="edge" x1="199" y1="59" x2="215" y2="75" style="stroke:#71e4c2; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(215 75) rotate(37)"></polygon>
+
+          <!-- C -> A -->
+          <line class="edge" x1="210" y1="90" x2="119" y2="90" style="stroke:#71e4c2; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(119 90) rotate(180)"></polygon>
+
+          <!-- C -> D -->
+          <line class="edge" x1="256" y1="101" x2="299" y2="133" style="stroke:#ffd166; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(299 133) rotate(36.6)"></polygon>
+
+          <!-- D -> E -->
+          <line class="edge" x1="340" y1="150" x2="377" y2="150" style="stroke:#ffd166; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(377 150) rotate(0)"></polygon>
+
+          <!-- E -> D -->
+          <line class="edge" x1="372" y1="150" x2="340" y2="150" style="stroke:#ffd166; stroke-width:6;"></line>
+          <polygon points="0,0 -14,-7 -14,7"
+                   fill="rgba(255,255,255,.88)"
+                   transform="translate(340 150) rotate(180)"></polygon>
+
+          <circle class="node blue" cx="95" cy="90" r="24"></circle>
+          <text class="label dark" x="95" y="90">A</text>
+
+          <circle class="node green" cx="175" cy="55" r="24"></circle>
+          <text class="label dark" x="175" y="55">B</text>
+
+          <circle class="node yellow" cx="235" cy="90" r="24"></circle>
+          <text class="label dark" x="235" y="90">C</text>
+
+          <circle class="node coral" cx="315" cy="150" r="24"></circle>
+          <text class="label dark" x="315" y="150">D</text>
+
+          <circle class="node purple" cx="395" cy="150" r="24"></circle>
+          <text class="label dark" x="395" y="150">E</text>
+
+          <text x="18" y="245" fill="#71e4c2" font-size="17" font-weight="800">
+            Strongly Connected Component (SCC) 1: {A, B, C}
+          </text>
+          <text x="18" y="268" fill="#ffd166" font-size="17" font-weight="800">
+            SCC 2: {D, E}
+          </text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        The whole graph is not strongly connected because there is no path back from {D, E} to {A, B, C}.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Simple Graph">
+  <div class="topline">
+    <span class="badge">Basics</span>
+    <span>SIMPLE GRAPH</span>
+  </div>
+
+  <h2>A simple graph.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Definition</h3>
+
+      <p>
+        A <b>simple graph</b> is a graph that satisfies <b>both</b> of these conditions:
+      </p>
+
+      <p>
+        <b>1. No self-loops:</b> no edge can start and end at the same vertex.<br>
+        <b>2. No multiple edges:</b> there can be at most one edge between any pair of vertices.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        If a graph has a self-loop, multiple edges, <b>or both</b>, then it is <b>not</b> a simple graph.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Self-loop</b>
+          <span>An edge from a vertex back to itself.</span>
+        </div>
+        <div class="pq-card">
+          <b>Multiple edges</b>
+          <span>More than one edge between the same two vertices.</span>
+        </div>
+        <div class="pq-card">
+          <b>Simple graph</b>
+          <span>No loops and no repeated edges.</span>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Not a simple graph</h3>
+
+      <div class="tree-wrap" style="min-height:320px;">
+        <svg class="tree" viewBox="0 0 520 320" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <!-- multiple edges between 1 and 2 -->
+          <path class="edge" d="M120,155 C155,110 185,110 220,155" fill="none"></path>
+          <path class="edge" d="M120,165 C155,210 185,210 220,165" fill="none"></path>
+
+          <!-- edge between 2 and 3 -->
+          <line class="edge" x1="220" y1="155" x2="350" y2="155"></line>
+
+          <!-- edge between 3 and 4 -->
+          <line class="edge" x1="350" y1="155" x2="430" y2="225"></line>
+
+          <!-- self-loop at 4 (fixed loop shape) -->
+          <path class="edge" d="M455,225
+                               C455,185 505,185 505,225
+                               C505,265 455,265 455,225"
+                fill="none"></path>
+
+          <circle class="node coral" cx="120" cy="155" r="28"></circle>
+          <text class="label dark" x="120" y="155">1</text>
+
+          <circle class="node blue" cx="220" cy="155" r="28"></circle>
+          <text class="label dark" x="220" y="155">2</text>
+
+          <circle class="node green" cx="350" cy="155" r="28"></circle>
+          <text class="label dark" x="350" y="155">3</text>
+
+          <circle class="node purple" cx="430" cy="225" r="28"></circle>
+          <text class="label dark" x="430" y="225">4</text>
+
+          <text x="66" y="262" fill="#71e4c2" font-size="15" font-weight="800">
+            Multiple edges between 1 and 2
+          </text>
+
+          <text x="404" y="175" fill="#71e4c2" font-size="15" font-weight="800">
+            Self-loop at 4
+          </text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        A simple graph would keep only one edge between 1 and 2 and remove the self-loop at 4.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- implementation-->
+<section class="slide" data-title="Graph ADT">
+  <div class="topline"><span class="badge">API</span><span>The Graph ADT</span></div>
+
+<h2>Graph implementation -  The Graph ADT</h2>
+<div class="grid g2 grow">
+  <div class="card dark">
+    <h3>Required operations</h3>
+    <table class="pq-table">
+      <thead><tr><th>Operation</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td><code>__init__(V, E)</code></td><td>Create the graph from vertices and edges.</td></tr>
+        <tr><td><code>add_vertex(v)</code></td><td>Add a vertex.</td></tr>
+        <tr><td><code>remove_vertex(v)</code></td><td>Remove a vertex.</td></tr>
+        <tr><td><code>add_edge(u, v)</code></td><td>Add an edge.</td></tr>
+        <tr><td><code>remove_edge(u, v)</code></td><td>Remove an edge.</td></tr>
+        <tr><td><code>neighbors(v)</code></td><td>Return the neighbors of <code>v</code>.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card blue">
+    <h3>What we want from a representation</h3>
+    <div class="pq-grid">
+      <div class="pq-card"><b>Easy add/remove</b><span>for vertices and edges</span></div>
+      <div class="pq-card"><b>Fast neighbors</b><span>to explore the graph</span></div>
+      <div class="pq-card"><b>Simple code</b><span>easy to maintain</span></div>
+    </div>
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">We will compare two common representations next.</div>
+  </div>
+</div>
+
+
+</section>
+
+
+<!-- Edge set -->
+
+<section class="slide" data-title="Edge set idea">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>EDGE SET</span>
+  </div>
+
+  <h2>Implementation: Idea 1 - Edge Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Edge set idea</h3>
+
+      <p>
+        In the <b>edge set</b> representation, we keep:
+        <b>V</b> for the set of vertices, and <b>E</b> for the set of edges.
+      </p>
+
+      <p>
+        This is a clean way to store a graph because it separates the vertices from the connections.
+        The main difference is how we store the edges for <b>directed</b> and <b>undirected</b> graphs.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        A directed edge keeps its order, so we use a <b>tuple</b> like <code>(u, v)</code>.<br>
+        An undirected edge does not care about order, so we use an <b>immutable set</b> like <code>frozenset({u, v})</code>.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Directed graph</b>
+          <span>Edges are ordered pairs.</span>
+        </div>
+        <div class="pq-card">
+          <b>Undirected graph</b>
+          <span>Edges are unordered pairs.</span>
+        </div>
+        <div class="pq-card">
+          <b>Why frozenset?</b>
+          <span>Python sets cannot contain mutable sets.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="grid g2" style="gap:14px; align-items:start; margin-top:8px;">
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Directed</div>
+          <div class="code tiny-code" style="margin-bottom:10px;">
+V = {A, B, C, D}<br><br>
+E = {(A, C), (B, D), (D, C), (C, B)}
+          </div>
+
+          <div class="tree-wrap" style="min-height:190px;">
+            <svg class="tree" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <defs>
+                <marker id="edgeSetArrowDir" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+                  <path d="M 0 0 L 10 5 L 0 10 z" fill="rgba(255,255,255,.85)"></path>
+                </marker>
+              </defs>
+
+              <!-- A -> C -->
+              <line class="edge" x1="92" y1="56" x2="150" y2="80" marker-end="url(#edgeSetArrowDir)"></line>
+              <!-- B -> D -->
+              <line class="edge" x1="250" y1="56" x2="230" y2="145" marker-end="url(#edgeSetArrowDir)"></line>
+              <!-- C -> D -->
+              <line class="edge" x1="150" y1="80" x2="230" y2="145" marker-end="url(#edgeSetArrowDir)"></line>
+              <!-- D -> C -->
+              <line class="edge" x1="230" y1="145" x2="160" y2="88" marker-end="url(#edgeSetArrowDir)"></line>
+              <!-- C -> B -->
+              <line class="edge" x1="165" y1="84" x2="236" y2="63" marker-end="url(#edgeSetArrowDir)"></line>
+
+              <circle class="node blue" cx="92" cy="56" r="22"></circle>
+              <text class="label dark" x="92" y="56">A</text>
+
+              <circle class="node green" cx="250" cy="56" r="22"></circle>
+              <text class="label dark" x="250" y="56">B</text>
+
+              <circle class="node yellow" cx="155" cy="84" r="22"></circle>
+              <text class="label dark" x="155" y="84">C</text>
+
+              <circle class="node coral" cx="230" cy="145" r="22"></circle>
+              <text class="label dark" x="230" y="145">D</text>
+
+              <text x="18" y="188" fill="#71e4c2" font-size="14" font-weight="800">
+                direction matters
+              </text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Undirected</div>
+          <div class="code tiny-code" style="margin-bottom:10px;">
+V = {A, B, C, D}<br><br>
+E = {{A, C}, {B, D}, {C, D}, {B, C}}
+          </div>
+
+          <div class="tree-wrap" style="min-height:190px;">
+            <svg class="tree" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <!-- A -- C -->
+              <line class="edge" x1="92" y1="56" x2="155" y2="84"></line>
+              <!-- B -- D -->
+              <line class="edge" x1="250" y1="56" x2="230" y2="145"></line>
+              <!-- C -- D -->
+              <line class="edge" x1="155" y1="84" x2="230" y2="145"></line>
+              <!-- B -- C -->
+              <line class="edge" x1="250" y1="56" x2="165" y2="84"></line>
+
+              <circle class="node blue" cx="92" cy="56" r="22"></circle>
+              <text class="label dark" x="92" y="56">A</text>
+
+              <circle class="node green" cx="250" cy="56" r="22"></circle>
+              <text class="label dark" x="250" y="56">B</text>
+
+              <circle class="node yellow" cx="155" cy="84" r="22"></circle>
+              <text class="label dark" x="155" y="84">C</text>
+
+              <circle class="node coral" cx="230" cy="145" r="22"></circle>
+              <text class="label dark" x="230" y="145">D</text>
+
+              <text x="18" y="188" fill="#71e4c2" font-size="14" font-weight="800">
+                order does not matter
+              </text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Edge set code">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>DIRECTED VS UNDIRECTED EDGE SET</span>
+  </div>
+
+  <h2>Implementation: Idea 1 - Edge Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue edge-left">
+      <h3>Directed graph</h3>
+
+      <p>
+        In a directed graph, each edge has a direction.
+        That is why we store an edge as a <b>tuple</b> <code>(u, v)</code>.
+      </p>
+
+      <div class="code tiny-code code-scroll">
+<code class="kw">class</code> <code class="cls">EdgeSetGraph</code>:
+    <code class="kw">def</code> <code class="fn">__init__</code>(self, V=(), E=()):
+        self._V = <code class="fn">set</code>()
+        self._E = <code class="fn">set</code>()
+        <code class="kw">for</code> v <code class="kw">in</code> V:
+            self.<code class="fn">addvertex</code>(v)
+        <code class="kw">for</code> u, v <code class="kw">in</code> E:
+            self.<code class="fn">addedge</code>(u, v)
+
+    <code class="kw">def</code> <code class="fn">addvertex</code>(self, v):
+        self._V.<code class="fn">add</code>(v)
+
+    <code class="kw">def</code> <code class="fn">addedge</code>(self, u, v):
+        self._E.<code class="fn">add</code>((u, v))
+
+    <code class="kw">def</code> <code class="fn">removeedge</code>(self, u, v):
+        self._E.<code class="fn">remove</code>((u, v))
+
+    <code class="kw">def</code> <code class="fn">nbrs</code>(self, v):
+        <code class="kw">return</code> (w <code class="kw">for</code> u, w <code class="kw">in</code> self._E <code class="kw">if</code> u == v)
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Here, <code>(u, v)</code> and <code>(v, u)</code> are different edges because direction matters.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Undirected graph</h3>
+
+      <p>
+        In an undirected graph, the edge has no direction.
+        We want <code>{u, v}</code> and <code>{v, u}</code> to mean the same edge.
+      </p>
+
+      <p>
+        Python sets cannot contain mutable sets, so we use <b>frozenset</b>.
+        That gives us an immutable set that can be stored inside another set.
+      </p>
+
+      <div class="code tiny-code">
+<code class="kw">class</code> <code class="cls">UndirectedEdgeSetGraph</code>(<code class="cls">EdgeSetGraph</code>):
+    <code class="kw">def</code> <code class="fn">addedge</code>(self, u, v):
+        self._E.<code class="fn">add</code>(<code class="fn">frozenset</code>({u, v}))
+
+    <code class="kw">def</code> <code class="fn">removeedge</code>(self, u, v):
+        self._E.<code class="fn">remove</code>(<code class="fn">frozenset</code>({u, v}))
+
+    <code class="kw">def</code> <code class="fn">nbrs</code>(self, v):
+        <code class="kw">for</code> u, w <code class="kw">in</code> self._E:
+            <code class="kw">if</code> u == v:
+                <code class="kw">yield</code> w
+            <code class="kw">elif</code> w == v:
+                <code class="kw">yield</code> u
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        In an undirected graph, <code>frozenset({u, v})</code> ignores order, so the edge is the same either way.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .edge-left{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+
+    .code-scroll{
+      max-height:420px;
+      overflow-y:auto;
+      overflow-x:hidden;
+      padding-right:10px;
+      scrollbar-width:thin;
+    }
+
+    .code-scroll::-webkit-scrollbar{
+      width:10px;
+    }
+
+    .code-scroll::-webkit-scrollbar-track{
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+    }
+
+    .code-scroll::-webkit-scrollbar-thumb{
+      background:rgba(113,228,194,.55);
+      border-radius:999px;
+    }
+  </style>
+</section>
+
+<section class="slide" data-title="Edge set time complexity">
+  <div class="topline">
+    <span class="badge">Performance</span>
+    <span>TIME COMPLEXITY OF EDGE SET</span>
+  </div>
+
+  <h2>Implementation: Idea 1 - Edge Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <p>
+        In the edge-set representation, the graph stores a set of vertices and a set of edges.
+        Adding a vertex or an edge is usually fast, but <b>nbrs</b> must scan the edge set.
+      </p>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>addvertex</b>
+          <span>O(1)</span>
+        </div>
+        <div class="pq-card">
+          <b>addedge</b>
+          <span>O(1)</span>
+        </div>
+        <div class="pq-card">
+          <b>removeedge</b>
+          <span>O(1)</span>
+        </div>
+        <div class="pq-card">
+          <b>nbrs</b>
+          <span>O(|E|)</span>
+        </div>
+        <div class="pq-card">
+          <b>build graph</b>
+          <span>O(|V| + |E|)</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Building the whole edge set takes <b>O(|V| + |E|)</b> time because we add each vertex once and process each edge once.
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The <b>nbrs</b> method is slower because it checks every edge to find the ones that touch a vertex.
+      </div>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Why neighbors matter</h3>
+
+      <p>
+        Many graph algorithms spend most of their time asking the same question:
+        <b>What are the neighbors of this vertex?</b>
+      </p>
+
+      <p>
+        If neighbor lookup is slow, then exploration becomes slow too.
+        That is why we want a representation that makes <b>nbrs</b> more efficient.
+      </p>
+
+      <p>
+        Even though building the graph is still linear in the number of vertices and edges,
+        later traversal can become much slower because <b>nbrs</b> scans all edges.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Efficient graph exploration needs fast access to a vertex’s neighbors.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        The need for faster neighbor queries leads naturally to the adjacency-set idea.
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end Edge set -->
+
+<!--- Adjacency set -->
+<section class="slide" data-title="Adjacency set idea">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>ADJACENCY SET</span>
+  </div>
+
+  <h2>Implementation: Idea 2 - Adjacency Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Adjacency set idea</h3>
+
+      <p>
+        In the <b>adjacency set</b> representation, we keep:
+        <b>V</b> for the set of vertices, and a dictionary for the neighbors of each vertex. This makes neighbor lookup much faster.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        For a <b>directed graph</b>, <code>nbrs[v]</code> stores the outgoing neighbors of <code>v</code>.<br>
+        For an <b>undirected graph</b>, each edge is stored in both directions.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Directed graph</b>
+          <span>Neighbors are outgoing vertices.</span>
+        </div>
+        <div class="pq-card">
+          <b>Undirected graph</b>
+          <span>Neighbors are symmetric.</span>
+        </div>
+        <div class="pq-card">
+          <b>Why it helps</b>
+          <span>Fast access to neighbors.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Directed and undirected examples</h3>
+
+      <div class="grid g2" style="gap:14px; align-items:start; margin-top:8px;">
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Directed</div>
+          <div class="code tiny-code" style="margin-bottom:10px;">
+V = {A, B, C, D}<br><br>
+nbrs = {A:{C}, B:{D}, C:{B, D}, D:{}}
+          </div>
+
+          <div class="tree-wrap" style="min-height:190px;">
+            <svg class="tree" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <defs>
+                <marker id="adjDirArrow" viewBox="0 0 10 10" refX="8" refY="5"
+        markerWidth="10" markerHeight="10" markerUnits="userSpaceOnUse" orient="auto">
+  <path d="M0 0 L14 7 L0 14 z" fill="rgba(255,255,255,.85)"></path>
+</marker>
+              </defs>
+
+              <line class="edge" x1="112" y1="65" x2="135" y2="75" marker-end="url(#adjDirArrow)"></line>
+              <line class="edge" x1="245" y1="78" x2="235" y2="124" marker-end="url(#adjDirArrow)"></line>
+              <line class="edge" x1="172" y1="98" x2="213" y2="131" marker-end="url(#adjDirArrow)"></line>
+              <line class="edge" x1="174" y1="78" x2="229" y2="62" marker-end="url(#adjDirArrow)"></line>
+
+              <circle class="node blue" cx="92" cy="56" r="22"></circle>
+              <text class="label dark" x="92" y="56">A</text>
+
+              <circle class="node green" cx="250" cy="56" r="22"></circle>
+              <text class="label dark" x="250" y="56">B</text>
+
+              <circle class="node yellow" cx="155" cy="84" r="22"></circle>
+              <text class="label dark" x="155" y="84">C</text>
+
+              <circle class="node coral" cx="230" cy="145" r="22"></circle>
+              <text class="label dark" x="230" y="145">D</text>
+             
+            </svg>
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">Undirected</div>
+          <div class="code tiny-code" style="margin-bottom:10px;">
+V = {A, B, C, D}<br><br>
+nbrs = {A:{C}, B:{C, D}, C:{A, B, D}, D:{B, C}}
+          </div>
+
+          <div class="tree-wrap" style="min-height:190px;">
+            <svg class="tree" viewBox="0 0 360 200" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+              <line class="edge" x1="92" y1="56" x2="155" y2="84"></line>
+              <!-- B -- D -->
+              <line class="edge" x1="250" y1="56" x2="230" y2="145"></line>
+              <!-- C -- D -->
+              <line class="edge" x1="155" y1="84" x2="230" y2="145"></line>
+              <!-- B -- C -->
+              <line class="edge" x1="250" y1="56" x2="165" y2="84"></line>
+
+
+              <circle class="node blue" cx="92" cy="56" r="22"></circle>
+              <text class="label dark" x="92" y="56">A</text>
+
+              <circle class="node green" cx="250" cy="56" r="22"></circle>
+              <text class="label dark" x="250" y="56">B</text>
+
+              <circle class="node yellow" cx="155" cy="84" r="22"></circle>
+              <text class="label dark" x="155" y="84">C</text>
+
+              <circle class="node coral" cx="230" cy="145" r="22"></circle>
+              <text class="label dark" x="230" y="145">D</text>
+
+           
+            </svg>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Adjacency set code">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>DIRECTED VS UNDIRECTED ADJACENCY SET</span>
+  </div>
+
+  <h2>Implementation: Idea 2 - Adjacency Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue edge-left">
+
+      <div class="code tiny-code code-scroll">
+<code class="kw">class</code> <code class="cls">AdjacencySet</code>:
+    <code class="kw">def</code> <code class="fn">__init__</code>(self):
+        self.V = <code class="fn">set</code>()
+        self.nbrs = <code class="fn">dict</code>()
+
+    <code class="kw">def</code> <code class="fn">add_vertex</code>(self, v):
+        self.V.<code class="fn">add</code>(v)
+
+    <code class="kw">def</code> <code class="fn">remove_vertex</code>(self, v):
+        self.V.<code class="fn">remove</code>(v)
+
+    <code class="kw">def</code> <code class="fn">add_edge</code>(self, e):
+        a, b = e  <code class="cm"># e = (x, y) directed graph</code>
+        <code class="kw">if</code> a <code class="kw">not in</code> self.nbrs:
+            self.nbrs[a] = {b}
+        <code class="kw">else</code>:
+            self.nbrs[a].<code class="fn">add</code>(b)
+
+    <code class="kw">def</code> <code class="fn">remove_edge</code>(self, e):
+        a, b = e
+        self.nbrs[a].<code class="fn">remove</code>(b)
+        <!-- <code class="kw">if</code> <code class="fn">len</code>(self.nbrs[a]) == 0:
+            self.nbrs.<code class="fn">pop</code>(a) -->
+
+    <code class="kw">def</code> <code class="fn">__iter__</code>(self):
+        <code class="kw">return</code> <code class="fn">iter</code>(self.V)
+
+    <code class="kw">def</code> <code class="fn">_neighbors</code>(self, v):
+        <code class="kw">return</code> <code class="fn">iter</code>(self.nbrs[v])
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The important part is <code>self.nbrs[v]</code>: it directly gives the neighbors of <code>v</code>.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h4>Directed vs undirected</h4>
+
+      <div class="pq-grid">
+        <div class="pq-card">
+          <b>Directed graph</b>
+          <span><code>(u, v)</code> means <code>u → v</code>.</span>
+        </div>
+        <div class="pq-card">
+          <b>Undirected graph</b>
+          <span>Store both directions so each endpoint sees the other.</span>
+        </div>
+      </div>
+
+      <div class="tree-wrap" style="min-height:230px;margin-top:14px;">
+        <svg class="tree" viewBox="0 0 520 260" preserveAspectRatio="xMidYMid meet">
+          <line class="edge" x1="110" y1="90" x2="230" y2="90"></line>
+          <line class="edge" x1="230" y1="90" x2="350" y2="140"></line>
+          <line class="edge" x1="110" y1="90" x2="170" y2="210"></line>
+          <line class="edge" x1="170" y1="210" x2="330" y2="210"></line>
+
+          <circle class="node blue" cx="110" cy="90" r="28"></circle>
+          <text class="label dark" x="110" y="90">A</text>
+
+          <circle class="node green" cx="230" cy="90" r="28"></circle>
+          <text class="label dark" x="230" y="90">B</text>
+
+          <circle class="node yellow" cx="350" cy="140" r="28"></circle>
+          <text class="label dark" x="350" y="140">C</text>
+
+          <circle class="node coral" cx="170" cy="210" r="28"></circle>
+          <text class="label dark" x="170" y="210">D</text>
+
+          <circle class="node purple" cx="330" cy="210" r="28"></circle>
+          <text class="label dark" x="330" y="210">E</text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        For adjacency sets, the neighbors are already grouped by vertex, so we do not need to scan every edge.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .edge-left{
+      display:flex;
+      flex-direction:column;
+      min-height:0;
+    }
+    .code-scroll{
+      max-height:430px;
+      overflow-y:auto;
+      overflow-x:hidden;
+      padding-right:10px;
+      scrollbar-width:thin;
+    }
+    .code-scroll::-webkit-scrollbar{width:10px;}
+    .code-scroll::-webkit-scrollbar-track{
+      background:rgba(255,255,255,.08);
+      border-radius:999px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb{
+      background:rgba(113,228,194,.55);
+      border-radius:999px;
+    }
+  </style>
+</section>
+
+<section class="slide" data-title="Adjacency set time complexity">
+  <div class="topline">
+    <span class="badge">Performance</span>
+    <span>TIME COMPLEXITY OF ADJACENCY SET</span>
+  </div>
+
+  <h2>Implementation: Idea 2 - Adjacency Set</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Cost of each method</h3>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card"><b>add_vertex</b><span>O(1)</span></div>
+        <div class="pq-card"><b>remove_vertex</b><span>O(1)</span></div>
+        <div class="pq-card"><b>add_edge</b><span>O(1)</span></div>
+        <div class="pq-card"><b>remove_edge</b><span>O(1)</span></div>
+        <div class="pq-card"><b>neighbors(v)</b><span>O(degree(v))</span></div>
+        <div class="pq-card"><b>build graph</b><span>O(|V| + |E|)</span></div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The key improvement is <b>neighbors(v)</b>: it no longer scans all edges.
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Building the whole adjacency set takes <b>O(|V| + |E|)</b> time because we add each vertex once and process each edge once.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        This is why adjacency sets are a better fit when we explore graphs a lot.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Why this matters</h3>
+
+      <p>
+        Graph search algorithms keep asking for the neighbors of a vertex.
+        If that operation is fast, then the whole traversal becomes faster.
+      </p>
+
+      <p>
+        The edge-set representation has to look through all edges, but the adjacency-set representation
+        jumps directly to the neighbors stored for that vertex.
+      </p>
+
+      
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Efficient graph exploration is the main reason we move from edge set to adjacency set.
+      </div>
+
+    </div>
+  </div>
+</section>
+<!--- end Adjacency set -->
+
+<section class="slide" data-title="Comparison">
+  <div class="topline">
+    <span class="badge">Performance</span>
+    <span>Edge set vs adjacency set</span>
+  </div>
+
+  <h2>How do the two representations compare?</h2>
+
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Running times</h3>
+
+      <table class="pq-table">
+        <thead>
+          <tr><th>Operation</th><th>Edge set</th><th>Adjacency set</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>add/remove vertex</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td>add/remove edge</td><td>O(1)</td><td>O(1)</td></tr>
+          <tr><td>neighbors(v)</td><td>O(E)</td><td>O(degree(v))</td></tr>
+          <tr><td>build graph</td><td>O(|V| + |E|)</td><td>O(|V| + |E|)</td></tr>
+        </tbody>
+      </table>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Both representations take <b>O(|V| + |E|)</b> time to build the whole graph because every vertex is added once and every edge is processed once.
+      </div>
+    </div>
+
+    <div class="card blue">
+      <h3>Tradeoff</h3>
+
+      <div class="pq-grid">
+        <div class="pq-card">
+          <b>Edge set</b>
+          <span>Simple, but slow neighbor lookup.</span>
+        </div>
+        <div class="pq-card">
+          <b>Adjacency set</b>
+          <span>Fast neighbor lookup, more practical.</span>
+        </div>
+        <div class="pq-card">
+          <b>Main lesson</b>
+          <span>Choose the structure that fits the task.</span>
+        </div>
+        <div class="pq-card">
+          <b>Graph search</b>
+          <span>Adjacency sets are usually better.</span>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        When graph search is common, adjacency sets are usually the better choice.
+      </div>
+    </div>
+  </div>
+
+  <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+    The main difference is not building the graph, but how fast we can ask for a vertex’s neighbors later.
+  </div>
+</section>
+
+<!-- connectivity -->
+
+<!-- end connectivity -->
+
+<section class="slide" data-title="Reachability">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>REACHABILITY</span>
+  </div>
+
+  <h2>Reachability</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <p>
+        A vertex <b>b</b> is <b>reachable</b> from a vertex <b>a</b> if there is a path from
+        <b>a</b> to <b>b</b>.
+      </p>
+
+      <p>
+        Since we know how to get the <b>neighbors</b> of each vertex, we can start at <b>a</b>,
+        move to its neighbors, then move to their neighbors, and keep going until we find <b>b</b>.
+      </p>
+
+      <p>
+        In a directed graph, we must follow the arrow direction.
+        In an undirected graph, we can move across an edge in either direction.
+      </p>
+
+
+      <div class="code tiny-code code-scroll" style="margin-top:14px; max-height:220px;">
+<code class="kw">def</code> <code class="fn">connected</code>(self, a, b):
+    <code class="kw">if</code> a == b:
+        <code class="kw">return</code> <code class="nm">True</code>
+
+    <code class="kw">return</code> <code class="fn">any</code>(
+        self.<code class="fn">connected</code>(nbr, b)
+        <code class="kw">for</code> nbr <code class="kw">in</code> self.<code class="fn">nbrs</code>(a))
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        This works only when the graph has no cycles.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Example</h3>
+
+      <div class="tree-wrap" style="min-height:300px;">
+        <svg class="tree" viewBox="0 0 470 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <!-- A -> B -->
+          <line class="edge" x1="120" y1="88" x2="170" y2="72" style="stroke:#71e4c2; stroke-width:7;"></line>
+          <polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+                   transform="translate(170 72) rotate(-18)"></polygon>
+
+          <!-- B -> C -->
+          <line class="edge" x1="210" y1="72" x2="260" y2="88" style="stroke:#71e4c2; stroke-width:7;"></line>
+          <polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+                   transform="translate(260 88) rotate(18)"></polygon>
+
+          <!-- C -> D -->
+          <line class="edge" x1="300" y1="100" x2="345" y2="135" style="stroke:#ffd166; stroke-width:7;"></line>
+          <polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+                   transform="translate(345 135) rotate(38)"></polygon>
+
+          <!-- B -> E -->
+          <line class="edge" x1="220" y1="88" x2="235" y2="165" style="stroke:rgba(255,255,255,.28); stroke-width:5;"></line>
+          <polygon points="0,0 -10,-5 -10,5" fill="rgba(255,255,255,.45)"
+                   transform="translate(235 165) rotate(79)"></polygon>
+
+          <circle class="node blue" cx="95" cy="90" r="24"></circle>
+          <text class="label dark" x="95" y="90">A</text>
+
+          <circle class="node green" cx="190" cy="60" r="24"></circle>
+          <text class="label dark" x="190" y="60">B</text>
+
+          <circle class="node yellow" cx="280" cy="90" r="24"></circle>
+          <text class="label dark" x="280" y="90">C</text>
+
+          <circle class="node coral" cx="360" cy="145" r="24"></circle>
+          <text class="label dark" x="360" y="145">D</text>
+
+          <circle class="node purple" cx="240" cy="170" r="24"></circle>
+          <text class="label dark" x="240" y="170">E</text>
+
+          <text x="20" y="232" fill="#71e4c2" font-size="18" font-weight="800">
+            Reachable path: A → B → C → D
+          </text>
+          <text x="20" y="252" fill="#dffaff" font-size="15" font-weight="700">
+            We follow neighbors one step at a time until we find the target.
+          </text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        If the target is found, then a path exists from the start vertex to the target vertex.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .code-scroll{
+      overflow-y:auto;
+      scrollbar-width:thin;
+    }
+  </style>
+</section>
+
+<section class="slide" data-title="Reachability with cycles">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>REACHABILITY WITH CYCLES</span>
+  </div>
+
+  <h2>Reachability</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <p>
+        If the graph has a cycle, the simple recursive search can keep going around the cycle forever.
+        That is because it may revisit the same vertices again and again.
+      </p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        To fix this:
+        remember every vertex we have visited so we do not repeat work.
+      </div>
+
+      <div class="code tiny-code code-scroll" style="margin-top:14px; max-height:290px;">
+<code class="kw">def</code> <code class="fn">connected</code>(self, a, b):
+    <code class="kw">return</code> self.<code class="fn">_connected</code>(a, b, <code class="fn">set</code>())
+
+<code class="kw">def</code> <code class="fn">_connected</code>(self, a, b, visited):
+    <code class="kw">if</code> a <code class="kw">in</code> visited:<code class="kw"> return</code> <code class="nm">False</code>
+    <code class="kw">if</code> a == b:<code class="kw"> return</code> <code class="nm">True</code>
+    visited.<code class="fn">add</code>(a)
+    <code class="kw">return</code> <code class="fn">any</code>(
+        self.<code class="fn">_connected</code>(nbr, b, visited)
+        <code class="kw">for</code> nbr <code class="kw">in</code> self.<code class="fn">nbrs</code>(a))
+      </div>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Example with a cycle</h3>
+
+      <div class="tree-wrap" style="min-height:300px;">
+        <svg class="tree" viewBox="0 0 520 260" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+          <!-- cycle 1 -> 2 -> 3 -> 1 -->
+          <!-- 1 -> 2 -->
+<line class="edge" x1="142" y1="84" x2="204" y2="66" style="stroke:#71e4c2; stroke-width:7;"></line>
+<polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+         transform="translate(204 66) rotate(-16)"></polygon>
+
+<!-- 2 -> 3 -->
+<line class="edge" x1="228" y1="82" x2="221" y2="116" style="stroke:#71e4c2; stroke-width:7;"></line>
+<polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+         transform="translate(221 116) rotate(106)"></polygon>
+
+<!-- 3 -> 1 -->
+<line class="edge" x1="205" y1="132" x2="141" y2="111" style="stroke:#71e4c2; stroke-width:7;"></line>
+<polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+         transform="translate(141 111) rotate(198)"></polygon>
+
+<!-- 3 -> 4 -->
+<line class="edge" x1="246" y1="147" x2="332" y2="160" style="stroke:#ffd166; stroke-width:7;"></line>
+<polygon points="0,0 -16,-8 -16,8" fill="rgba(255,255,255,.9)"
+         transform="translate(332 160) rotate(9)"></polygon>
+
+<circle class="node blue" cx="120" cy="90" r="24"></circle>
+<text class="label dark" x="120" y="90">1</text>
+
+<circle class="node green" cx="235" cy="60" r="24"></circle>
+<text class="label dark" x="235" y="60">2</text>
+
+<circle class="node yellow" cx="225" cy="140" r="24"></circle>
+<text class="label dark" x="225" y="140">3</text>
+
+<circle class="node coral" cx="350" cy="165" r="24"></circle>
+<text class="label dark" x="350" y="165">4</text>
+          <text x="20" y="232" fill="#71e4c2" font-size="18" font-weight="800">
+            Cycle: 1 → 2 → 3 → 1
+          </text>
+          <text x="20" y="252" fill="#ffd166" font-size="15" font-weight="700">
+            Visited prevents revisiting 1, 2, and 3 forever.
+          </text>
+        </svg>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+      The <code>visited</code> set prevents infinite recursion in graphs with cycles.
+This version can safely search even when the graph contains cycles.
+      </div>
+    </div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-title="Graph traversal">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>GRAPH TRAVERSAL</span>
+  </div>
+
+  <h2>Graph traversal</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>What is graph traversal?</h3>
+
+      <p>
+        <b>Graph traversal</b> is the process of starting from one vertex and visiting other vertices
+        in a controlled order.
+      </p>
+
+      <p>
+        We use traversal to explore a graph, search for a path, and find which vertices are reachable.
+      </p>
+      <p>
+        Two main graph traversal algorithms:
+      </p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        <b>Depth-First Search (DFS)</b> Follow one branch as far as possible.<br>
+        <b>Breadth-First Search (BFS)</b> Visit all neighbors before going deeper.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        Traversal means visiting vertices in a systematic way.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>DFS vs BFS</h3>
+
+      <div class="grid g2" style="gap:14px; margin-top:10px;">
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">DFS</div>
+          <div class="callout" style="color:#102332;background:#fff7d0;">
+            Goes deep first
+          </div>
+          <div class="tree-wrap" style="min-height:190px;margin-top:10px;">
+            <svg class="tree" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid meet">
+              <line class="edge" x1="180" y1="45" x2="110" y2="95"></line>
+              <line class="edge" x1="180" y1="45" x2="250" y2="95"></line>
+              <line class="edge" x1="110" y1="95" x2="80" y2="155"></line>
+              <line class="edge" x1="110" y1="95" x2="140" y2="155"></line>
+
+              <circle class="node green" cx="180" cy="45" r="22"></circle>
+              <text class="label dark" x="180" y="45">A</text>
+
+              <circle class="node blue" cx="110" cy="95" r="20"></circle>
+              <text class="label dark" x="110" y="95">B</text>
+
+              <circle class="node yellow" cx="250" cy="95" r="20"></circle>
+              <text class="label dark" x="250" y="95">C</text>
+
+              <circle class="node coral" cx="80" cy="155" r="18"></circle>
+              <text class="label dark" x="80" y="155">D</text>
+
+              <circle class="node purple" cx="140" cy="155" r="18"></circle>
+              <text class="label dark" x="140" y="155">E</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="fig-card">
+          <div class="small" style="margin-bottom:8px;">BFS</div>
+          <div class="callout" style="color:#102332;background:#fff7d0;">
+            Goes level by level
+          </div>
+          <div class="tree-wrap" style="min-height:190px;margin-top:10px;">
+            <svg class="tree" viewBox="0 0 360 190" preserveAspectRatio="xMidYMid meet">
+              <line class="edge" x1="180" y1="45" x2="110" y2="95"></line>
+              <line class="edge" x1="180" y1="45" x2="250" y2="95"></line>
+              <line class="edge" x1="110" y1="95" x2="80" y2="155"></line>
+              <line class="edge" x1="110" y1="95" x2="140" y2="155"></line>
+
+              <circle class="node green" cx="180" cy="45" r="22"></circle>
+              <text class="label dark" x="180" y="45">A</text>
+
+              <circle class="node blue" cx="110" cy="95" r="20"></circle>
+              <text class="label dark" x="110" y="95">B</text>
+
+              <circle class="node yellow" cx="250" cy="95" r="20"></circle>
+              <text class="label dark" x="250" y="95">C</text>
+
+              <circle class="node coral" cx="80" cy="155" r="18"></circle>
+              <text class="label dark" x="80" y="155">D</text>
+
+              <circle class="node purple" cx="140" cy="155" r="18"></circle>
+              <text class="label dark" x="140" y="155">E</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        DFS uses a stack. BFS uses a queue.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- DFS start -->
+<section class="slide" data-title="Depth First Search">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>DEPTH FIRST SEARCH</span>
+  </div>
+    <h3>DFS goes deep in one branch first, then backtracks.</h3>
+
+  <div class="grid dfs-layout">
+    <div class="card blue dfs-left">
+      <h3>How DFS works</h3>
+
+      <p>
+        <b>Depth-first search (DFS)</b> starts at one vertex and keeps moving forward along one branch
+        until it cannot go deeper. Then it goes back and tries the next branch.
+      </p>
+
+      <p>
+        We can write DFS recursively, or we can use a stack explicitly.
+        The idea is the same: remember what to explore next.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        DFS visits one path as far as it can go before it comes back.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Stack</b>
+          <span>DFS uses last-in, first-out order.</span>
+        </div>
+        <div class="pq-card">
+          <b>Visited</b>
+          <span>Each vertex is recorded once.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark dfs-right">
+      <div class="chips" id="dfsRedoSteps" style="margin-bottom:10px;"></div>
+
+      <div class="callout" id="dfsRedoOut" style="color:#102332;background:#fff7d0;margin-bottom:12px;">
+        Start at A.
+      </div>
+
+      <div class="dfs-work-area">
+        <div class="dfs-graph-box">
+          <svg class="tree dfs-redo-tree" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+            <line class="edge" id="dfsR_e1" x1="92" y1="92" x2="160" y2="76"></line>
+            <line class="edge" id="dfsR_e2" x1="180" y1="80" x2="206" y2="126"></line>
+            <line class="edge" id="dfsR_e3" x1="195" y1="132" x2="112" y2="104"></line>
+            <line class="edge" id="dfsR_e4" x1="178" y1="76" x2="278" y2="80"></line>
+            <line class="edge" id="dfsR_e5" x1="282" y1="98" x2="282" y2="142"></line>
+            <line class="edge" id="dfsR_e6" x1="214" y1="132" x2="336" y2="120"></line>
+
+            <g class="dfs-redo-node" data-node="A">
+              <circle class="node yellow" cx="92" cy="92" r="24"></circle>
+              <text class="label dark" x="92" y="92">A</text>
+            </g>
+
+            <g class="dfs-redo-node" data-node="B">
+              <circle class="node blue" cx="180" cy="80" r="22"></circle>
+              <text class="label dark" x="180" y="80">B</text>
+            </g>
+
+            <g class="dfs-redo-node" data-node="C">
+              <circle class="node purple" cx="210" cy="130" r="22"></circle>
+              <text class="label dark" x="210" y="130">C</text>
+            </g>
+
+            <g class="dfs-redo-node" data-node="D">
+              <circle class="node coral" cx="282" cy="80" r="20"></circle>
+              <text class="label dark" x="282" y="80">D</text>
+            </g>
+
+            <g class="dfs-redo-node" data-node="E">
+              <circle class="node green" cx="282" cy="150" r="20"></circle>
+              <text class="label dark" x="282" y="150">E</text>
+            </g>
+
+            <g class="dfs-redo-node" data-node="F">
+              <circle class="node blue" cx="336" cy="120" r="20"></circle>
+              <text class="label dark" x="336" y="120">F</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="dfs-adj-box">
+          <div class="adj-head">Adjacency set</div>
+
+          <div class="adj-line current" data-adj="A"><code class="nm">A</code>: {<code class="nm">B</code>, <code class="nm">C</code>}</div>
+          <div class="adj-line" data-adj="B"><code class="nm">B</code>: {<code class="nm">A</code>, <code class="nm">C</code>, <code class="nm">D</code>}</div>
+          <div class="adj-line" data-adj="C"><code class="nm">C</code>: {<code class="nm">A</code>, <code class="nm">B</code>, <code class="nm">F</code>}</div>
+          <div class="adj-line" data-adj="D"><code class="nm">D</code>: {<code class="nm">B</code>, <code class="nm">E</code>}</div>
+          <div class="adj-line" data-adj="E"><code class="nm">E</code>: {<code class="nm">D</code>}</div>
+          <div class="adj-line" data-adj="F"><code class="nm">F</code>: {<code class="nm">C</code>}</div>
+
+          <hr class="adj-sep">
+
+          <div class="adj-label">Current vertex</div>
+          <div id="dfsCurrentVertex" class="adj-value">A</div>
+
+          <div class="adj-label">Neighbors used now</div>
+          <div id="dfsCurrentNbrs" class="adj-value">{B, C}</div>
+        </div>
+      </div>
+
+      <div class="dfs-status-row">
+        <div class="pq-card">
+          <b>Stack / to_visit</b>
+          <span id="dfsRedoStack">[A]</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Visited order</b>
+          <span id="dfsRedoVisited">A</span>
+        </div>
+      </div>
+
+      <div class="chips dfs-actions">
+        <button class="actionbtn" id="dfsRedoNext" type="button">Next step</button>
+        <button class="actionbtn ghostbtn" id="dfsRedoReset" type="button">Reset</button>
+      </div>
+
+      <div class="output" style="margin-top:10px;">
+        DFS order in this example: A → B → C → F → D → E
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .dfs-layout{
+      grid-template-columns: 0.75fr 2.25fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .dfs-left,
+    .dfs-right{
+      min-height: 0;
+    }
+
+    .dfs-right{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .dfs-work-area{
+      display:grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap:12px;
+      align-items:stretch;
+      min-height:0;
+    }
+
+    .dfs-graph-box{
+      min-height: 290px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(255,255,255,.06);
+      border-radius: 22px;
+      padding: 8px;
+      overflow:hidden;
+    }
+
+    .dfs-graph-box .tree{
+      width:100%;
+      max-width:100%;
+      height:auto;
+    }
+
+    .dfs-adj-box{
+      min-height: 290px;
+      background: rgba(0,0,0,.72);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      overflow:hidden;
+    }
+
+    .adj-head{
+      color:#dffaff;
+      font-weight:900;
+      margin-bottom:8px;
+      font-size:18px;
+      text-align:center;
+    }
+
+    .adj-line{
+      color:#dffaff;
+      opacity:.95;
+      margin:2px 0;
+      line-height:1.15;
+      font-size:16px;
+      white-space:nowrap;
+    }
+
+    .adj-line.current{
+      color:#ffd166;
+      opacity:1;
+      font-weight:900;
+    }
+
+    .adj-sep{
+      border:none;
+      border-top:1px solid rgba(255,255,255,.15);
+      margin:10px 0 8px;
+    }
+
+    .adj-label{
+      color:#71e4c2;
+      font-weight:900;
+      font-size:14px;
+      margin-top:2px;
+    }
+
+    .adj-value{
+      color:#dffaff;
+      font-size:14px;
+      margin:1px 0 6px;
+    }
+
+    .dfs-status-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .dfs-status-row .pq-card{
+      padding:10px 12px;
+    }
+
+    .dfs-redo-node circle{
+      transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;
+      transform-origin:center;
+    }
+
+    .dfs-redo-node.active circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.1);
+    }
+
+    .dfs-redo-node.done circle{
+      fill:#73e2a7;
+      stroke:#73e2a7;
+      stroke-width:5;
+    }
+
+    .dfs-redo-node.dim{
+      opacity:.28;
+    }
+
+    .dfs-step-chip{
+      border-radius:999px;
+      padding:8px 12px;
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    .dfs-step-chip.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+
+    .dfs-right .pq-card{
+      min-width:0;
+    }
+
+    .edge{
+      stroke: rgba(255,255,255,.70);
+      stroke-width: 5;
+      stroke-linecap: round;
+      opacity: .98;
+    }
+
+    @media (max-width: 1100px){
+      .dfs-layout{
+        grid-template-columns: 1fr;
+      }
+
+      .dfs-work-area{
+        grid-template-columns: 1fr;
+      }
+
+      .dfs-adj-box,
+      .dfs-graph-box{
+        min-height: 0;
+        height: auto;
+      }
+
+      .dfs-status-row{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Depth First Search"]');
+      if (!slide) return;
+
+      const steps = [
+        { active: 'A', done: [], stack: '[A]', visited: 'A', current: 'A', nbrs: '{B, C}', out: 'Start at A.' },
+        { active: 'B', done: ['A'], stack: '[C, B]', visited: 'A, B', current: 'B', nbrs: '{A, C, D}', out: 'From A, DFS goes deeper to B.' },
+        { active: 'C', done: ['A', 'B'], stack: '[F, D, C]', visited: 'A, B, C', current: 'C', nbrs: '{A, B, F}', out: 'From B, DFS goes deeper to C.' },
+        { active: 'F', done: ['A', 'B', 'C'], stack: '[D]', visited: 'A, B, C, F', current: 'F', nbrs: '{C}', out: 'C sees A already visited, so DFS does not get stuck in the cycle. It continues to F.' },
+        { active: 'D', done: ['A', 'B', 'C', 'F'], stack: '[E]', visited: 'A, B, C, F, D', current: 'D', nbrs: '{B, E}', out: 'Backtrack and visit D.' },
+        { active: 'E', done: ['A', 'B', 'C', 'F', 'D'], stack: '[]', visited: 'A, B, C, F, D, E', current: 'E', nbrs: '{D}', out: 'Visit E. DFS is finished.' }
+      ];
+
+      let step = 0;
+
+      const stepsBox = slide.querySelector('#dfsRedoSteps');
+      const outBox = slide.querySelector('#dfsRedoOut');
+      const stackBox = slide.querySelector('#dfsRedoStack');
+      const visitedBox = slide.querySelector('#dfsRedoVisited');
+      const currentVertexBox = slide.querySelector('#dfsCurrentVertex');
+      const currentNbrsBox = slide.querySelector('#dfsCurrentNbrs');
+      const nextBtn = slide.querySelector('#dfsRedoNext');
+      const resetBtn = slide.querySelector('#dfsRedoReset');
+      const nodeBoxes = Array.from(slide.querySelectorAll('.dfs-redo-node'));
+      const adjLines = Array.from(slide.querySelectorAll('.adj-line'));
+      const edgeIds = ['dfsR_e1', 'dfsR_e2', 'dfsR_e3', 'dfsR_e4', 'dfsR_e5', 'dfsR_e6'];
+
+      function render() {
+        const st = steps[step];
+
+        stepsBox.innerHTML = steps.map((_, i) =>
+          `<span class="dfs-step-chip ${i === step ? 'active' : ''}">step ${i + 1}</span>`
+        ).join('');
+
+        outBox.textContent = st.out;
+        stackBox.textContent = st.stack;
+        visitedBox.textContent = st.visited;
+        currentVertexBox.textContent = st.current;
+        currentNbrsBox.textContent = st.nbrs;
+
+        nodeBoxes.forEach(node => {
+          const name = node.dataset.node;
+          node.classList.remove('active', 'done', 'dim');
+
+          if (name === st.active) node.classList.add('active');
+          else if (st.done.includes(name)) node.classList.add('done');
+          else node.classList.add('dim');
+        });
+
+        adjLines.forEach(line => {
+          line.classList.toggle('current', line.dataset.adj === st.current);
+        });
+
+        edgeIds.forEach(id => {
+          const edge = slide.querySelector('#' + id);
+          if (edge) edge.style.opacity = '.55';
+        });
+
+        const activeEdgesByStep = {
+          0: ['dfsR_e1', 'dfsR_e2', 'dfsR_e3'],
+          1: ['dfsR_e1', 'dfsR_e2', 'dfsR_e3', 'dfsR_e4'],
+          2: ['dfsR_e1', 'dfsR_e2', 'dfsR_e3', 'dfsR_e6'],
+          3: ['dfsR_e6'],
+          4: ['dfsR_e4', 'dfsR_e5'],
+          5: ['dfsR_e5']
+        };
+
+        (activeEdgesByStep[step] || []).forEach(id => {
+          const edge = slide.querySelector('#' + id);
+          if (edge) edge.style.opacity = '1';
+        });
+
+        nextBtn.disabled = step === steps.length - 1;
+      }
+
+      function next() {
+        if (step < steps.length - 1) {
+          step += 1;
+          render();
+        }
+      }
+
+      function reset() {
+        step = 0;
+        render();
+      }
+
+      nextBtn.addEventListener('click', next);
+      resetBtn.addEventListener('click', reset);
+      render();
+    })();
+  </script>
+</section>
+
+<section class="slide" data-title="DFS implementation">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>DEPTH FIRST SEARCH</span>
+  </div>
+
+  <h2>DFS implementation</h2>
+
+  <div class="grid dfs-impl-grid">
+    <div class="card blue dfs-impl-left">
+      <h3>Implementation</h3>
+
+      <div class="code tiny-code" style="max-height:420px; overflow:auto;">
+<code class="kw">def</code> <code class="fn">dfs</code>(self, v):
+    tree = {}              <code class="cm"># stores the DFS tree as child -> parent</code>
+    to_visit = [(<code class="nm">None</code>, v)]  <code class="cm"># stack of (parent, current vertex) pairs to explore</code>
+
+    <code class="kw">while</code> to_visit:
+        a, b = to_visit.<code class="fn">pop</code>()   <code class="cm"># remove the most recently added pair</code>
+        <code class="kw">if</code> b <code class="kw">not in</code> tree:       <code class="cm"># skip b if we have already visited it</code>
+            tree[b] = a          <code class="cm"># record how we reached b in the DFS tree</code>
+
+            <code class="kw">for</code> n <code class="kw">in</code> self.<code class="fn">_neighbors</code>(b):
+                to_visit.<code class="fn">append</code>((b, n))  <code class="cm"># add b's neighbors to be explored later</code>
+
+    <code class="kw">return</code> tree
+
+<code class="kw">if</code> <code class="fn">__name__</code> == <code class="nm">'__main__'</code>:
+    <code class="cm"># 1-->2-->3-->4-->5</code>
+    <code class="cm"># ^   |       |</code>
+    <code class="cm"># |   6-->7   |</code>
+    <code class="cm"># +-----------+</code>
+
+    vs = {<code class="nm">1</code>, <code class="nm">2</code>, <code class="nm">3</code>, <code class="nm">4</code>, <code class="nm">5</code>, <code class="nm">6</code>, <code class="nm">7</code>}
+    es = {(<code class="nm">1</code>,<code class="nm">2</code>), (<code class="nm">2</code>,<code class="nm">3</code>), (<code class="nm">2</code>,<code class="nm">6</code>), (<code class="nm">3</code>,<code class="nm">4</code>), (<code class="nm">4</code>,<code class="nm">1</code>), (<code class="nm">4</code>,<code class="nm">5</code>), (<code class="nm">6</code>,<code class="nm">7</code>)}
+    g = <code class="fn">Graph</code>(vs, es)
+    <code class="fn">print</code>(<code class="nm">"DFS: "</code>, g.<code class="fn">dfs</code>(<code class="nm">2</code>))
+      </div>
+    </div>
+
+    <div class="card dark dfs-impl-right">
+      <h3>How it works</h3>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Because DFS uses a stack, it goes deep in one branch before backtracking.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        The result is a search tree that records how each vertex was reached.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Time complexity</b>
+          <span>O(|V| + |E|)</span>
+        </div>
+        <div class="pq-card">
+          <b>Why?</b>
+          <span>Each vertex is visited once, and each edge is considered once.</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        DFS is efficient for reachability, connected components, and graph exploration.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .dfs-impl-grid{
+      grid-template-columns: 3fr 2fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .dfs-impl-left,
+    .dfs-impl-right{
+      min-height: 0;
+    }
+
+    @media (max-width: 1100px){
+      .dfs-impl-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+
+<!-- DFS ends -->
+
+<!-- BFS start -->
+
+<section class="slide" data-title="Breadth First Search">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>BREADTH FIRST SEARCH</span>
+  </div>
+
+  <h3>BFS explores the graph level by level using a queue.</h3>
+
+  <div class="grid bfs-layout">
+    <div class="card blue bfs-left">
+      <h3>How BFS works</h3>
+
+      <p>
+        <b>Breadth-first search (BFS)</b> starts at one vertex and visits all of its neighbors first.
+        Then it moves to the next level of neighbors.
+      </p>
+
+      <p>
+        BFS uses a <b>queue</b>, so the first vertex added is the first one explored.
+        That is why BFS goes level by level.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        BFS visits all vertices at the current distance before going deeper.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Queue</b>
+          <span>BFS uses first-in, first-out order.</span>
+        </div>
+        <div class="pq-card">
+          <b>Visited</b>
+          <span>Each vertex is recorded once.</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark bfs-right">
+      <div class="chips" id="bfsSteps" style="margin-bottom:10px;"></div>
+
+      <div class="callout" id="bfsOut" style="color:#102332;background:#fff7d0;margin-bottom:12px;">
+        Start at A.
+      </div>
+
+      <div class="bfs-work-area">
+        <div class="bfs-graph-box">
+          <svg class="tree bfs-tree" viewBox="0 0 420 220" preserveAspectRatio="xMidYMid meet" style="overflow:visible;">
+            <line class="edge" id="bfs_e1" x1="92" y1="92" x2="160" y2="76"></line>
+            <line class="edge" id="bfs_e2" x1="180" y1="80" x2="206" y2="126"></line>
+            <line class="edge" id="bfs_e3" x1="195" y1="132" x2="112" y2="104"></line>
+            <line class="edge" id="bfs_e4" x1="178" y1="76" x2="278" y2="80"></line>
+            <line class="edge" id="bfs_e5" x1="282" y1="98" x2="282" y2="142"></line>
+            <line class="edge" id="bfs_e6" x1="214" y1="132" x2="336" y2="120"></line>
+
+            <g class="bfs-node" data-node="A">
+              <circle class="node yellow" cx="92" cy="92" r="24"></circle>
+              <text class="label dark" x="92" y="92">A</text>
+            </g>
+
+            <g class="bfs-node" data-node="B">
+              <circle class="node blue" cx="180" cy="80" r="22"></circle>
+              <text class="label dark" x="180" y="80">B</text>
+            </g>
+
+            <g class="bfs-node" data-node="C">
+              <circle class="node purple" cx="210" cy="130" r="22"></circle>
+              <text class="label dark" x="210" y="130">C</text>
+            </g>
+
+            <g class="bfs-node" data-node="D">
+              <circle class="node coral" cx="282" cy="80" r="20"></circle>
+              <text class="label dark" x="282" y="80">D</text>
+            </g>
+
+            <g class="bfs-node" data-node="E">
+              <circle class="node green" cx="282" cy="150" r="20"></circle>
+              <text class="label dark" x="282" y="150">E</text>
+            </g>
+
+            <g class="bfs-node" data-node="F">
+              <circle class="node blue" cx="336" cy="120" r="20"></circle>
+              <text class="label dark" x="336" y="120">F</text>
+            </g>
+          </svg>
+        </div>
+
+        <div class="bfs-adj-box">
+          <div class="adj-head">Adjacency set</div>
+
+          <div class="adj-line current" data-adj="A"><code class="nm">A</code>: {<code class="nm">B</code>, <code class="nm">C</code>}</div>
+          <div class="adj-line" data-adj="B"><code class="nm">B</code>: {<code class="nm">A</code>, <code class="nm">C</code>, <code class="nm">D</code>}</div>
+          <div class="adj-line" data-adj="C"><code class="nm">C</code>: {<code class="nm">A</code>, <code class="nm">B</code>, <code class="nm">F</code>}</div>
+          <div class="adj-line" data-adj="D"><code class="nm">D</code>: {<code class="nm">B</code>, <code class="nm">E</code>}</div>
+          <div class="adj-line" data-adj="E"><code class="nm">E</code>: {<code class="nm">D</code>}</div>
+          <div class="adj-line" data-adj="F"><code class="nm">F</code>: {<code class="nm">C</code>}</div>
+
+          <hr class="adj-sep">
+
+          <div class="adj-label">Current vertex</div>
+          <div id="bfsCurrentVertex" class="adj-value">A</div>
+
+          <div class="adj-label">Neighbors used now</div>
+          <div id="bfsCurrentNbrs" class="adj-value">{B, C}</div>
+        </div>
+      </div>
+
+      <div class="bfs-status-row">
+        <div class="pq-card">
+          <b>Queue / to_visit</b>
+          <span id="bfsQueue">[A]</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Visited order</b>
+          <span id="bfsVisited">A</span>
+        </div>
+      </div>
+
+      <div class="chips bfs-actions">
+        <button class="actionbtn" id="bfsNext" type="button">Next step</button>
+        <button class="actionbtn ghostbtn" id="bfsReset" type="button">Reset</button>
+      </div>
+
+      <div class="output" style="margin-top:10px;">
+        BFS visits the graph level by level.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bfs-layout{
+      grid-template-columns: 0.75fr 2.25fr;
+      gap: 14px;
+      align-items: stretch;
+    }
+
+    .bfs-left,
+    .bfs-right{
+      min-width: 0;
+      min-height: 0;
+    }
+
+    .bfs-right{
+      display:flex;
+      flex-direction:column;
+    }
+
+    .bfs-work-area{
+      display:grid;
+      grid-template-columns: 1.45fr 0.95fr;
+      gap:12px;
+      align-items:stretch;
+      min-width:0;
+    }
+
+    .bfs-graph-box{
+      min-height: 290px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: rgba(255,255,255,.06);
+      border-radius: 22px;
+      padding: 8px;
+      overflow:hidden;
+      min-width:0;
+    }
+
+    .bfs-graph-box .tree{
+      width:100%;
+      max-width:100%;
+      height:auto;
+    }
+
+    .bfs-adj-box{
+      min-height: 290px;
+      background: rgba(0,0,0,.72);
+      border-radius: 18px;
+      padding: 12px 14px;
+      display:flex;
+      flex-direction:column;
+      justify-content:flex-start;
+      overflow:hidden;
+      min-width:0;
+    }
+
+    .adj-head{
+      color:#dffaff;
+      font-weight:900;
+      margin-bottom:8px;
+      font-size:18px;
+      text-align:center;
+    }
+
+    .adj-line{
+      color:#dffaff;
+      opacity:.95;
+      margin:2px 0;
+      line-height:1.15;
+      font-size:16px;
+      white-space:nowrap;
+    }
+
+    .adj-line.current{
+      color:#ffd166;
+      opacity:1;
+      font-weight:900;
+    }
+
+    .adj-sep{
+      border:none;
+      border-top:1px solid rgba(255,255,255,.15);
+      margin:10px 0 8px;
+    }
+
+    .adj-label{
+      color:#71e4c2;
+      font-weight:900;
+      font-size:14px;
+      margin-top:2px;
+    }
+
+    .adj-value{
+      color:#dffaff;
+      font-size:14px;
+      margin:1px 0 6px;
+    }
+
+    .bfs-status-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .bfs-status-row .pq-card{
+      padding:10px 12px;
+      min-width:0;
+    }
+
+    .bfs-node circle{
+      transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;
+      transform-origin:center;
+    }
+
+    .bfs-node.active circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.1);
+    }
+
+    .bfs-node.done circle{
+      fill:#73e2a7;
+      stroke:#73e2a7;
+      stroke-width:5;
+    }
+
+    .bfs-node.dim{
+      opacity:.28;
+    }
+
+    .bfs-step-chip{
+      border-radius:999px;
+      padding:8px 12px;
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    .bfs-step-chip.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+
+    .bfs-right .pq-card{
+      min-width:0;
+    }
+
+    .edge{
+      stroke: rgba(255,255,255,.75);
+      stroke-width: 5;
+      stroke-linecap: round;
+      opacity: .98;
+    }
+
+    @media (max-width: 1100px){
+      .bfs-layout{
+        grid-template-columns: 1fr;
+      }
+
+      .bfs-work-area{
+        grid-template-columns: 1fr;
+      }
+
+      .bfs-adj-box,
+      .bfs-graph-box{
+        min-height: 0;
+        height: auto;
+      }
+
+      .bfs-status-row{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Breadth First Search"]');
+      if (!slide) return;
+
+      const steps = [
+        { active: 'A', done: [], queue: '[A]', visited: 'A', current: 'A', nbrs: '{B, C}', out: 'Start at A.' },
+        { active: 'B', done: ['A'], queue: '[B, C]', visited: 'A, B', current: 'B', nbrs: '{A, C, D}', out: 'Visit A, then enqueue B and C.' },
+        { active: 'C', done: ['A', 'B'], queue: '[C, D]', visited: 'A, B, C', current: 'C', nbrs: '{A, B, F}', out: 'BFS explores the oldest item in the queue next.' },
+        { active: 'D', done: ['A', 'B', 'C'], queue: '[D, F]', visited: 'A, B, C, D', current: 'D', nbrs: '{B, E}', out: 'Now BFS moves to the next level.' },
+        { active: 'F', done: ['A', 'B', 'C', 'D'], queue: '[F, E]', visited: 'A, B, C, D, F', current: 'F', nbrs: '{C}', out: 'Keep exploring level by level.' },
+        { active: 'E', done: ['A', 'B', 'C', 'D', 'F'], queue: '[]', visited: 'A, B, C, D, F, E', current: 'E', nbrs: '{D}', out: 'BFS finishes after all reachable vertices are processed.' }
+      ];
+
+      let step = 0;
+
+      const stepsBox = slide.querySelector('#bfsSteps');
+      const outBox = slide.querySelector('#bfsOut');
+      const queueBox = slide.querySelector('#bfsQueue');
+      const visitedBox = slide.querySelector('#bfsVisited');
+      const currentVertexBox = slide.querySelector('#bfsCurrentVertex');
+      const currentNbrsBox = slide.querySelector('#bfsCurrentNbrs');
+      const nextBtn = slide.querySelector('#bfsNext');
+      const resetBtn = slide.querySelector('#bfsReset');
+      const nodeBoxes = Array.from(slide.querySelectorAll('.bfs-node'));
+      const adjLines = Array.from(slide.querySelectorAll('.adj-line'));
+      const edgeIds = ['bfs_e1', 'bfs_e2', 'bfs_e3', 'bfs_e4', 'bfs_e5', 'bfs_e6'];
+
+      function render() {
+        const st = steps[step];
+
+        stepsBox.innerHTML = steps.map((_, i) =>
+          `<span class="bfs-step-chip ${i === step ? 'active' : ''}">step ${i + 1}</span>`
+        ).join('');
+
+        outBox.textContent = st.out;
+        queueBox.textContent = st.queue;
+        visitedBox.textContent = st.visited;
+        currentVertexBox.textContent = st.current;
+        currentNbrsBox.textContent = st.nbrs;
+
+        nodeBoxes.forEach(node => {
+          const name = node.dataset.node;
+          node.classList.remove('active', 'done', 'dim');
+
+          if (name === st.active) node.classList.add('active');
+          else if (st.done.includes(name)) node.classList.add('done');
+          else node.classList.add('dim');
+        });
+
+        adjLines.forEach(line => {
+          line.classList.toggle('current', line.dataset.adj === st.current);
+        });
+
+        edgeIds.forEach(id => {
+          const edge = slide.querySelector('#' + id);
+          if (edge) edge.style.opacity = '.55';
+        });
+
+        const activeEdgesByStep = {
+          0: ['bfs_e1', 'bfs_e2'],
+          1: ['bfs_e1', 'bfs_e2', 'bfs_e3', 'bfs_e4'],
+          2: ['bfs_e1', 'bfs_e2', 'bfs_e3', 'bfs_e4', 'bfs_e5'],
+          3: ['bfs_e5'],
+          4: ['bfs_e6'],
+          5: []
+        };
+
+        (activeEdgesByStep[step] || []).forEach(id => {
+          const edge = slide.querySelector('#' + id);
+          if (edge) edge.style.opacity = '1';
+        });
+
+        nextBtn.disabled = step === steps.length - 1;
+      }
+
+      function next() {
+        if (step < steps.length - 1) {
+          step += 1;
+          render();
+        }
+      }
+
+      function reset() {
+        step = 0;
+        render();
+      }
+
+      nextBtn.addEventListener('click', next);
+      resetBtn.addEventListener('click', reset);
+      render();
+    })();
+  </script>
+</section>
+
+<section class="slide" data-title="BFS implementation">
+  <div class="topline">
+    <span class="badge">Search</span>
+    <span>BREADTH FIRST SEARCH</span>
+  </div>
+
+  <h2>BFS implementation</h2>
+
+  <div class="grid bfs-impl-grid">
+    <div class="card blue bfs-impl-left">
+      <h3>Implementation</h3>
+
+      <div class="code tiny-code" style="max-height:420px; overflow:auto;">
+<code class="kw">def</code> <code class="fn">bfs</code>(self, v):
+    tree = {}              <code class="cm"># stores the BFS tree as child -> parent</code>
+    to_visit = [(<code class="nm">None</code>, v)]  <code class="cm"># queue of (parent, current vertex) pairs to explore</code>
+
+    <code class="kw">while</code> to_visit:
+        a, b = to_visit.<code class="fn">pop</code>(<code class="nm">0</code>)  <code class="cm"># remove the first pair in the queue</code>
+        <code class="kw">if</code> b <code class="kw">not in</code> tree:       <code class="cm"># visit b only once</code>
+            tree[b] = a          <code class="cm"># remember how we reached b</code>
+            <code class="kw">for</code> n <code class="kw">in</code> self.<code class="fn">_neighbors</code>(b):
+                to_visit.<code class="fn">append</code>((b, n))  <code class="cm"># add b's neighbors to the back of the queue</code>
+
+    <code class="kw">return</code> tree
+
+<code class="kw">if</code> <code class="fn">__name__</code> == <code class="nm">'__main__'</code>:
+    <code class="cm"># 1-->2-->3-->4-->5</code>
+    <code class="cm"># ^   |       |</code>
+    <code class="cm"># |   6-->7   |</code>
+    <code class="cm"># +-----------+</code>
+
+    vs = {<code class="nm">1</code>, <code class="nm">2</code>, <code class="nm">3</code>, <code class="nm">4</code>, <code class="nm">5</code>, <code class="nm">6</code>, <code class="nm">7</code>}
+    es = {(<code class="nm">1</code>,<code class="nm">2</code>), (<code class="nm">2</code>,<code class="nm">3</code>), (<code class="nm">2</code>,<code class="nm">6</code>), (<code class="nm">3</code>,<code class="nm">4</code>), (<code class="nm">4</code>,<code class="nm">1</code>), (<code class="nm">4</code>,<code class="nm">5</code>), (<code class="nm">6</code>,<code class="nm">7</code>)}
+    g = <code class="fn">Graph</code>(vs, es)
+    <code class="fn">print</code>(<code class="nm">"BFS: "</code>, g.<code class="fn">bfs</code>(<code class="nm">2</code>))
+</div>
+    </div>
+
+    <div class="card dark bfs-impl-right">
+      <h3>How it works</h3>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        BFS uses a queue, so the first vertex added is the first one explored.
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        The result is a search tree that records the shortest number of edges from the start vertex.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Time complexity</b>
+          <span>O(|V| + |E|)</span>
+        </div>
+        <div class="pq-card">
+          <b>Why?</b>
+          <span>Each vertex is visited once, and each edge is considered once.</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        BFS is useful for shortest paths in unweighted graphs, reachability, and level-by-level exploration.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bfs-impl-grid{
+      grid-template-columns: 3fr 2fr;
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .bfs-impl-left,
+    .bfs-impl-right{
+      min-height: 0;
+    }
+
+    @media (max-width: 1100px){
+      .bfs-impl-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+<!-- ends BFS start -->
+
+<section class="slide" data-title="Summary">
+  <div class="topline">
+    <span class="badge">Wrap-up</span>
+    <span>SUMMARY</span>
+  </div>
+
+  <h2>What should we remember about graphs?</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Big ideas</h3>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Graphs</b>
+          <span>A graph is a set of vertices and edges: <code>G = (V, E)</code>.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Types</b>
+          <span>Graphs can be undirected, directed, simple, connected, or complete.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Representations</b>
+          <span>Edge set is simple; adjacency set makes neighbor lookup faster.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Traversal</b>
+          <span>DFS uses a stack; BFS uses a queue.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Reachability</b>
+          <span>We can ask whether one vertex can reach another by following neighbors.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>Connectivity</b>
+          <span>Connected, strongly connected, and components describe graph structure.</span>
+        </div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The main goal is to choose a representation that makes graph exploration efficient.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Lecture flow</h3>
+
+      <div class="summary-flow">
+        <div class="summary-step">
+          <span class="summary-num">1</span>
+          <div>
+            <b>Graph basics</b>
+            <p>Vertices, edges, and graph notation.</p>
+          </div>
+        </div>
+
+        <div class="summary-step">
+          <span class="summary-num">2</span>
+          <div>
+            <b>Graph types</b>
+            <p>Directed, undirected, and simple graphs.</p>
+          </div>
+        </div>
+
+        <div class="summary-step">
+          <span class="summary-num">3</span>
+          <div>
+            <b>Representations</b>
+            <p>Edge set and adjacency set.</p>
+          </div>
+        </div>
+
+        <div class="summary-step">
+          <span class="summary-num">4</span>
+          <div>
+            <b>Searching graphs</b>
+            <p>Reachability, DFS, and BFS.</p>
+          </div>
+        </div>
+
+        <div class="summary-step">
+          <span class="summary-num">5</span>
+          <div>
+            <b>Graph structure</b>
+            <p>Paths, cycles, connectivity, and components.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        DFS and BFS are the main tools for exploring graphs once we can find neighbors efficiently.
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Graph search becomes faster when neighbor lookup is fast.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .summary-flow{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      margin-top:10px;
+    }
+
+    .summary-step{
+      display:flex;
+      gap:12px;
+      align-items:flex-start;
+      background:rgba(255,255,255,.06);
+      border-radius:16px;
+      padding:12px 14px;
+    }
+
+    .summary-num{
+      width:34px;
+      height:34px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      color:#071421;
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      flex:0 0 auto;
+    }
+
+    .summary-step b{
+      display:block;
+      font-size:15px;
+      margin-bottom:2px;
+    }
+
+    .summary-step p{
+      margin:0;
+      color:#dffaff;
+      opacity:.9;
+      font-size:13px;
+      line-height:1.35;
+    }
+  </style>
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn">Prev</button>
+  <button id="nextBtn">Next</button>
+  <div class="bar"><div class="fill" id="progressFill"></div></div>
+  <div class="counter" id="counter">1 / 19</div>
+</div>
+
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const fill = document.getElementById('progressFill');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+    fill.style.width = ((current + 1) / slides.length * 100) + '%';
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(current - 1); }
+  });
+  show(0);
+})();
+</script>
+
+</body>
+</html>

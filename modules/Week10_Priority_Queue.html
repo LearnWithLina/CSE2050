@@ -1,0 +1,2505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 10 · Priority Queue — Interactive HTML Slides</title>
+<style>
+
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden
+}
+body:before{
+  content:"";position:fixed;inset:-25%;
+  background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),
+             radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),
+             radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);
+  pointer-events:none;filter:blur(1px)
+}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{
+  display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden
+}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{
+  display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;
+  letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px
+}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);
+  background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800
+}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{
+  background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);
+  border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden
+}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}
+.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}
+.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{
+  font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;
+  padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap
+}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{
+  position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;
+  padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)
+}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}
+.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}
+.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}
+.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.option{
+  width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;
+  font-size:18px;font-weight:850;cursor:pointer;transition:.18s
+}
+.option:hover{transform:translateX(5px);border-color:var(--teal)}.option.correct{background:#dfffe9;border-color:#1fcf86}.option.wrong{background:#ffe1df;border-color:#ff6f61}
+.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:18px 22px;border-radius:0 22px 22px 0;font-size:20px;color:#e8fbff}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}
+.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}
+.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}
+.tabpane{display:none}.tabpane.active{display:block}
+.footer-note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+.tree-wrap{
+  display:grid;place-items:center;min-height:230px;background:rgba(255,255,255,.06);border-radius:18px;padding:10px;overflow:hidden
+}
+svg.tree{width:100%;height:100%;overflow:visible}
+.node{fill:#fff7e8;stroke:rgba(255,255,255,.9);stroke-width:2}
+.node.blue{fill:#e9fbff}.node.green{fill:#e7ffe9}.node.yellow{fill:#fff1c7}.node.coral{fill:#ffe6df}.node.purple{fill:#eee8ff}
+.node.active{stroke:var(--yellow);stroke-width:5}
+.node.path{fill:#f25a08}.node.leaf{fill:#dfffe9}
+.edge{stroke:rgba(255,255,255,.35);stroke-width:3;stroke-linecap:round}
+.edge.path{stroke:var(--yellow);stroke-width:5}
+.label{font-size:30px;font-weight:900;fill:#102332;text-anchor:middle;dominant-baseline:middle}
+.label.dark{fill:#071421}
+.fig-card{border-radius:22px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);padding:14px}
+.fig-row{display:flex;gap:12px;align-items:stretch;flex-wrap:wrap}.fig-col{flex:1;min-width:280px}
+.controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.toggle{padding:10px 14px;border-radius:999px;background:rgba(218, 203, 203, 0.87);color:#034d5a;border:1px solid rgba(255,255,255,.16);font-weight:900;cursor:pointer}
+.toggle.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.mini-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.mini-box{border-radius:16px;padding:12px;background:rgba(255,255,255,.08)}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{border-radius:20px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.metric b{display:block;font-size:18px;margin-bottom:4px}
+.hash-visual, .bucket-visual, .probe-visual, .rehash-visual, .iter-visual{
+  display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06)
+}
+.cell{
+  min-width:56px;height:52px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;
+  box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 8px
+}
+.cell small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--green);font-weight:900;white-space:nowrap}
+.cell.dim{opacity:.24;filter:grayscale(1)}.cell.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.bucket{
+  min-width:120px;min-height:88px;border-radius:18px;background:#fff;color:#112331;box-shadow:0 10px 18px rgba(0,0,0,.14);padding:12px 14px;font-weight:950;display:flex;flex-direction:column;gap:8px
+}
+.bucket .title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0f5d66;font-weight:900}
+.bucket .items{display:flex;flex-wrap:wrap;gap:8px}.bucket .items .cell{min-width:44px;height:38px;font-size:14px;background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.stackbox{
+  min-width:88px;height:44px;border-radius:12px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative
+}
+.stackbox small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:#e38409;font-weight:900;white-space:nowrap}
+.pq-list{display:flex;flex-direction:column;gap:8px}
+.pq-row{display:flex;justify-content:space-between;align-items:center;gap:12px;background:#fff;color:#112331;border-radius:14px;padding:11px 12px;font-weight:900}
+.pq-row .prio{font-size:12px;font-weight:900;color:#0f5d66;background:#e9fbff;padding:4px 8px;border-radius:999px}
+.pq-row.dim{opacity:.35}
+.pq-row.active{outline:3px solid var(--yellow)}
+.pq-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:12px}
+.pq-card{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);border-radius:18px;padding:12px}
+.pq-card b{display:block}
+.heap-visual{display:flex;align-items:flex-start;justify-content:center;min-height:220px}
+.heap-svg{width:min(100%,760px);height:auto}
+.heap-edge{stroke:rgba(255,255,255,.35);stroke-width:4;stroke-linecap:round}
+.heap-node circle{fill:#fff7e8;stroke:#fff7e8;stroke-width:4;filter:drop-shadow(0 8px 12px rgba(0,0,0,.16))}
+.heap-node text{font-size:24px;font-weight:950;fill:#071421;text-anchor:middle;dominant-baseline:middle}
+.heap-node.active circle{fill:#ffd166;stroke:#ffd166}
+.heap-node.done circle{fill:#73e2a7;stroke:#73e2a7}
+.heap-node.dim{opacity:.28}
+.array-strip{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.array-cell{min-width:52px;height:46px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;position:relative}
+.array-cell small{position:absolute;top:-15px;left:50%;transform:translateX(-50%);font-size:11px;color:#71e4c2;font-weight:900}
+.array-cell.active{outline:3px solid var(--yellow)}
+.array-cell.sorted{background:#dfffe9}
+.array-cell.unsorted{opacity:.8}
+.timeline{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+.timeline .step{padding:8px 12px;border-radius:999px;background:rgba(255,255,255,.1);font-weight:900}
+.timeline .step.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.pq-table{width:100%;border-collapse:collapse;font-size:16px;overflow:hidden;border-radius:18px}.pq-table th,.pq-table td{padding:10px 12px;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}.pq-table th{background:#102436;color:#dffaff}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.badge-grid,.mini-grid,.pq-grid{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+}
+
+.kw { color:#ff7bd1; font-weight:900; }
+.cls { color:#6fded2; font-weight:900; }
+.fn { color:#ffd166; font-weight:900; }
+.cm { color:#8db7c8; font-style:italic; }
+.nm { color:#ff8a7a; font-weight:900; }
+.st { color:#fca5a5; }
+</style>
+
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+<section class="slide" data-title="Priority Queues">
+
+<div class="topline"><span class="badge">CSE 2050 · Week 10</span><span>Priority Queues</span></div>
+<h1>Priority Queues</h1>
+<p class="lead">A priority queue serves items by priority instead of arrival order. Heaps make it fast.</p>
+<div class="chips">
+  <span class="chip">priority queue</span><span class="chip">heap</span><span class="chip">upheap</span><span class="chip">downheap</span><span class="chip">heapify</span>
+</div>
+
+</section>
+
+<section class="slide" data-title="Motivation">
+  <div class="topline">
+    <span class="badge">Motivation</span>
+    <span>Choosing what comes out first</span>
+  </div>
+
+  <h2>Same queue, different rule.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Emergency room</h3>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Patients are ranked by urgency. The most urgent patient should be treated first.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card"><b>What is priority?</b><span>Urgency</span></div>
+        <div class="pq-card"><b>Who comes out first?</b><span>Most urgent patient</span></div>
+        <div class="pq-card"><b>Why?</b><span>Highest urgency wins</span></div>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Top priority comes out first</h3>
+
+      <div class="pq-visual">
+        <div class="stackbox"><small></small>priority 1: Mild</div>
+        <div class="stackbox"><small></small>priority 4: Broken arm</div>
+        <div class="stackbox" style="background:linear-gradient(90deg,var(--yellow),#ffe7a1)"><small style="color:#fff"></small>priority 10: Severe chest pain</div>
+        <div class="stackbox"><small></small>priority 2: Flu</div>
+      </div>
+
+      <div class="output">The patient with the greatest urgency should be treated first.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Objectives">
+
+<div class="topline"><span class="badge">Overview</span><span>Objectives</span></div>
+<h2>What you should be able to do</h2>
+<div class="grid g3 grow">
+  <div class="card green"><h3>Vocabulary</h3><p>priority queue, heap, upheap, downheap, heapify, complete binary tree.</p></div>
+  <div class="card blue"><h3>Implementations</h3><p>Build a priority queue using a list, a sorted list, and a heap.</p></div>
+  <div class="card yellow"><h3>Indexing</h3><p>Store a complete binary tree in a list using parent-child index formulas.</p></div>
+  <div class="card coral"><h3>Heap operations</h3><p>Explain insert, findmin, and removemin.</p></div>
+  <div class="card purple"><h3>Heapify</h3><p>Compare slower top-down construction with faster bottom-up construction.</p></div>
+  <div class="card"><h3>Heapsort</h3><p>Use a heap to produce a sorted output.</p></div>
+</div>
+
+</section>
+
+<section class="slide" data-title="Priority queue basics">
+
+<div class="topline"><span class="badge">Basics</span><span>Queue vs Priority Queue</span></div>
+<h2>A priority queue is a queue where priority decides the order to remove.</h2>
+<div class="grid g2 grow">
+  <div class="card blue pq-q-slide">
+    <h3>Choose a type</h3>
+    <div class="chips">
+      <button class="toggle active" type="button" data-qtype="fifo">Queue</button>
+      <button class="toggle" type="button" data-qtype="pq">Priority queue</button>
+    </div>
+    <div class="callout" id="pqQText" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      A queue is FIFO: first in, first out.
+    </div>
+    <div class="pq-card" style="margin-top:14px;">
+      <b>Order rule</b>
+      <div id="pqQRule">Arrival time</div>
+    </div>
+    <div class="pq-card" style="margin-top:12px;">
+      <b>When it helps</b>
+      <div id="pqQHelp">Lineups, buffers, and waiting rooms.</div>
+    </div>
+  </div>
+  <div class="card dark">
+    <h3>Same items, different order</h3>
+    <div class="pq-visual" id="pqQVisual">
+      <div class="stackbox"><small>arrived 1st</small>John</div>
+      <br>
+      <div class="stackbox"><small>arrived 2nd</small>Ana</div><br>
+      <div class="stackbox"><small>arrived 3rd</small>Ryan</div><br>
+      <div class="stackbox"><small>arrived 4th</small>Alex</div>
+    </div>
+    <div class="output" id="pqQOut">Queue: John comes out first.</div>
+  </div>
+</div>
+<script>
+  (function(){
+    const section = document.currentScript.closest('.slide');
+      const slide = section && section.querySelector('.pq-q-slide');
+    if(!slide) return;
+    const txt = slide.ownerDocument.querySelector('#pqQText');
+    const rule = slide.ownerDocument.querySelector('#pqQRule');
+    const help = slide.ownerDocument.querySelector('#pqQHelp');
+    const out = slide.ownerDocument.querySelector('#pqQOut');
+    const vis = slide.ownerDocument.querySelector('#pqQVisual');
+    function render(mode){
+      if(mode==='fifo'){
+        txt.textContent = 'A queue is FIFO: first in, first out.';
+        rule.textContent = 'Arrival order';
+        help.textContent = 'People in line, packet buffers, tasks waiting in order.';
+        out.textContent = 'Queue: John comes out first.';
+        vis.innerHTML = `
+          <div class="stackbox">John<small>arrived 1st</small></div><br>
+          <div class="stackbox">Ana<small>arrived 2nd</small></div><br>
+          <div class="stackbox">Ryan<small>arrived 3rd</small></div><br>
+          <div class="stackbox">Alex<small>arrived 4th</small></div>`;
+      } else {
+        txt.textContent = 'A priority queue is a special type of queue where each element has a priority. Elements with higher priority are removed before lower-priority elements. If two elements have the same priority, they are served in the order they were inserted. The highest priority depends on how the priority queue is defined: Min-priority queue: The element with the smallest value has the highest priority and is removed first. Max-priority queue: The element with the largest value has the highest priority and is removed first.';
+        vis.innerHTML = 
+        rule.textContent = 'Priority order';
+        help.textContent = 'Emergency rooms, schedulers, and leaderboards.';
+        out.textContent = 'Priority queue: Ryan comes out first because he has the highest priority.';
+        vis.innerHTML = `
+          <div class="stackbox"><small>priority 3</small>John</div><br>
+          <div class="stackbox"><small>priority 4</small>Ana</div><br>
+          <div class="stackbox" style="background:linear-gradient(90deg,var(--yellow),#ffe7a1)"><small>priority 1</small>Ryan</div><br>
+          <div class="stackbox"><small>priority 5</small>Alex</div>`;
+      }
+      slide.querySelectorAll('[data-qtype]').forEach(b=>b.classList.toggle('active', b.dataset.qtype===mode));
+    }
+    slide.querySelectorAll('[data-qtype]').forEach(b=>b.addEventListener('click', ()=>render(b.dataset.qtype)));
+    render('fifo');
+  })();
+</script>
+
+</section>
+
+<section class="slide" data-title="ADT">
+
+<div class="topline"><span class="badge">ADT</span><span>The Priority Queue ADT</span></div>
+<h2>The Priority Queue ADT defines the operations, not the implementation.</h2>
+<div class="grid g2 grow">
+  <div class="card dark">
+    <h3>Priority Queue supports the following operations</h3>
+    <table class="pq-table">
+      <thead><tr><th>Operation</th><th>Description</th></tr></thead>
+      <tbody>
+        <tr><td><code>insert(item, priority)</code></td><td>Add item with the given priority.</td></tr>
+        <tr><td><code>findmin()</code></td><td>Return the item with the highest priority.</td></tr>
+        <tr><td><code>removemin()</code></td><td>Remove and return the item with the highest priority.</td></tr>
+      </tbody>
+    </table>
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      The ADT tells us what the structure must do. The data structure tells us how to do it efficiently.
+    </div>
+  </div>
+  <div class="card blue">
+    <h3>What a good implementation should support</h3>
+    <div class="pq-grid">
+      <div class="pq-card"><b>Fast insert</b><span>Put a new item in quickly.</span></div>
+      <div class="pq-card"><b>Fast min</b><span>Find the smallest priority quickly.</span></div>
+      <div class="pq-card"><b>Fast remove</b><span>Remove the smallest priority quickly.</span></div>
+    </div>
+    <div class="output" style="margin-top:14px;">The goal is to improve running time without changing the behavior.</div>
+  </div>
+</div>
+
+</section>
+
+<section class="slide" data-title="List implementation">
+
+<div class="topline"><span class="badge">Idea 1</span><span>IMPLEMENTATION USING A LIST</span></div>
+<h2>Idea 1 - Ordered List</h2>
+<div class="grid g2 grow pq-list-slide">
+  <div class="card blue">
+    <h3>Idea 1: Ordered list</h3>
+    <p>Store every entry in a plain list and scan for the minimum.</p>
+    <h3>Think about the data</h3>
+    <p>Insert is easy because we just append the new entry.</p>
+    <p>But <code>findmin()</code> and <code>removemin()</code> must search through the whole list.</p>
+    <div class="chips" style="margin-top:10px;">
+      <button class="toggle active" type="button" data-pqstep="add">Insert</button>
+      <button class="toggle" type="button" data-pqstep="find">Find min</button>
+      <button class="toggle" type="button" data-pqstep="remove">Remove min</button>
+      <button class="toggle" type="button" data-pqstep="reset">Reset</button>
+    </div>
+    <div class="output" id="pqListOut">Click <b>Insert</b> to add the next entry.</div>
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      Running times: insert O(1) using append, findmin O(n) using linear search, removemin O(n) search and remove.
+    </div>
+  </div>
+  <div class="card dark">
+    <h3>Current list</h3>
+    <div class="pq-list" id="pqListVisual"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    const section = document.currentScript.closest('.slide');
+      const slide = section && section.querySelector('.pq-list-slide');
+    if(!slide) return;
+    const entries = [
+      ['John',3], ['Ana',4], ['Ryan',2], ['Alex',1]
+    ];
+    let list = [];
+    let next = 0;
+    const vis = slide.ownerDocument.querySelector('#pqListVisual');
+    const out = slide.ownerDocument.querySelector('#pqListOut');
+    function render(highlight=null){
+      vis.innerHTML = list.length ? list.map((e,i)=>{
+        const cls = i===highlight ? 'pq-row active' : 'pq-row';
+        return `<div class="${cls}"><span>${e[0]}</span><span class="prio">${e[1]}</span></div>`;
+      }).join('') : '<div class="output" style="min-height:120px;display:grid;place-items:center;">The list is empty.</div>';
+    }
+    function minIndex(){
+      if(!list.length) return -1;
+      let m=0;
+      for(let i=1;i<list.length;i++) if(list[i][1] < list[m][1]) m=i;
+      return m;
+    }
+    function action(mode){
+      if(mode==='add'){
+        if(next < entries.length){
+          list.push(entries[next++]);
+          out.textContent = `Inserted ${list[list.length-1][0]} with priority ${list[list.length-1][1]}.`;
+        } else out.textContent = 'No more preset entries to insert.';
+        render();
+      } else if(mode==='find'){
+        const m = minIndex();
+        if(m<0){ out.textContent = 'The list is empty.'; render(); return; }
+        render(m);
+        out.textContent = `findmin() scans the list and returns ${list[m][0]} with priority ${list[m][1]}.`;
+      } else if(mode==='remove'){
+        const m = minIndex();
+        if(m<0){ out.textContent = 'The list is empty.'; render(); return; }
+        const removed = list.splice(m,1)[0];
+        out.textContent = `removemin() removed ${removed[0]} with priority ${removed[1]}.`;
+        render();
+      } else if(mode==='reset'){
+        list=[]; next=0; out.innerHTML='Click <b>Insert</b> to add the next entry.'; render();
+      }
+      slide.querySelectorAll('[data-pqstep]').forEach(b=>b.classList.toggle('active', b.dataset.pqstep===mode));
+    }
+    slide.querySelectorAll('[data-pqstep]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.pqstep)));
+    render();
+  })();
+</script>
+
+</section>
+
+<section class="slide" data-title="Reverse sorted list">
+
+<div class="topline"><span class="badge">Idea 2</span><span>IMPLEMENTATION USING A REVERSE SORTED LIST</span></div>
+<h2>Idea 2 - Reverse Sorted List</h2>
+<div class="grid g2 grow pq-sorted-slide">
+  <div class="card blue">
+    <h3>Idea 2: Reverse Sorted List</h3>
+    <p>Keep the list sorted backward so the minimum is always at the end.</p>
+    <h3>Why this helps</h3>
+    <p>Now <code>findmin()</code> and <code>removemin()</code> are fast.</p>
+    <p>Insertion becomes slower because the new item may need to move through the list.</p>
+    <div class="chips" style="margin-top:10px;">
+      <button class="toggle active" type="button" data-sorted="add">Insert next</button>
+      <button class="toggle" type="button" data-sorted="find">Find min</button>
+      <button class="toggle" type="button" data-sorted="remove">Remove min</button>
+      <button class="toggle" type="button" data-sorted="reset">Reset</button>
+    </div>
+    <div class="output" id="pqSortedOut">Insert items and keep the list in descending priority order.</div>
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      Running times: insert O(n), findmin O(1), removemin O(1).
+    </div>
+  </div>
+  <div class="card dark">
+    <h3>Reverse sorted list</h3>
+    <div class="pq-list" id="pqSortedVisual"></div>
+  </div>
+</div>
+<script>
+  (function(){
+    const section = document.currentScript.closest('.slide');
+      const slide = section && section.querySelector('.pq-sorted-slide');
+    if(!slide) return;
+    const entries = [['Ryan',3], ['Sarah',4], ['Tom',2], ['Mia',5]];
+    let list = [];
+    let next = 0;
+    const vis = slide.ownerDocument.querySelector('#pqSortedVisual');
+    const out = slide.ownerDocument.querySelector('#pqSortedOut');
+    function render(highlight=null){
+      vis.innerHTML = list.length ? list.map((e,i)=>{
+        const cls = i===highlight ? 'pq-row active' : 'pq-row';
+        return `<div class="${cls}"><span>${e[0]}</span><span class="prio">${e[1]}</span></div>`;
+      }).join('') : '<div class="output" style="min-height:120px;display:grid;place-items:center;">The list is empty.</div>';
+    }
+    function sortDesc(){ list.sort((a,b)=>b[1]-a[1]); }
+    function minIndex(){
+      if(!list.length) return -1;
+      let m=list.length-1;
+      for(let i=0;i<list.length;i++) if(list[i][1] < list[m][1]) m=i;
+      return m;
+    }
+    function action(mode){
+      if(mode==='add'){
+        if(next < entries.length){
+          list.push(entries[next++]); sortDesc();
+          out.textContent = 'The list is sorted after each insertion.';
+        } else out.textContent = 'No more preset entries to insert.';
+        render();
+      } else if(mode==='find'){
+        const m=minIndex();
+        if(m<0){ out.textContent='The list is empty.'; render(); return; }
+        render(m);
+        out.textContent = `findmin() is constant time because the minimum is at the end: ${list[m][0]} (${list[m][1]}).`;
+      } else if(mode==='remove'){
+        const m=minIndex();
+        if(m<0){ out.textContent='The list is empty.'; render(); return; }
+        const removed = list.splice(m,1)[0];
+        out.textContent = `removemin() removed ${removed[0]} with priority ${removed[1]}.`;
+        render();
+      } else if(mode==='reset'){
+        list=[]; next=0; out.textContent='Insert items and keep the list in descending priority order.'; render();
+      }
+      slide.querySelectorAll('[data-sorted]').forEach(b=>b.classList.toggle('active', b.dataset.sorted===mode));
+    }
+    slide.querySelectorAll('[data-sorted]').forEach(b=>b.addEventListener('click',()=>action(b.dataset.sorted)));
+    render();
+  })();
+</script>
+
+</section>
+
+
+<section class="slide" data-title="Heap definition">
+  <div class="topline">
+    <span class="badge">Heaps</span>
+    <span>Heap Data Structure</span>
+  </div>
+
+  <h2>New idea: Heap</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>What is a heap?</h3>
+      <p>
+        A <b>heap</b> is a specialized binary tree that satisfies the <b>heap property</b>.
+        It is usually stored as a <b>complete binary tree</b>, meaning every level is full
+        except possibly the last, and the last level is filled from left to right.
+      </p>
+
+      <p>
+        In a <b>min heap</b>, every parent node is less than or equal to its children.
+        In a <b>max heap</b>, every parent node is greater than or equal to its children.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Heaps are commonly used to implement <b>priority queues</b> because they make it efficient
+        to insert items and remove the highest- or lowest-priority item.
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">complete binary tree</span>
+        <span class="chip">heap property</span>
+        <span class="chip">priority queue</span>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Min heap and max heap</h3>
+
+      <div class="grid g2" style="margin-top:12px;">
+        <div>
+          <div class="small" style="margin-bottom:8px;">Min heap</div>
+          <div class="tree-wrap" style="min-height:240px;">
+            <svg class="tree" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid meet">
+              <line class="edge" x1="210" y1="45" x2="120" y2="125"></line>
+              <line class="edge" x1="210" y1="45" x2="300" y2="125"></line>
+              <line class="edge" x1="120" y1="125" x2="85" y2="205"></line>
+              <line class="edge" x1="120" y1="125" x2="155" y2="205"></line>
+              <line class="edge" x1="300" y1="125" x2="265" y2="205"></line>
+              <line class="edge" x1="300" y1="125" x2="335" y2="205"></line>
+
+              <circle class="node green" cx="210" cy="45" r="28"></circle>
+              <text class="label dark" x="210" y="45">5</text>
+
+              <circle class="node blue" cx="120" cy="125" r="24"></circle>
+              <text class="label dark" x="120" y="125">12</text>
+
+              <circle class="node blue" cx="300" cy="125" r="24"></circle>
+              <text class="label dark" x="300" y="125">20</text>
+
+              <circle class="node yellow" cx="85" cy="205" r="20"></circle>
+              <text class="label dark" x="85" y="205">30</text>
+
+              <circle class="node yellow" cx="155" cy="205" r="20"></circle>
+              <text class="label dark" x="155" y="205">15</text>
+
+              <circle class="node yellow" cx="265" cy="205" r="20"></circle>
+              <text class="label dark" x="265" y="205">25</text>
+
+              <circle class="node yellow" cx="335" cy="205" r="20"></circle>
+              <text class="label dark" x="335" y="205">40</text>
+            </svg>
+          </div>
+        </div>
+
+        <div>
+          <div class="small" style="margin-bottom:8px;">Max heap</div>
+          <div class="tree-wrap" style="min-height:240px;">
+            <svg class="tree" viewBox="0 0 420 260" preserveAspectRatio="xMidYMid meet">
+              <line class="edge" x1="210" y1="45" x2="120" y2="125"></line>
+              <line class="edge" x1="210" y1="45" x2="300" y2="125"></line>
+              <line class="edge" x1="120" y1="125" x2="85" y2="205"></line>
+              <line class="edge" x1="120" y1="125" x2="155" y2="205"></line>
+              <line class="edge" x1="300" y1="125" x2="265" y2="205"></line>
+              <line class="edge" x1="300" y1="125" x2="335" y2="205"></line>
+
+              <circle class="node coral" cx="210" cy="45" r="28"></circle>
+              <text class="label dark" x="210" y="45">50</text>
+
+              <circle class="node blue" cx="120" cy="125" r="24"></circle>
+              <text class="label dark" x="120" y="125">30</text>
+
+              <circle class="node blue" cx="300" cy="125" r="24"></circle>
+              <text class="label dark" x="300" y="125">20</text>
+
+              <circle class="node yellow" cx="85" cy="205" r="20"></circle>
+              <text class="label dark" x="85" y="205">10</text>
+
+              <circle class="node yellow" cx="155" cy="205" r="20"></circle>
+              <text class="label dark" x="155" y="205">15</text>
+
+              <circle class="node yellow" cx="265" cy="205" r="20"></circle>
+              <text class="label dark" x="265" y="205">8</text>
+
+              <circle class="node yellow" cx="335" cy="205" r="20"></circle>
+              <text class="label dark" x="335" y="205">12</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        In a min heap, the smallest value is at the root. In a max heap, the largest value is at the root.
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Heap as a list">
+  <div class="topline">
+    <span class="badge">Representation</span>
+    <span>COMPLETE BINARY TREE AS A LIST</span>
+  </div>
+
+  <h2>A heap is stored in a list.</h2>
+
+  <div class="grid g2 grow hlist-slide">
+    <div class="card blue hlist-left">
+      <p>
+        A heap is usually stored as a <b>complete binary tree</b>, so we can use a
+        <b>list</b> to store the elements. The list stores the keys in <b>level-order</b>:
+        from left to right, one level at a time.
+      </p>
+
+      <p>
+        Once we know the index <b>i</b> of a node, we can find its relatives using only math:
+        <br><b>left child = 2i + 1</b>, <br><b>right child = 2i + 2</b><br>
+        <b>parent = (i - 1) // 2</b>.
+      </p>
+
+      <div class="array-strip hlist-strip" id="hlistStrip"></div>
+
+      <div class="badge-grid" style="margin-top:14px;">
+        <div class="metric"><b>Selected index</b><span id="hlistIdx">0</span></div>
+        <div class="metric"><b>Key</b><span id="hlistKey">5</span></div>
+        <div class="metric"><b>Left child</b><span id="hlistLeft">1</span></div>
+        <div class="metric"><b>Right child</b><span id="hlistRight">2</span></div>
+        <div class="metric"><b>Parent</b><span id="hlistParent">—</span></div>
+        <div class="metric"><b>Level-order</b><span>list form</span></div>
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The list alone tells us where every child and parent is.
+      </div>
+    </div>
+
+    <div class="card dark hlist-right">
+      <div class="hlist-right-list" id="hlistRightStrip"></div>
+
+      <div class="tree-wrap" style="min-height:310px; margin-top:14px;">
+        <svg class="tree" viewBox="0 0 860 360" preserveAspectRatio="xMidYMid meet">
+          <line class="edge" x1="430" y1="60" x2="300" y2="145"></line>
+          <line class="edge" x1="430" y1="60" x2="560" y2="145"></line>
+          <line class="edge" x1="300" y1="145" x2="230" y2="245"></line>
+          <line class="edge" x1="300" y1="145" x2="370" y2="245"></line>
+          <line class="edge" x1="560" y1="145" x2="500" y2="245"></line>
+          <line class="edge" x1="560" y1="145" x2="620" y2="245"></line>
+
+          <g class="hlist-node heap-node" data-idx="0">
+            <circle class="node" cx="430" cy="60" r="32"></circle>
+            <text class="heap-index" x="430" y="5">0</text>
+            <text class="heap-key" x="430" y="67">5</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="1">
+            <circle class="node" cx="300" cy="145" r="30"></circle>
+            <text class="heap-index" x="300" y="100">1</text>
+            <text class="heap-key" x="290" y="152">12</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="2">
+            <circle class="node" cx="560" cy="145" r="30"></circle>
+            <text class="heap-index" x="560" y="100">2</text>
+            <text class="heap-key" x="570" y="152">20</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="3">
+            <circle class="node" cx="230" cy="245" r="30"></circle>
+            <text class="heap-index" x="230" y="200">3</text>
+            <text class="heap-key" x="230" y="252">30</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="4">
+            <circle class="node" cx="370" cy="245" r="30"></circle>
+            <text class="heap-index" x="370" y="200">4</text>
+            <text class="heap-key" x="370" y="252">15</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="5">
+            <circle class="node" cx="500" cy="245" r="30"></circle>
+            <text class="heap-index" x="500" y="200">5</text>
+            <text class="heap-key" x="500" y="252">25</text>
+          </g>
+
+          <g class="hlist-node heap-node" data-idx="6">
+            <circle class="node" cx="620" cy="245" r="30"></circle>
+            <text class="heap-index" x="620" y="200">6</text>
+            <text class="heap-key" x="620" y="252">40</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="output" id="hlistOut" style="margin-top:14px;">
+        The list stores the heap in level-order: 5, 12, 20, 30, 15, 25, 40.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .hlist-slide .hlist-strip{
+      margin-top:14px;
+    }
+
+    .hlist-right-list{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:flex-start;
+      margin-top:4px;
+    }
+
+    .hlist-item{
+      min-width:68px;
+      height:58px;
+      border-radius:14px;
+      background:#fff;
+      color:#112331;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      cursor:pointer;
+      padding:0 10px;
+      transition:transform .18s ease, outline .18s ease, opacity .18s ease;
+    }
+
+    .hlist-item small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+      color:#71e4c2;
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .hlist-item.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.04);
+    }
+
+    .hlist-item.dim{
+      opacity:.3;
+      filter:grayscale(1);
+    }
+
+    .hlist-node circle{
+      fill:#ffffff;
+      stroke:#ffffff;
+      stroke-width:4;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+      transition:fill .2s ease, stroke .2s ease, transform .2s ease, opacity .2s ease;
+      transform-origin:center;
+    }
+
+    .hlist-node .heap-index{
+      font-size:28px;
+      font-weight:900;
+      fill:#3df4f4;
+      text-anchor:middle;
+      pointer-events:none;
+    }
+
+    .hlist-node .heap-key{
+      font-size:25px;
+      font-weight:950;
+      fill:#08131f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+    }
+
+    .hlist-node.active circle{
+      fill:#ec9113;
+      stroke:var(--yellow);
+      stroke-width:6;
+      transform:scale(1.08);
+    }
+
+    .hlist-node.dim{
+      opacity:.25;
+    }
+
+    .hlist-edge-active{
+      stroke:var(--yellow) !important;
+      stroke-width:6 !important;
+      opacity:1 !important;
+    }
+
+    @media (max-width:1100px){
+      .hlist-slide .grid.g2{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const section = document.currentScript.closest('.slide');
+      const slide = section && section.querySelector('.hlist-slide');
+      if (!slide) return;
+
+      const keys = [5, 12, 20, 30, 15, 25, 40];
+
+      const strip = slide.ownerDocument.querySelector('#hlistStrip');
+      const rightStrip = slide.ownerDocument.querySelector('#hlistRightStrip');
+      const idx = slide.ownerDocument.querySelector('#hlistIdx');
+      const key = slide.ownerDocument.querySelector('#hlistKey');
+      const left = slide.ownerDocument.querySelector('#hlistLeft');
+      const right = slide.ownerDocument.querySelector('#hlistRight');
+      const parent = slide.ownerDocument.querySelector('#hlistParent');
+      const out = slide.ownerDocument.querySelector('#hlistOut');
+
+      const nodeIds = ['hlist-node-0'];
+
+      function render(sel = 0) {
+        if (!strip || !rightStrip) return;
+
+        const cells = keys.map((v, i) =>
+          `<div class="hlist-item ${i === sel ? 'active' : ''}" data-i="${i}">
+             <small>${i}</small>${v}
+           </div>`
+        ).join('');
+
+        strip.innerHTML = cells;
+        rightStrip.innerHTML = cells;
+
+        slide.querySelectorAll('.hlist-item').forEach(el => {
+          el.addEventListener('click', () => render(+el.dataset.i));
+        });
+
+        if (idx) idx.textContent = sel;
+        if (key) key.textContent = keys[sel];
+        if (left) left.textContent = 2 * sel + 1;
+        if (right) right.textContent = 2 * sel + 2;
+        if (parent) parent.textContent = sel === 0 ? '—' : Math.floor((sel - 1) / 2);
+        if (out) out.textContent = `Index ${sel} stores key ${keys[sel]}. Left child = ${2 * sel + 1}, right child = ${2 * sel + 2}.`;
+
+        slide.querySelectorAll('.hlist-node').forEach(n => {
+          const active = +n.dataset.idx === sel;
+          n.classList.toggle('active', active);
+          n.classList.toggle('dim', !active);
+        });
+
+        // Highlight the selected path in the tree by turning parent edges bright only for the selected node
+        const edges = slide.querySelectorAll('.edge');
+        edges.forEach(e => e.classList.remove('hlist-edge-active'));
+
+        if (sel === 1 || sel === 2) {
+          slide.querySelector(sel === 1 ? '.edge:nth-of-type(1)' : '.edge:nth-of-type(2)')?.classList.add('hlist-edge-active');
+        } else if (sel === 3 || sel === 4) {
+          slide.querySelector('.edge:nth-of-type(1)')?.classList.add('hlist-edge-active');
+          slide.querySelector('.edge:nth-of-type(3)')?.classList.add('hlist-edge-active');
+          if (sel === 4) slide.querySelector('.edge:nth-of-type(4)')?.classList.add('hlist-edge-active');
+        } else if (sel === 5 || sel === 6) {
+          slide.querySelector('.edge:nth-of-type(2)')?.classList.add('hlist-edge-active');
+          slide.querySelector('.edge:nth-of-type(5)')?.classList.add('hlist-edge-active');
+          if (sel === 6) slide.querySelector('.edge:nth-of-type(6)')?.classList.add('hlist-edge-active');
+        } else if (sel > 0) {
+          // general simple highlight for all non-root nodes
+          const pathMap = {
+            1: [1],
+            2: [2],
+            3: [1, 3],
+            4: [1, 4],
+            5: [2, 5],
+            6: [2, 6]
+          };
+          (pathMap[sel] || []).forEach((edgeIndex, i) => {
+            const edge = slide.querySelectorAll('.edge')[edgeIndex - 1];
+            if (edge) edge.classList.add('hlist-edge-active');
+          });
+        }
+      }
+
+      render(0);
+    })();
+  </script>
+</section>
+<section class="slide" data-title="Entry class">
+
+  <div class="topline"><span class="badge">Code</span><span>ENTRY CLASS</span></div>
+  <h2>Store the item and its priority in one object.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <div class="code tiny-code">
+<code class="kw">class</code> <code class="cls">Entry</code>:
+    <code class="kw">def</code> <code class="fn">__init__</code>(self, item, priority):
+        self.priority = priority
+        self.item = item
+
+    <code class="kw">def</code> <code class="fn">__lt__</code>(self, other):
+        <code class="cm"># Compare by priority only</code>
+        <code class="kw">return</code> self.priority &lt; other.priority
+      </div>
+    </div>
+    <div class="card blue">
+      <h3>Why this matters</h3>
+      <p>The heap compares entries to decide which one should move up or down.</p>
+      <p>By defining <code>__lt__</code>, we make the comparison based on priority.</p>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">That means the item can be anything, but the priority controls the heap order.</div>
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card"><b>item</b><span>the thing we store</span></div>
+        <div class="pq-card"><b>priority</b><span>the key used for ordering</span></div>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<section class="slide" data-title="HeapPQ class">
+
+  <div class="topline"><span class="badge">Code</span><span>HEAPPQ</span></div>
+  <h2>The heap priority queue keeps entries in a list.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <div class="code tiny-code">
+<code class="kw">class</code> <code class="cls">HeapPQ</code>:
+    <code class="kw">def</code> <code class="fn">__init__</code>(self):
+        self._entries = []
+
+    <code class="kw">def</code> <code class="fn">_parent</code>(self, i):
+        <code class="kw">return</code> (i - 1) // 2
+
+    <code class="kw">def</code> <code class="fn">_children</code>(self, i):
+        left = 2 * i + 1
+        right = 2 * i + 2
+        <code class="kw">return</code> range(left, min(len(self._entries), right + 1))
+      </div>
+    </div>
+    <div class="card blue">
+      <h3>What the helpers do</h3>
+      <div class="pq-grid">
+        <div class="pq-card"><b>__init__</b><span>Start with an empty list.</span></div>
+        <div class="pq-card"><b>_parent</b><span>Find the parent index.</span></div>
+        <div class="pq-card"><b>_children</b><span>Find the valid children.</span></div>
+      </div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">The list is the storage, and the indices encode the tree.</div>
+    </div>
+  </div>
+
+</section>
+
+<!-- find min -->
+ <section class="slide" data-title="Heap idea">
+
+<div class="topline"><span class="badge">Idea 3</span><span>IMPLEMENTATION USING A HEAP</span></div>
+<h3><code>findmin</code> : A heap keeps the minimum at the root and stays balanced.</h3>
+<div class="grid g2 grow">
+  <div class="card blue">
+    <p>Because the minimum is at the root, <code>findmin()</code> is constant time.</p>
+      <div class="code tiny-code">
+  <code class="kw">def</code> <code class="fn">def findmin</code>(self):
+    return self._entries[0].item
+  <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0; font-size: 18px;">
+Findmin has O(1) time.
+
+      </div>
+      </div>
+  </div>
+  <div class="card dark">
+    <h3>Min-heap example [2, 7, 4, 8, 10, 6, 9]</h3>
+    <div class="heap-visual">
+      <svg class="heap-svg" viewBox="0 0 860 360" preserveAspectRatio="xMidYMid meet">
+        <line class="heap-edge" x1="430" y1="55" x2="300" y2="145"></line>
+        <line class="heap-edge" x1="430" y1="55" x2="560" y2="145"></line>
+        <line class="heap-edge" x1="300" y1="145" x2="230" y2="245"></line>
+        <line class="heap-edge" x1="300" y1="145" x2="370" y2="245"></line>
+        <line class="heap-edge" x1="560" y1="145" x2="500" y2="245"></line>
+        <line class="heap-edge" x1="560" y1="145" x2="620" y2="245"></line>
+        <g class="heap-node"><circle cx="430" cy="55" r="30" style="color:#3df4f4;"></circle><text x="430" y="55" style="color: #7750f9;">2</text></g>
+        <g class="heap-node"><circle cx="300" cy="145" r="26"></circle><text x="300" y="145">7</text></g>
+        <g class="heap-node"><circle cx="560" cy="145" r="26"></circle><text x="560" y="145">4</text></g>
+        <g class="heap-node"><circle cx="230" cy="245" r="22"></circle><text x="230" y="245">8</text></g>
+        <g class="heap-node"><circle cx="370" cy="245" r="22"></circle><text x="370" y="245">10</text></g>
+        <g class="heap-node"><circle cx="500" cy="245" r="22"></circle><text x="500" y="245">6</text></g>
+        <g class="heap-node"><circle cx="620" cy="245" r="22"></circle><text x="620" y="245">9</text></g>
+      </svg>
+    </div>
+  </div>
+</div>
+
+</section>
+
+
+<!-- end old insert -->
+
+<section class="slide" data-title="Upheap">
+  <div class="topline"><span class="badge">Operation</span><span>INSERT AND UPHEAP</span></div>
+  <h3><code>Insert</code>: append the new item at the end, then compare it with its parent and swap upward if needed.</h3>
+
+  <div class="grid g2 grow pq-upheap-slide">
+    <div class="card blue">
+      <div class="code tiny-code">
+<code class="kw">def</code> <code class="fn">insert</code>(self, item, priority):
+    <code class="cm"># Add the new entry at the end of the list</code>
+    self._entries.append(<code class="cls">Entry</code>(item, priority))
+    <code class="cm"># Fix heap order from the new index upward</code>
+    self._upheap(len(self._entries) - <code class="nm">1</code>)
+
+<code class="kw">def</code> <code class="fn">_parent</code>(self, i):
+    <code class="cm"># Parent index in a list-based heap</code>
+    <code class="kw">return</code> (i - <code class="nm">1</code>) // <code class="nm">2</code>
+
+<code class="kw">def</code> <code class="fn">_swap</code>(self, a, b):
+    L = self._entries
+    L[a], L[b] = L[b], L[a]
+
+<code class="kw">def</code> <code class="fn">_upheap</code>(self, i):
+    L = self._entries
+    parent = self._parent(i)
+    <code class="kw">if</code> i &gt; <code class="nm">0</code> and L[i] &lt; L[parent]:
+        self._swap(i, parent)
+        self._upheap(parent)
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0; font-size: 18px;">
+        Upheap fixes the heap order in at most O(log n) time in the worst case.
+
+      </div>
+
+      <div class="note" style="margin-top:14px;">
+        Start with <b>[5, 10, 8, 15]</b> and insert <b>1</b>.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="timeline" id="pqUpSteps"></div>
+      <div class="callout" id="pqUpFormula" style="margin-top:10px;color:#102332;background:#fff7d0;">
+        Click Next to insert the new item.
+      </div>
+
+      <div class="array-strip" id="pqUpArray" style="margin-top:12px;"></div>
+
+      <div class="upheap-tree-wrap">
+        <svg class="upheap-tree" viewBox="0 0 860 340" preserveAspectRatio="xMidYMid meet">
+          <line class="upheap-edge" id="uh_e1" x1="430" y1="60" x2="300" y2="145"></line>
+          <line class="upheap-edge" id="uh_e2" x1="430" y1="60" x2="560" y2="145"></line>
+          <line class="upheap-edge" id="uh_e3" x1="300" y1="145" x2="230" y2="245"></line>
+          <line class="upheap-edge" id="uh_e4" x1="300" y1="145" x2="370" y2="245"></line>
+
+          <g class="upheap-node" data-idx="0">
+            <circle cx="430" cy="60" r="32"></circle>
+            <text class="upheap-index" x="430" y="25" style="font-size: 20px;">0</text>
+            <text class="upheap-key" x="430" y="67">5</text>
+          </g>
+
+          <g class="upheap-node" data-idx="1">
+            <circle cx="300" cy="145" r="26"></circle>
+            <text class="upheap-index" x="300" y="100" style="font-size: 20px;">1</text>
+            <text class="upheap-key" x="300" y="152">10</text>
+          </g>
+
+          <g class="upheap-node" data-idx="2">
+            <circle cx="560" cy="145" r="26"></circle>
+            <text class="upheap-index" x="560" y="100" style="font-size: 20px;">2</text>
+            <text class="upheap-key" x="560" y="152">8</text>
+          </g>
+
+          <g class="upheap-node" data-idx="3">
+            <circle cx="230" cy="245" r="22"></circle>
+            <text class="upheap-index" x="230" y="200" style="font-size: 20px;">3</text>
+            <text class="upheap-key" x="230" y="252">15</text>
+          </g>
+
+          <g class="upheap-node" data-idx="4">
+            <circle cx="370" cy="245" r="22"></circle>
+            <text class="upheap-index" x="370" y="200" style="font-size: 20px;">4</text>
+            <text class="upheap-key" x="370" y="252">new</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="output" id="pqUpOut" style="margin-top:14px;">
+        Click Next to watch the new item move upward.
+      </div>
+
+      <div class="chips" style="margin-top:10px;">
+        <button class="actionbtn" id="pqUpNext" type="button">Next step</button>
+        <button class="actionbtn ghostbtn" id="pqUpReset" type="button">Reset</button>
+      </div>
+
+      <div class="array-strip" id="pqUpArrayTop" style="margin-top:10px; font-size: 20px;"></div>
+    </div>
+  </div>
+
+  <style>
+    .pq-upheap-slide{overflow:hidden;}
+    .upheap-tree-wrap{
+      width:100%;
+      min-height:200px;
+      background:rgba(255,255,255,.06);
+      border-radius:22px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      overflow:hidden;
+      margin-top:10px;
+      padding:6px 10px 10px;
+    }
+    .upheap-tree{width:min(100%, 860px);height:auto;}
+
+    .timeline{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:8px 0 10px;
+    }
+    .step{
+      border-radius:999px;
+      padding:8px 12px;
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+    .step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+
+    .upheap-edge{
+      stroke:rgba(255,255,255,.34);
+      stroke-width:4;
+      stroke-linecap:round;
+      transition:stroke .2s ease, stroke-width .2s ease, opacity .2s ease;
+    }
+    .upheap-edge.active{
+      stroke:var(--yellow);
+      stroke-width:6;
+      opacity:1;
+    }
+
+    .upheap-node circle{
+      fill:#ffffff;
+      stroke:#ffffff;
+      stroke-width:4;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+      transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;
+      transform-origin:center;
+    }
+    .upheap-node .upheap-index{
+      font-size:15px;
+      font-weight:900;
+      fill:#71e4c2;
+      text-anchor:middle;
+      pointer-events:none;
+    }
+    .upheap-node .upheap-key{
+      font-size:22px;
+      font-weight:950;
+      fill:#08131f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+    }
+
+    .upheap-node.active circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.08);
+    }
+    .upheap-node.parent circle{
+      fill:#65d8ff;
+      stroke:#65d8ff;
+      stroke-width:6;
+    }
+    .upheap-node.pending circle{
+      fill:rgba(255,209,102,.22);
+      stroke:#ffd166;
+      stroke-width:6;
+      stroke-dasharray:7 6;
+    }
+    .upheap-node.dim{opacity:.35;}
+
+    .upheap-list-wrap{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+      margin-top:10px;
+      align-items:flex-start;
+    }
+    .upheap-cell{
+      min-width:70px;
+      height:58px;
+      border-radius:14px;
+      background:#fff;
+      color:#112331;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      cursor:pointer;
+      padding:0 10px;
+      transition:transform .18s ease, outline .18s ease, opacity .18s ease;
+    }
+    .upheap-cell small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+      color:var(--green);
+      font-weight:900;
+      white-space:nowrap;
+    }
+    .upheap-cell.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.05);
+    }
+    .upheap-cell.parent{
+      outline:3px solid var(--cyan);
+    }
+    .upheap-cell.pending{
+      background:rgba(255,209,102,.18);
+      border:1px dashed rgba(255,209,102,.8);
+      color:#fff;
+    }
+    .upheap-cell.dim{
+      opacity:.28;
+      filter:grayscale(1);
+    }
+
+    @media (max-width:1100px){
+      .pq-upheap-slide .grid.g2{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Upheap"]');
+      if (!slide) return;
+
+      const states = [
+        {
+          list: [5, 10, 8, 15, null],
+          current: 4,
+          parent: 1,
+          edge: null,
+          text: 'Step 0: The new slot is at index 4. The item will be appended there first.',
+          formula: 'Index i = 4, so parent = (4 - 1) // 2 = 1.'
+        },
+        {
+          list: [5, 10, 8, 15, 1],
+          current: 4,
+          parent: 1,
+          edge: null,
+          text: 'Step 1: Append 1 at the end of the list.',
+          formula: 'Compare 1 with its parent 10 at index 1.'
+        },
+        {
+          list: [5, 1, 8, 15, 10],
+          current: 1,
+          parent: 0,
+          edge: 0,
+          text: 'Step 2: Since 1 < 10, swap with the parent.',
+          formula: 'Now compare 1 with the new parent 5 at index 0.'
+        },
+        {
+          list: [1, 5, 8, 15, 10],
+          current: 0,
+          parent: null,
+          edge: 0,
+          text: 'Step 3: Since 1 < 5, swap again. The min-heap property is restored.',
+          formula: 'Upheap stops because 1 is now at the root.'
+        }
+      ];
+
+      const listBox = slide.querySelector('#pqUpArray');
+      const topListBox = slide.querySelector('#pqUpArrayTop');
+      const out = slide.querySelector('#pqUpOut');
+      const formula = slide.querySelector('#pqUpFormula');
+      const steps = slide.querySelector('#pqUpSteps');
+      const nextBtn = slide.querySelector('#pqUpNext');
+      const resetBtn = slide.querySelector('#pqUpReset');
+
+      let step = 0;
+
+      function renderList(container, arr, current, parent) {
+        if (!container) return;
+
+        container.innerHTML = arr.map((v, i) => {
+          const isEmpty = v == null;
+          const cls = [
+            'upheap-cell',
+            i === current && isEmpty ? 'pending' : '',
+            i === current && !isEmpty ? 'active' : '',
+            i === parent ? 'parent' : '',
+            isEmpty ? 'dim' : ''
+          ].filter(Boolean).join(' ');
+
+          const label = isEmpty ? 'new' : v;
+          return `<div class="${cls}" data-i="${i}"><small>${i}</small>${label}</div>`;
+        }).join('');
+
+        container.querySelectorAll('.upheap-cell').forEach(el => {
+          el.addEventListener('click', () => {
+            const i = +el.dataset.i;
+            if (i === 4) step = 1;
+            else if (i === 1) step = 2;
+            else if (i === 0) step = 3;
+            render();
+          });
+        });
+      }
+
+      function renderTree(arr, current, parent, edge) {
+        slide.querySelectorAll('.upheap-node').forEach(node => {
+          const i = +node.dataset.idx;
+          const v = arr[i];
+          const keyText = node.querySelector('.upheap-key');
+
+          node.classList.remove('active', 'parent', 'pending', 'done', 'dim');
+
+          if (v == null) {
+            node.classList.add('pending');
+            if (keyText) keyText.textContent = 'new';
+          } else {
+            if (keyText) keyText.textContent = v;
+          }
+
+          if (i === current) {
+            if (v == null) node.classList.add('pending');
+            else node.classList.add('active');
+          } else if (i === parent) {
+            node.classList.add('parent');
+          } else if (v != null) {
+            node.classList.add('dim');
+          }
+        });
+
+        slide.querySelectorAll('.upheap-edge').forEach((e, i) => {
+          e.classList.toggle('active', edge != null && i === edge);
+        });
+      }
+
+      function renderSteps() {
+        steps.innerHTML = states.map((_, i) =>
+          `<span class="step ${i === step ? 'active' : ''}">step ${i + 1}</span>`
+        ).join('');
+      }
+
+      function render() {
+        const st = states[step];
+        renderSteps();
+        renderList(listBox, st.list, st.current, st.parent);
+        renderList(topListBox, st.list, st.current, st.parent);
+        renderTree(st.list, st.current, st.parent, st.edge);
+        if (out) out.textContent = st.text;
+        if (formula) formula.textContent = st.formula;
+      }
+
+      function next() {
+        if (step < states.length - 1) {
+          step += 1;
+          render();
+        }
+      }
+
+      function reset() {
+        step = 0;
+        render();
+      }
+
+      if (nextBtn) nextBtn.addEventListener('click', next);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      render();
+    })();
+  </script>
+</section>
+<!-- end upheap -->
+
+<!-- down heap -->
+<section class="slide" data-title="Downheap">
+  <div class="topline">
+    <span class="badge">Operation</span>
+    <span>REMOVE MIN AND DOWNHEAP</span>
+  </div>
+
+  <h3><code>removeMin</code>: swap the root with the last item, remove the last item safely, then push the new root downward if needed.</h3>
+
+  <div class="grid g2 grow pq-downheap-slide">
+    <div class="card blue">
+      <div class="code tiny-code">
+<code class="kw">def</code> <code class="fn">removemin</code>(self):
+    L = self._entries
+    item = L[<code class="nm">0</code>].item
+    <code class="cm"># Move the last item to the root</code>
+    L[<code class="nm">0</code>] = L[-<code class="nm">1</code>]
+    <code class="cm"># Safely remove the old last item</code>
+    L.pop()
+    <code class="cm"># Restore heap order from the root downward</code>
+    self._downheap(<code class="nm">0</code>)
+    <code class="kw">return</code> item
+
+<code class="kw">def</code> <code class="fn">_downheap</code>(self, i):
+    L = self._entries
+    children = self._children(i)
+    <code class="kw">if</code> children:
+        child = <code class="fn">min</code>(children, key=<code class="kw">lambda</code> x: L[x])
+        <code class="kw">if</code> L[child] &lt; L[i]:
+            self._swap(i, child)
+            self._downheap(child)
+      </div>
+
+      <div class="callout" style="margin-top:10px;color:#102332;background:#fff7d0; font-size:14px; line-height:1.25; padding:10px 12px;">
+Downheap also takes O(log n) time in the worst case.      </div>
+
+      <div class="note" style="margin-top:10px; font-size:14px; line-height:1.25;">
+        Start with <b>[5, 7, 8, 15, 20, 9]</b> and remove the minimum value <b>5</b>.
+      </div>
+    </div>
+
+    <div class="card dark pq-down-right">
+      <div class="timeline compact" id="pqDownSteps"></div>
+
+      <div class="callout compact-callout" id="pqDownFormula" style="margin-top:6px;color:#102332;background:#fff7d0;">
+        Swap index 0 with index 5.
+      </div>
+
+      <div class="array-strip compact-strip" id="pqDownArrayTop" style="margin-top:8px;"></div>
+
+      <div class="downheap-tree-wrap compact-tree">
+        <svg class="downheap-tree" viewBox="0 0 860 340" preserveAspectRatio="xMidYMid meet">
+          <line class="downheap-edge" id="dh_e1" x1="430" y1="60" x2="300" y2="145"></line>
+          <line class="downheap-edge" id="dh_e2" x1="430" y1="60" x2="560" y2="145"></line>
+          <line class="downheap-edge" id="dh_e3" x1="300" y1="145" x2="230" y2="245"></line>
+          <line class="downheap-edge" id="dh_e4" x1="300" y1="145" x2="370" y2="245"></line>
+          <line class="downheap-edge" id="dh_e5" x1="560" y1="145" x2="500" y2="245"></line>
+
+          <g class="downheap-node" data-idx="0">
+            <circle cx="430" cy="60" r="32"></circle>
+            <text class="downheap-index" x="430" y="25" style="font-size:20px;">0</text>
+            <text class="downheap-key" x="430" y="67">5</text>
+          </g>
+
+          <g class="downheap-node" data-idx="1">
+            <circle cx="300" cy="145" r="26"></circle>
+            <text class="downheap-index" x="300" y="100" style="font-size:20px;">1</text>
+            <text class="downheap-key" x="300" y="152">7</text>
+          </g>
+
+          <g class="downheap-node" data-idx="2">
+            <circle cx="560" cy="145" r="26"></circle>
+            <text class="downheap-index" x="560" y="100" style="font-size:20px;">2</text>
+            <text class="downheap-key" x="560" y="152">8</text>
+          </g>
+
+          <g class="downheap-node" data-idx="3">
+            <circle cx="230" cy="245" r="22"></circle>
+            <text class="downheap-index" x="230" y="200" style="font-size:20px;">3</text>
+            <text class="downheap-key" x="230" y="252">15</text>
+          </g>
+
+          <g class="downheap-node" data-idx="4">
+            <circle cx="370" cy="245" r="22"></circle>
+            <text class="downheap-index" x="370" y="200" style="font-size:20px;">4</text>
+            <text class="downheap-key" x="370" y="252">20</text>
+          </g>
+
+          <g class="downheap-node" data-idx="5">
+            <circle cx="500" cy="245" r="22"></circle>
+            <text class="downheap-index" x="500" y="200" style="font-size:20px;">5</text>
+            <text class="downheap-key" x="500" y="252">9</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="output compact-output" id="pqDownOut" style="margin-top:6px;">
+        Click Next to watch the root move downward.
+      </div>
+
+      <div class="chips compact-chips" style="margin-top:6px;">
+        <button class="actionbtn" id="pqDownNext" type="button">Next</button>
+        <button class="actionbtn ghostbtn" id="pqDownReset" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .pq-downheap-slide{
+      overflow:hidden;
+    }
+
+    .pq-downheap-slide .card.dark{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      padding:12px 14px;
+    }
+
+    .pq-down-right{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+
+    .compact-tree{
+      width:100%;
+      min-height:220px;
+      background:rgba(255,255,255,.06);
+      border-radius:18px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      overflow:hidden;
+      margin-top:2px;
+      padding:2px 6px 4px;
+    }
+
+    .downheap-tree{
+      width:min(100%, 860px);
+      height:auto;
+    }
+
+    .timeline.compact{
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      margin:0;
+    }
+
+    .timeline.compact .step{
+      border-radius:999px;
+      padding:6px 10px;
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      font-size:11px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.05em;
+    }
+
+    .timeline.compact .step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+
+    .compact-callout{
+      margin-top:0 !important;
+      padding:10px 12px !important;
+      font-size:14px !important;
+      line-height:1.2 !important;
+    }
+
+    .compact-output{
+      margin-top:4px !important;
+      font-size:13px;
+      line-height:1.2;
+    }
+
+    .compact-chips{
+      margin-top:4px !important;
+      gap:8px;
+    }
+
+    .compact-strip{
+      margin-top:6px !important;
+      gap:6px;
+    }
+
+    .downheap-edge{
+      stroke:rgba(255,255,255,.34);
+      stroke-width:4;
+      stroke-linecap:round;
+      transition:stroke .2s ease, stroke-width .2s ease, opacity .2s ease;
+    }
+
+    .downheap-edge.active{
+      stroke:var(--yellow);
+      stroke-width:6;
+      opacity:1;
+    }
+
+    .downheap-node circle{
+      fill:#ffffff;
+      stroke:#ffffff;
+      stroke-width:4;
+      filter:drop-shadow(0 8px 12px rgba(0,0,0,.16));
+      transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;
+      transform-origin:center;
+    }
+
+    .downheap-node .downheap-index{
+      font-size:15px;
+      font-weight:900;
+      fill:#71e4c2;
+      text-anchor:middle;
+      pointer-events:none;
+    }
+
+    .downheap-node .downheap-key{
+      font-size:22px;
+      font-weight:950;
+      fill:#08131f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+    }
+
+    .downheap-node.active circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.08);
+    }
+
+    .downheap-node.parent circle{
+      fill:#65d8ff;
+      stroke:#65d8ff;
+      stroke-width:6;
+    }
+
+    .downheap-node.minchild circle{
+      fill:#ffefad;
+      stroke:#ffd166;
+      stroke-width:6;
+    }
+
+    .downheap-node.removed circle{
+      fill:rgba(255,255,255,.15);
+      stroke:rgba(255,255,255,.18);
+      stroke-dasharray:7 6;
+      opacity:.25;
+    }
+
+    .downheap-node.dim{
+      opacity:.35;
+    }
+
+    .downheap-cell{
+      min-width:56px;
+      height:46px;
+      border-radius:12px;
+      background:#fff;
+      color:#112331;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      box-shadow:0 8px 14px rgba(0,0,0,.12);
+      position:relative;
+      padding:0 8px;
+      font-size:14px;
+      transition:transform .18s ease, outline .18s ease, opacity .18s ease;
+    }
+
+    .downheap-cell small{
+      position:absolute;
+      top:-14px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      color:var(--green);
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .downheap-cell.active{
+      outline:2px solid var(--yellow);
+      transform:scale(1.03);
+    }
+
+    .downheap-cell.parent{
+      outline:2px solid var(--cyan);
+    }
+
+    .downheap-cell.minchild{
+      outline:2px solid var(--yellow);
+      background:#fff7d0;
+    }
+
+    .downheap-cell.removed{
+      background:rgba(255,255,255,.12);
+      border:1px dashed rgba(255,255,255,.18);
+      color:#dffaff;
+      opacity:.75;
+    }
+
+    .downheap-cell.dim{
+      opacity:.28;
+      filter:grayscale(1);
+    }
+
+    @media (max-width:1100px){
+      .pq-downheap-slide .grid.g2{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Downheap"]');
+      if (!slide) return;
+
+      const states = [
+        {
+          list: [5, 7, 8, 15, 20, 9],
+          current: 0,
+          parent: null,
+          minChild: null,
+          text: 'Swap index 0 with index 5.',
+          formula: 'Move the last item to the root.'
+        },
+        {
+          list: [9, 7, 8, 15, 20, 5],
+          current: 0,
+          parent: null,
+          minChild: 1,
+          text: 'Safely remove the old last item.',
+          formula: 'The smaller child is 7 at index 1.'
+        },
+        {
+          list: [9, 7, 8, 15, 20],
+          current: 0,
+          parent: null,
+          minChild: 1,
+          text: 'Compare 9 with 7 and 8.',
+          formula: 'Since 7 is smaller, swap 9 with 7.'
+        },
+        {
+          list: [7, 9, 8, 15, 20],
+          current: 1,
+          parent: 0,
+          minChild: null,
+          text: 'Compare 9 with 15 and 20.',
+          formula: '9 is smaller than both children, so stop.'
+        },
+        {
+          list: [7, 9, 8, 15, 20],
+          current: 1,
+          parent: null,
+          minChild: null,
+          text: 'Downheap is done.',
+          formula: 'The min-heap property is restored.'
+        }
+      ];
+
+      const listBox = slide.querySelector('#pqDownArrayTop');
+      const out = slide.querySelector('#pqDownOut');
+      const formula = slide.querySelector('#pqDownFormula');
+      const steps = slide.querySelector('#pqDownSteps');
+      const nextBtn = slide.querySelector('#pqDownNext');
+      const resetBtn = slide.querySelector('#pqDownReset');
+
+      let step = 0;
+
+      function renderList(container, arr, current, parent, minChild) {
+        if (!container) return;
+
+        container.innerHTML = arr.map((v, i) => {
+          const isEmpty = v == null;
+          const cls = [
+            'downheap-cell',
+            i === current ? 'active' : '',
+            i === parent ? 'parent' : '',
+            i === minChild ? 'minchild' : '',
+            isEmpty ? 'removed' : ''
+          ].filter(Boolean).join(' ');
+
+          const label = isEmpty ? 'removed' : v;
+          return `<div class="${cls}" data-i="${i}"><small>${i}</small>${label}</div>`;
+        }).join('');
+      }
+
+      function renderTree(arr, current, parent, minChild) {
+        const visibleCount = arr.length;
+
+        slide.querySelectorAll('.downheap-node').forEach(node => {
+          const i = +node.dataset.idx;
+          const v = (i < visibleCount) ? arr[i] : null;
+          const keyText = node.querySelector('.downheap-key');
+
+          node.classList.remove('active', 'parent', 'minchild', 'removed', 'dim');
+
+          if (v == null) {
+            node.classList.add('removed');
+            node.style.display = 'none';
+            return;
+          }
+
+          node.style.display = '';
+          if (keyText) keyText.textContent = v;
+
+          if (i === current) node.classList.add('active');
+          else if (i === parent) node.classList.add('parent');
+          else if (i === minChild) node.classList.add('minchild');
+          else node.classList.add('dim');
+        });
+
+        const edgeMap = [
+          { child: 1 },
+          { child: 2 },
+          { child: 3 },
+          { child: 4 },
+          { child: 5 }
+        ];
+
+        slide.querySelectorAll('.downheap-edge').forEach((e, idx) => {
+          const { child } = edgeMap[idx];
+          const show = child < visibleCount;
+          e.style.display = show ? '' : 'none';
+          e.classList.remove('active');
+        });
+
+        if (step === 0) {
+          ['dh_e1','dh_e2','dh_e3','dh_e4','dh_e5'].forEach(id => {
+            const el = slide.querySelector('#' + id);
+            if (el && el.style.display !== 'none') el.classList.add('active');
+          });
+        } else if (step === 1 || step === 2) {
+          ['dh_e1','dh_e2','dh_e3','dh_e4'].forEach(id => {
+            const el = slide.querySelector('#' + id);
+            if (el && el.style.display !== 'none') el.classList.add('active');
+          });
+        } else {
+          ['dh_e3','dh_e4'].forEach(id => {
+            const el = slide.querySelector('#' + id);
+            if (el && el.style.display !== 'none') el.classList.add('active');
+          });
+        }
+      }
+
+      function renderSteps() {
+        steps.innerHTML = states.map((_, i) =>
+          `<span class="step ${i === step ? 'active' : ''}">step ${i + 1}</span>`
+        ).join('');
+      }
+
+      function render() {
+        const st = states[step];
+        renderSteps();
+        renderList(listBox, st.list, st.current, st.parent, st.minChild);
+        renderTree(st.list, st.current, st.parent, st.minChild);
+        if (out) out.textContent = st.text;
+        if (formula) formula.textContent = st.formula;
+      }
+
+      function next() {
+        if (step < states.length - 1) {
+          step += 1;
+          render();
+        }
+      }
+
+      function reset() {
+        step = 0;
+        render();
+      }
+
+      if (nextBtn) nextBtn.addEventListener('click', next);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      render();
+    })();
+  </script>
+</section><!-- end down heap -->
+
+<section class="slide" data-title="Comparison">
+
+<div class="topline"><span class="badge">Performance</span><span>COMPARING IMPLEMENTATIONS</span></div>
+<h2>Comparing performance </h2>
+<div class="grid g2 grow">
+  <div class="card dark">
+    <h3>Running times</h3>
+    <table class="pq-table">
+      <thead><tr><th>Implementation</th><th>insert</th><th>findmin</th><th>removemin</th></tr></thead>
+      <tbody>
+        <tr><td>List</td><td>O(1)</td><td>O(n)</td><td>O(n)</td></tr>
+        <tr><td>Reverse sorted list</td><td>O(n)</td><td>O(1)</td><td>O(1)</td></tr>
+        <tr><td>Heap</td><td>O(log n)</td><td>O(1)</td><td>O(log n)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="card blue">
+    <h3>Tradeoff</h3>
+    <div class="pq-grid">
+      <div class="pq-card"><b>List</b><span>Easy insert, slow search.</span></div>
+      <div class="pq-card"><b>Sorted list</b><span>Fast min, slow insert.</span></div>
+      <div class="pq-card"><b>Heap</b><span>Good all-around choice.</span></div>
+    </div>
+    <div class="output" style="margin-top:14px;">Heaps give a good balance between fast insertion and fast removal.</div>
+  </div>
+</div>
+
+</section>
+
+<!-- new Heapify -->
+<section class="slide" data-title="Heapify">
+  <div class="topline">
+    <span class="badge">Construction</span>
+    <span>BUILDING A HEAP</span>
+  </div>
+
+  <h2>Heapify is Building a Heap from scratch.</h2>
+
+  <div class="grid g2 grow pq-heapify-slide">
+    <div class="card blue">
+      <h3>What is heapify?</h3>
+
+      <p>
+        <b>Heapify</b> is a process of arranging the nodes in the correct order so that they
+        follow the <b>heap property</b>. 
+      </p>
+
+      <p>
+        We can build a heap in two ways. One way is to start at the top and fix each new item with
+        <code>_upheap</code>. <br>The better way is to start from the bottom and fix subtrees with
+        <code>_downheap</code>.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Upheap is slower because each new item may travel all the way up the tree.
+        Downheap is faster because many nodes are near the bottom and need little or no work.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Top-down</b>
+          <span>easy to understand, slower</span>
+        </div>
+        <div class="pq-card">
+          <b>Bottom-up</b>
+          <span>more efficient, faster</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Two ways to build a heap</h3>
+
+      <div class="grid g2" style="gap:12px; align-items:stretch;">
+        <div>
+          <div class="small" style="margin-bottom:8px;">Slower idea: upheap each item</div>
+          <div class="code tiny-code">
+<code class="kw">def</code> <code class="fn">_heapify_slower</code>(self):
+    n = len(self._entries)
+    <code class="kw">for</code> i <code class="kw">in</code> range(n):
+        self.<code class="fn">_upheap</code>(i)
+          </div>
+          <div class="callout" style="margin-top:10px;color:#102332;background:#fff7d0;">
+            This takes <b>O(n log n)</b> time in the worst case.
+          </div>
+        </div>
+
+        <div>
+          <div class="small" style="margin-bottom:8px;">Faster idea: downheap from the middle</div>
+          <div class="code tiny-code">
+<code class="kw">def</code> <code class="fn">_heapify</code>(self):
+    n = len(self._entries)
+    <code class="kw">for</code> i <code class="kw">in</code> reversed(range(n // 2)):
+        self.<code class="fn">_downheap</code>(i)
+          </div>
+          <div class="callout" style="margin-top:10px;color:#102332;background:#fff7d0;">
+            This bottom-up method runs in <b>O(n)</b> time.
+          </div>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        Heapify is faster when we start from the leaves and move upward.
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end new Heapify -->
+
+<!-- heapsort -->
+<section class="slide" data-title="Heapsort">
+  <div class="topline">
+    <span class="badge">Sorting</span>
+    <span>HEAPSORT</span>
+  </div>
+
+  <h2>Heapsort.</h2>
+
+  <div class="grid g2 grow pq-heapsort-slide">
+    <div class="card blue">
+      <h3>How heapsort works</h3>
+
+      <p>
+        Heapsort uses a <b>max heap</b>, so the largest item is always at the root.
+        Then we repeatedly do <b>removeMax</b>: swap the root with the last item in the heap,
+        remove that last item, and restore the heap order.
+      </p>
+
+      <p>
+        Each time we remove the maximum, it moves to its final sorted position at the end of the list.
+        The heap gets smaller, and the sorted part grows from right to left.
+      </p>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Heap part</b>
+          <span>unsorted but heap-ordered</span>
+        </div>
+        <div class="pq-card">
+          <b>Sorted part</b>
+          <span>grows on the right</span>
+        </div>
+        <div class="pq-card">
+          <b>Key idea</b>
+          <span>remove the max again and again</span>
+        </div>
+      </div>
+
+      <div class="output" id="hsOut" style="margin-top:14px;">
+        Click Next step to see the maximum move to the end each time.
+      </div>
+    </div>
+
+    <div class="card dark hs-right">
+      <div class="timeline" id="hsSteps"></div>
+      <div class="array-strip hs-list" id="hsArray" style="margin-top:10px;"></div>
+      <div class="tree-wrap hs-tree-wrap" style="margin-top:14px;">
+        <svg class="tree hs-tree" viewBox="0 0 860 360" preserveAspectRatio="xMidYMid meet">
+          <line class="edge" id="hs_e1" x1="430" y1="60" x2="300" y2="145"></line>
+          <line class="edge" id="hs_e2" x1="430" y1="60" x2="560" y2="145"></line>
+          <line class="edge" id="hs_e3" x1="300" y1="145" x2="230" y2="245"></line>
+          <line class="edge" id="hs_e4" x1="300" y1="145" x2="370" y2="245"></line>
+          <line class="edge" id="hs_e5" x1="560" y1="145" x2="500" y2="245"></line>
+
+          <g class="hs-node" data-idx="0">
+            <circle class="node coral" cx="430" cy="60" r="32"></circle>
+            <text class="label dark" x="430" y="60">65</text>
+          </g>
+
+          <g class="hs-node" data-idx="1">
+            <circle class="node blue" cx="300" cy="145" r="26"></circle>
+            <text class="label dark" x="300" y="145">40</text>
+          </g>
+
+          <g class="hs-node" data-idx="2">
+            <circle class="node blue" cx="560" cy="145" r="26"></circle>
+            <text class="label dark" x="560" y="145">33</text>
+          </g>
+
+          <g class="hs-node" data-idx="3">
+            <circle class="node yellow" cx="230" cy="245" r="22"></circle>
+            <text class="label dark" x="230" y="245">24</text>
+          </g>
+
+          <g class="hs-node" data-idx="4">
+            <circle class="node yellow" cx="370" cy="245" r="22"></circle>
+            <text class="label dark" x="370" y="245">18</text>
+          </g>
+
+          <g class="hs-node" data-idx="5">
+            <circle class="node yellow" cx="500" cy="245" r="22"></circle>
+            <text class="label dark" x="500" y="245">25</text>
+          </g>
+        </svg>
+      </div>
+
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" id="hsNext" type="button">Next step</button>
+        <button class="actionbtn ghostbtn" id="hsReset" type="button">Reset</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .pq-heapsort-slide{
+      gap:16px;
+      align-items:stretch;
+      min-height:520px;
+    }
+
+    .pq-heapsort-slide .card.blue,
+    .pq-heapsort-slide .card.dark{
+      padding:16px 18px;
+      min-height:0;
+    }
+
+    .hs-right{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+
+    .hs-tree-wrap{
+      width:100%;
+      min-height:230px;
+      background:rgba(255,255,255,.06);
+      border-radius:22px;
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      overflow:hidden;
+      padding:6px 10px 10px;
+    }
+
+    .hs-tree{
+      width:min(100%, 860px);
+      height:auto;
+    }
+
+    .timeline{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      margin:0;
+    }
+
+    .step{
+      border-radius:999px;
+      padding:8px 12px;
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      font-size:12px;
+      font-weight:900;
+      text-transform:uppercase;
+      letter-spacing:.06em;
+    }
+
+    .step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+
+    .hs-node circle{
+      transition:fill .2s ease, stroke .2s ease, opacity .2s ease, transform .2s ease;
+      transform-origin:center;
+    }
+
+    .hs-node.active circle{
+      fill:#ffd166;
+      stroke:#ffd166;
+      stroke-width:6;
+      transform:scale(1.08);
+    }
+
+    .hs-node.sorted circle{
+      fill:#73e2a7;
+      stroke:#73e2a7;
+      stroke-width:5;
+    }
+
+    .hs-node.dim{
+      opacity:.25;
+    }
+
+    .hs-node .label{
+      font-size:20px;
+      font-weight:950;
+      fill:#08131f;
+      text-anchor:middle;
+      dominant-baseline:middle;
+      pointer-events:none;
+    }
+
+    .array-strip{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      margin-top:8px;
+    }
+
+    .array-cell{
+      min-width:58px;
+      height:48px;
+      border-radius:12px;
+      background:#fff;
+      color:#112331;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      padding:0 10px;
+      font-size:14px;
+    }
+
+    .array-cell small{
+      position:absolute;
+      top:-14px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      color:var(--green);
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .array-cell.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.04);
+    }
+
+    .array-cell.sorted{
+      background:#e7ffe9;
+      border:1px solid rgba(115,226,167,.5);
+    }
+
+    .array-cell.heap{
+      background:#ffffff;
+    }
+
+    .array-cell.dim{
+      opacity:.28;
+      filter:grayscale(1);
+    }
+
+    .array-cell.max{
+      background:#fff1c7;
+      outline:3px solid var(--yellow);
+    }
+
+    @media (max-width:1100px){
+      .pq-heapsort-slide{
+        grid-template-columns:1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const slide = document.currentScript.closest('.slide[data-title="Heapsort"]');
+      if (!slide) return;
+
+      const steps = [
+        {
+          arr: [65, 40, 33, 24, 18, 25],
+          heapSize: 6,
+          sortedStart: 6,
+          out: 'Start with a max heap. The largest item is at the root.',
+          note: 'The whole list is still part of the heap.'
+        },
+        {
+          arr: [25, 40, 33, 24, 18, 65],
+          heapSize: 5,
+          sortedStart: 5,
+          out: 'Swap the root with the last item. The maximum value moves to the end.',
+          note: '65 is now in its final sorted position.'
+        },
+        {
+          arr: [40, 25, 33, 24, 18, 65],
+          heapSize: 5,
+          sortedStart: 5,
+          out: 'Restore the heap property. The next maximum rises to the root.',
+          note: 'The heap part is smaller now.'
+        },
+        {
+          arr: [18, 25, 33, 24, 40, 65],
+          heapSize: 4,
+          sortedStart: 4,
+          out: 'Remove the maximum again. Another largest value moves into place.',
+          note: '40 is fixed at the end.'
+        },
+        {
+          arr: [33, 25, 18, 24, 40, 65],
+          heapSize: 4,
+          sortedStart: 4,
+          out: 'Fix the heap again after removing the maximum.',
+          note: 'The heap stays at the front, sorted values stay at the end.'
+        },
+        {
+          arr: [24, 25, 18, 33, 40, 65],
+          heapSize: 3,
+          sortedStart: 3,
+          out: 'Repeat the same idea: remove max, send it to the end, then restore the heap.',
+          note: '33 is now sorted.'
+        },
+        {
+          arr: [25, 24, 18, 33, 40, 65],
+          heapSize: 3,
+          sortedStart: 3,
+          out: 'Heapsort keeps shrinking the heap and growing the sorted suffix on the right.',
+          note: 'The heap part has only three items left.'
+        },
+        {
+          arr: [18, 24, 25, 33, 40, 65],
+          heapSize: 2,
+          sortedStart: 2,
+          out: 'Remove the next maximum and place it at the end.',
+          note: '25 is now in its final place.'
+        },
+        {
+          arr: [24, 18, 25, 33, 40, 65],
+          heapSize: 2,
+          sortedStart: 2,
+          out: 'Restore the heap one last time for the remaining two items.',
+          note: 'Only two heap items remain.'
+        },
+        {
+          arr: [18, 24, 25, 33, 40, 65],
+          heapSize: 1,
+          sortedStart: 1,
+          out: 'The final maximum moves to the end. The list is now sorted.',
+          note: 'Heapsort is complete.'
+        }
+      ];
+
+      let step = 0;
+
+      const listBox = slide.querySelector('#hsArray');
+      const out = slide.querySelector('#hsOut');
+      const stepsBox = slide.querySelector('#hsSteps');
+      const nextBtn = slide.querySelector('#hsNext');
+      const resetBtn = slide.querySelector('#hsReset');
+      const nodeMap = Array.from(slide.querySelectorAll('.hs-node'));
+      const edgeMap = [
+        slide.querySelector('#hs_e1'),
+        slide.querySelector('#hs_e2'),
+        slide.querySelector('#hs_e3'),
+        slide.querySelector('#hs_e4'),
+        slide.querySelector('#hs_e5')
+      ];
+
+      function renderSteps() {
+        stepsBox.innerHTML = steps.map((_, i) =>
+          `<span class="step ${i === step ? 'active' : ''}">step ${i + 1}</span>`
+        ).join('');
+      }
+
+      function renderList() {
+        const st = steps[step];
+        listBox.innerHTML = st.arr.map((v, i) => {
+          const classes = [
+            'array-cell',
+            i < st.heapSize ? 'heap' : 'sorted',
+            i >= st.sortedStart ? 'sorted' : '',
+            i === 0 ? 'active' : '',
+            i === st.heapSize - 1 ? 'max' : '',
+            i >= st.heapSize ? 'sorted' : ''
+          ].filter(Boolean).join(' ');
+
+          return `<div class="${classes}"><small>${i}</small>${v}</div>`;
+        }).join('');
+      }
+
+      function renderTree() {
+        const st = steps[step];
+
+        nodeMap.forEach((node, i) => {
+          const circle = node.querySelector('circle');
+          const text = node.querySelector('text');
+          const value = st.arr[i];
+
+          node.classList.remove('active', 'sorted', 'dim');
+
+          if (i < st.heapSize) {
+            if (i === 0) {
+              node.classList.add('active');
+            } else {
+              node.classList.add('dim');
+            }
+            if (text) text.textContent = value;
+            if (circle) circle.style.opacity = '1';
+          } else {
+            node.classList.add('sorted');
+            if (text) text.textContent = value;
+            if (circle) circle.style.opacity = '0.75';
+          }
+        });
+
+        edgeMap.forEach((e, idx) => {
+          if (!e) return;
+          // child indices: 1,2,3,4,5
+          const childIdx = idx + 1;
+          e.style.display = childIdx < st.heapSize ? '' : 'none';
+        });
+      }
+
+      function render() {
+        const st = steps[step];
+        renderSteps();
+        renderList();
+        renderTree();
+        if (out) out.textContent = st.out;
+        if (nextBtn) nextBtn.disabled = step === steps.length - 1;
+      }
+
+      function next() {
+        if (step < steps.length - 1) {
+          step += 1;
+          render();
+        }
+      }
+
+      function reset() {
+        step = 0;
+        render();
+      }
+
+      if (nextBtn) nextBtn.addEventListener('click', next);
+      if (resetBtn) resetBtn.addEventListener('click', reset);
+
+      render();
+    })();
+  </script>
+</section>
+<!-- end heapsort -->
+
+<section class="slide" data-title="Summary">
+
+<div class="topline"><span class="badge">Wrap-up</span><span>Priority Queue Summary</span></div>
+<h2>Priority queues, heaps, and running times</h2>
+<div class="grid g2 grow">
+  <div class="card green">
+    <h3>What we learned</h3>
+    <p>A priority queue serves items by priority instead of arrival order.</p>
+    <p>Heaps are the best general-purpose implementation because they balance fast insertion and fast removal.</p>
+    <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">Heap ordering and complete-tree shape make the structure efficient and compact.</div>
+  </div>
+  <div class="card blue">
+    <h3>Key complexity facts</h3>
+    <table class="pq-table">
+      <thead><tr><th>Operation</th><th>Heap</th></tr></thead>
+      <tbody>
+        <tr><td>insert</td><td>O(log n)</td></tr>
+        <tr><td>findmin</td><td>O(1)</td></tr>
+        <tr><td>removemin</td><td>O(log n)</td></tr>
+        <tr><td>heapify</td><td>O(n) using downheap</td></tr>
+        <tr><td>heapsort</td><td>O(n log n)</td></tr>
+      </tbody>
+    </table>
+  </div>
+  
+</div>
+
+</section>
+
+</div>
+
+<div class="nav">
+  <button id="prevBtn">Prev</button>
+  <button id="nextBtn">Next</button>
+  <div class="bar"><div class="fill" id="progressFill"></div></div>
+  <div class="counter" id="counter">1 / 18</div>
+</div>
+
+<script>
+(function() {
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const fill = document.getElementById('progressFill');
+  const counter = document.getElementById('counter');
+  let current = 0;
+
+  function show(i) {
+    current = Math.max(0, Math.min(slides.length - 1, i));
+    slides.forEach((s, idx) => s.classList.toggle('active', idx === current));
+    fill.style.width = ((current + 1) / slides.length * 100) + '%';
+    counter.textContent = (current + 1) + ' / ' + slides.length;
+    prevBtn.disabled = current === 0;
+    nextBtn.disabled = current === slides.length - 1;
+  }
+
+  prevBtn.addEventListener('click', () => show(current - 1));
+  nextBtn.addEventListener('click', () => show(current + 1));
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); show(current + 1); }
+    if (e.key === 'ArrowLeft' || e.key === 'PageUp') { e.preventDefault(); show(current - 1); }
+  });
+  show(0);
+})();
+</script>
+
+</body>
+</html>

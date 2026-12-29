@@ -1,0 +1,3663 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 8 · Mapping and Hash Tables — Interactive HTML Slides</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}
+.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}
+.option:hover{transform:translateX(5px);border-color:var(--teal)}.option.correct{background:#dfffe9;border-color:#1fcf86}.option.wrong{background:#ffe1df;border-color:#ff6f61}
+.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:18px 22px;border-radius:0 22px 22px 0;font-size:20px;color:#e8fbff}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}
+.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}
+.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}
+.tabpane{display:none}.tabpane.active{display:block}
+.footer-note{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+.badge-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.metric{border-radius:20px;padding:14px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12)}
+.metric b{display:block;font-size:18px;margin-bottom:4px}
+.hash-visual, .bucket-visual, .probe-visual, .rehash-visual, .iter-visual{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;min-height:120px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06)}
+.cell{min-width:56px;height:52px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 8px}
+.cell small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--green);font-weight:900;white-space:nowrap}
+.cell.dim{opacity:.24;filter:grayscale(1)}.cell.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.bucket{min-width:120px;min-height:88px;border-radius:18px;background:#fff;color:#112331;box-shadow:0 10px 18px rgba(0,0,0,.14);padding:12px 14px;font-weight:950;display:flex;flex-direction:column;gap:8px}
+.bucket .title{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#0f5d66;font-weight:900}
+.bucket .items{display:flex;flex-wrap:wrap;gap:8px}
+.bucket .items .cell{min-width:44px;height:38px;font-size:14px;background:linear-gradient(90deg,var(--teal),var(--cyan))}
+.stackbox{min-width:88px;height:44px;border-radius:12px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative}
+.stackbox small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:#71e4c2;font-weight:900;white-space:nowrap}
+.toggle-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px}
+.toggle{padding:10px 14px;border-radius:999px;background:rgba(255,255,255,.08);color:#dffaff;border:1px solid rgba(255,255,255,.16);font-weight:900;cursor:pointer}
+.toggle.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.quiz-panel{display:grid;gap:10px;margin-top:10px}
+.hash-meter{height:18px;border-radius:999px;background:rgba(255,255,255,.12);overflow:hidden}
+.hash-meter > div{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--yellow));border-radius:999px;transition:width .25s}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.g4,.badge-grid{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 7</span><span>Hash Maps</span></div>
+  <div class="spark" style="position:absolute;right:72px;top:86px;font-size:124px;opacity:.16;">🔑</div>
+  <h1>Hash Maps</h1>
+  <p class="lead">Key-value pairs, fast lookup, collisions, and Python’s built-in <code>dict</code>.</p>
+  <div class="chips">
+    <span class="chip">key-value pairs</span><span class="chip">hash function</span><span class="chip">collision</span><span class="chip">bucket</span><span class="chip">dict</span>
+  </div>
+</section>
+
+<section class="slide" data-title="Roadmap">
+  <div class="topline"><span class="badge">Overview</span><span>What this module covers</span></div>
+  <h2>By the end, you should be able to explain what a hash map stores, how it finds data, and why collisions matter.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Vocabulary</h3><p><b>key</b>, <b>value</b>, <b>bucket</b>, <b>collision</b>, and <b>load factor</b>.</p></div>
+    <div class="card blue"><h3>How it works</h3><p>Convert a key into an array index, then store the value in that bucket.</p></div>
+    <div class="card yellow"><h3>Python dict</h3><p>Use the built-in hash map in Python for fast insert, lookup, update, and delete.</p></div>
+    <div class="card coral"><h3>Collisions</h3><p>See what happens when two keys land in the same bucket.</p></div>
+    <div class="card purple"><h3>Performance</h3><p>Average-case operations are fast, but collisions can slow things down.</p></div>
+    <div class="card"><h3>Practice</h3><p>Use the interactive slides to hash keys, search a chain, and resize a table.</p></div>
+  </div>
+</section>
+
+<!-- intro slide -->
+<section class="slide" data-title="Why Hashing?">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>Motivation</span>
+  </div>
+
+  <h2>Suppose we need to find a student's grade.</h2>
+
+  <div class="grid g2 grow">
+
+    <!-- LEFT -->
+    <div class="card blue">
+      <h3>Searching a list</h3>
+
+      <p>
+        Find student ID 654
+      </p>
+
+      <div id="searchList" class="visual-list"></div>
+
+      <div class="chips" style="margin-top:15px">
+        <button class="actionbtn" onclick="linearNext()">
+          Next Comparison
+        </button>
+
+        <button class="actionbtn ghostbtn"
+                onclick="linearReset()">
+          Reset
+        </button>
+      </div>
+
+      <div id="linearOutput" class="output">
+        Looking for student ID <b>654</b>.
+      </div>
+
+      <div class="callout" style="margin-top:15px;color:#102332;background:#fff7d0;">
+        In the worst case, we may need to examine
+        <b>every element</b>. O(n) time complexity.
+      </div>
+    </div>
+
+    <!-- RIGHT -->
+    <div class="card dark">
+      <h3>Wouldn't it be nice if...</h3>
+      <div class="center" style="flex:1">
+        <div style="font-size:40px;">
+            📚
+        </div>
+        <h3 style="color:white;margin-top:10px;">
+            We knew exactly where the item is stored?
+        </h3>
+        <p style="font-size:22px;text-align:center;">
+            Instead of searching through the entire list...
+        </p>
+        <div class="callout">
+            What if we could jump directly to the correct location?
+        </div>
+      </div>
+      <div style="margin-top:20px">
+
+        <table class="mini-table">
+          <tr>
+            <th>Data Structure</th>
+            <th>Search</th>
+          </tr>
+
+          <tr>
+            <td>List</td>
+            <td><b>O(n)</b></td>
+          </tr>
+
+          <tr>
+            <td>Dictionary </td>
+            <td><b style="color:#73e2a7;">O(1)</b> average</td>
+          </tr>
+        </table>
+      </div>
+      <div class="callout">
+            How Dictionaries achieve an average time complexity of O(1) to locate an item?
+        </div>
+
+    </div>
+
+  </div>
+
+<script>
+
+const students=[
+["245",78],
+["391",84],
+["488",95],
+["654",88],
+["801",99]
+];
+
+let current=0;
+const target="654";
+
+function drawList(){
+
+    const div=document.getElementById("searchList");
+    div.innerHTML="";
+
+    students.forEach((s,i)=>{
+
+        const item=document.createElement("div");
+        item.className="item";
+
+        item.innerHTML=s[0];
+
+        if(i<current)
+            item.style.background="#73e2a7";
+
+        if(i===current)
+            item.style.background="#ffd166";
+
+        div.appendChild(item);
+
+    });
+
+}
+
+function linearNext(){
+
+    if(current>=students.length)return;
+
+    drawList();
+
+    if(students[current][0]===target){
+
+        document.getElementById("linearOutput").innerHTML=
+        "Found student <b>"+target+
+        "</b> after checking <b>"+(current+1)+
+        "</b> items.";
+
+        current=students.length;
+
+        drawList();
+
+        return;
+    }
+
+    current++;
+
+    if(current<students.length){
+
+        document.getElementById("linearOutput").innerHTML=
+        "Not here... keep searching.";
+
+    }
+
+}
+
+function linearReset(){
+
+    current=0;
+
+    drawList();
+
+    document.getElementById("linearOutput").innerHTML=
+    "Looking for student ID <b>654</b>.";
+
+}
+
+linearReset();
+
+</script>
+
+</section>
+<!-- end intro slide -->
+<section class="slide" data-title="Hash Map Concept">
+  <div class="topline"><span class="badge">Data structures</span><span>Hash map concept</span></div>
+
+  <h2>Hash map</h2>
+
+  <div class="grid g2 grow hm-concept-grid">
+    <div class="card blue hm-concept-left">
+      <h3>What is a hash map?</h3>
+      <p>
+A hash map is a data structure that stores <b>key–value pairs</b> for fast lookup. It uses a <b>hash function</b> to convert a unique key into an index in an array called a <b>hash table</b>. Each location (or <b>bucket</b>) in the hash table stores one or more key–value pairs.
+</p><p>Ideally, each key maps to a different bucket. However, sometimes two keys produce the same index and are assigned to the same bucket. This is called a <b>collision</b>, which can be handled using different techniques, such as chaining.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      The same key always maps to the same bucket when the hash function is applied.      </div>
+
+      <p>Hash map supports a few basic operations. The required operations are 
+        <br/>
+        <code><b>put(key, value)</b></code>, adds or updates a key-value pair,
+        <br/>
+         <code><b>get(key)</b></code>, which returns the value for a key.
+         <br/>
+         put and get are typically <b>O(1) on average</b>, because the key is mapped directly to a bucket instead of searching through the whole collection.
+         <br/>
+         Optional operations include <code><b>del(key), len, keys, values, and items</b></code>. 
+        </p>
+      
+    </div>
+
+    <div class="card dark hm-concept-right">
+      <h3>How the idea works</h3>
+
+      <div class="hm-concept-flow">
+        <div class="hm-stage">
+          <div class="hm-stage-title">Set of keys</div>
+          <div class="hm-stage-card hm-stage-keys">
+            <div>key_1: val_1</div>
+            <div>key_2: val_2</div>
+            <div>key_3: val_3</div>
+          </div>
+        </div>
+
+        <div class="hm-concept-arrow">→</div>
+
+        <div class="hm-stage">
+          <div class="hm-stage-title">Hash function</div>
+          <div class="hm-stage-card hm-stage-hash">
+            <div>key → number</div>
+            <small>Use the key to locate the correct bucket in the hash table</small>
+          </div>
+        </div>
+
+        <div class="hm-concept-arrow">→</div>
+
+        <div class="hm-stage">
+          <div class="hm-stage-title">Hash table</div>
+          <div class="hm-table-visual">
+            <div class="hm-table-row">
+              <span class="idx">0</span><span class="val">value_3</span>
+            </div>
+            <div class="hm-table-row">
+              <span class="idx">1</span><span class="val">value_2</span>
+            </div>
+            <div class="hm-table-row">
+              <span class="idx">2</span><span class="val"></span>
+            </div>
+            <div class="hm-table-row">
+              <span class="idx">3</span><span class="val">value_1</span>
+            </div>
+            <div class="hm-table-row">
+              <span class="idx">4</span><span class="val"></span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <p style="margin-top:12px;">
+        Python’s built-in <code>dict</code> is a hash map.
+      </p>
+      </div>
+      <div class="hm-concept-note">
+        Key idea: the hash function decides where to store the value, so lookup does not need to scan the whole list.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .hm-concept-grid{
+      gap:16px;
+      align-items:stretch;
+    }
+    .hm-concept-left,.hm-concept-right{
+      padding:16px 18px;
+    }
+    .hm-concept-left p,.hm-concept-right p{
+      font-size:16px;
+      line-height:1.35;
+      margin:8px 0;
+    }
+    .hm-concept-box{
+      margin-top:14px;
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.1);
+    }
+    .hm-concept-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .hm-key-list{
+      display:flex;
+      gap:10px;
+      flex-wrap:wrap;
+    }
+    .hm-key-pill{
+      display:inline-flex;
+      align-items:center;
+      border-radius:999px;
+      padding:10px 14px;
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      box-shadow:0 10px 18px rgba(0,0,0,.12);
+    }
+    .hm-concept-flow{
+      display:grid;
+      grid-template-columns:1fr .16fr 1fr .16fr 1.2fr;
+      gap:12px;
+      align-items:center;
+      margin-top:8px;
+    }
+    .hm-stage-title{
+      text-align:center;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+    .hm-stage-card{
+      min-height:160px;
+      border-radius:22px;
+      padding:16px;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      box-shadow:var(--shadow);
+    }
+    .hm-stage-keys{
+      background:#e7ffe9;
+      color:#112331;
+      font-weight:950;
+      gap:10px;
+    }
+    .hm-stage-keys div{
+      border-radius:12px;
+      padding:10px 14px;
+      background:#fff;
+      box-shadow:0 8px 16px rgba(0,0,0,.08);
+      min-width:120px;
+    }
+    .hm-stage-hash{
+      background:linear-gradient(180deg,#dfffe9,#c0e9c8);
+      color:#102332;
+      font-weight:950;
+      font-size:20px;
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .hm-stage-hash small{
+      display:block;
+      font-size:12px;
+      font-weight:800;
+      color:#2f5b4c;
+    }
+    .hm-concept-arrow{
+      font-size:34px;
+      font-weight:950;
+      color:var(--yellow);
+      text-align:center;
+    }
+    .hm-table-visual{
+      width:100%;
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 12px 22px rgba(0,0,0,.2);
+      background:#fff;
+      color:#112331;
+    }
+    .hm-table-row{
+      display:grid;
+      grid-template-columns:70px 1fr;
+      border-bottom:1px solid rgba(0,0,0,.08);
+      min-height:46px;
+    }
+    .hm-table-row:last-child{border-bottom:0;}
+    .hm-table-row .idx{
+      display:grid;
+      place-items:center;
+      background:#dfffe9;
+      font-weight:950;
+    }
+    .hm-table-row .val{
+      display:grid;
+      place-items:center;
+      font-weight:900;
+      background:#fff;
+    }
+    .hm-concept-note{
+      margin-top:14px;
+      padding:14px 16px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(255,255,255,.08);
+      font-size:15px;
+      line-height:1.3;
+    }
+    @media (max-width:1100px){
+      .hm-concept-grid{grid-template-columns:1fr;}
+      .hm-concept-flow{grid-template-columns:1fr;gap:10px;}
+      .hm-concept-arrow{transform:rotate(90deg);margin:6px 0;}
+      .hm-stage-card{min-height:auto;}
+    }
+  </style>
+</section>
+
+<!-- Hash function slide -->
+<section class="slide" data-title="Hash Function">
+  <div class="topline"><span class="badge">Hash maps</span><span>Hash function</span></div>
+
+  <h2>Hash function</h2>
+
+  <div class="grid g2 grow hm-hash-grid">
+    <div class="card blue hm-hash-left">
+      <h3>What does it do?</h3>
+      <p>
+        A <b>hash function</b> takes a key and turns it into a number. That number is used to decide
+        which bucket in the hash table should store the value.
+      </p>
+
+      <div class="hm-hash-box">
+        <div class="hm-hash-label">Important properties</div>
+        <p><b>Deterministic:</b> the same key gives the same result.</p>
+        <p><b>Fast:</b> it should compute quickly.</p>
+        
+      </div>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+      Keys should be immutable, meaning they cannot change. If a key changes, the hash function may produce a different bucket index, making the value impossible to locate.
+      </div>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        The table size is part of the hash process because the result must fit inside the array of buckets.
+      </div>
+
+      <div class="hm-hash-mini">
+        <p>If two different keys produce the same bucket, that is called a collision.</p>
+      </div>
+    </div>
+
+    <div class="card dark hm-hash-right">
+      <div class="hm-hash-flow">
+        <div class="hm-hash-stage">
+          <div class="hm-hash-stage-title">Key</div>
+          <div class="hm-hash-keybox">
+            <div>apple</div>
+            <div>grape</div>
+            <div>melon</div>
+          </div>
+        </div>
+
+        <div class="hm-hash-arrow">→</div>
+
+        <div class="hm-hash-stage">
+          <div class="hm-hash-stage-title">Hash function</div>
+          <div class="hm-hash-circle">
+            <div>
+              key<br />→<br />number
+            </div>
+          </div>
+          <div class="hm-hash-formula">index = hash(key) % table size</div>
+        </div>
+
+        <div class="hm-hash-arrow">→</div>
+
+        <div class="hm-hash-stage">
+          <div class="hm-hash-stage-title">Bucket index</div>
+          <div class="hm-hash-table">
+            <div class="hm-hash-row">
+              <span class="idx">bucket 0</span><span class="val">melon</span>
+            </div>
+            <div class="hm-hash-row">
+              <span class="idx">bucket 1</span><span class="val">grape</span>
+            </div>
+            <div class="hm-hash-row">
+              <span class="idx">bucket 2</span><span class="val"></span>
+            </div>
+            <div class="hm-hash-row">
+              <span class="idx">bucket 3</span><span class="val">apple</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hm-hash-note">
+        A good hash function is what makes hash maps efficient. It helps place data quickly and evenly.
+      </div>
+
+      <div class="hm-hash-note">
+<code style="color: rgb(41, 234, 11);">hash()</code> is a built-in Python function that converts an immutable 
+object (such as a string, number, or tuple) into an integer hash value. 
+     </div>
+     <code>
+      hash("Alice") <code style="color: rgb(41, 234, 11);"># Output (will vary): 54776867</code>
+      <br/>
+hash(42) <code style="color: rgb(41, 234, 11);"># 42</code>
+<br/>
+hash([1, 2])   <code style="color: rgb(41, 234, 11);"># TypeError: unhashable type: 'list'</code>
+     </code>
+    </div>
+  </div>
+
+  <style>
+    .hm-hash-grid{
+      gap:16px;
+      align-items:stretch;
+    }
+    .hm-hash-left,.hm-hash-right{
+      padding:16px 18px;
+    }
+    .hm-hash-left p,.hm-hash-right p{
+      font-size:16px;
+      line-height:1.35;
+      margin:8px 0;
+    }
+    .hm-hash-box{
+      margin-top:14px;
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.1);
+    }
+    .hm-hash-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#0bae7d;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .hm-hash-points{
+      display:grid;
+      gap:10px;
+    }
+    .hm-hash-point{
+      padding:12px 14px;
+      border-radius:14px;
+      background:rgba(255,255,255,.08);
+      font-size:15px;
+      line-height:1.25;
+    }
+    .hm-hash-mini{
+      margin-top:12px;
+      font-size:14px;
+      color:rgba(68, 5, 242, 0.943);
+      line-height:1.35;
+    }
+    .hm-hash-flow{
+      display:grid;
+      grid-template-columns:1fr .16fr .95fr .16fr 1.15fr;
+      gap:12px;
+      align-items:center;
+      margin-top:10px;
+    }
+    .hm-hash-stage-title{
+      text-align:center;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+    .hm-hash-keybox{
+      min-height:180px;
+      border-radius:22px;
+      padding:16px;
+      display:grid;
+      gap:12px;
+      place-items:center;
+      background:#e7ffe9;
+      color:#112331;
+      font-weight:950;
+      box-shadow:var(--shadow);
+    }
+    .hm-hash-keybox div{
+      min-width:120px;
+      text-align:center;
+      padding:10px 14px;
+      border-radius:12px;
+      background:#fff;
+      box-shadow:0 8px 16px rgba(0,0,0,.08);
+    }
+    .hm-hash-circle{
+      width:min(170px,100%);
+      aspect-ratio:1;
+      border-radius:50%;
+      margin:0 auto;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      background:radial-gradient(circle at 30% 30%, #fffbdf, #03d6f2);
+      color:#102332;
+      box-shadow:var(--shadow);
+      font-weight:950;
+      font-size:20px;
+      line-height:1.05;
+    }
+    .hm-hash-formula{
+      margin-top:12px;
+      text-align:center;
+      font-size:15px;
+      font-weight:850;
+      color:#dffaff;
+    }
+    .hm-hash-arrow{
+      font-size:34px;
+      font-weight:950;
+      color:var(--yellow);
+      text-align:center;
+    }
+    .hm-hash-table{
+      width:100%;
+      border-radius:20px;
+      overflow:hidden;
+      box-shadow:0 12px 22px rgba(0,0,0,.2);
+      background:#fff;
+      color:#112331;
+    }
+    .hm-hash-row{
+      display:grid;
+      grid-template-columns:70px 1fr;
+      border-bottom:1px solid rgba(0,0,0,.08);
+      min-height:46px;
+    }
+    .hm-hash-row:last-child{border-bottom:0;}
+    .hm-hash-row .idx{
+      display:grid;
+      place-items:center;
+      background:#dfffe9;
+      font-weight:950;
+    }
+    .hm-hash-row .val{
+      display:grid;
+      place-items:center;
+      font-weight:900;
+    }
+    .hm-hash-note{
+      margin-top:14px;
+      padding:14px 16px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(255,255,255,.08);
+      font-size:15px;
+      line-height:1.3;
+    }
+    @media (max-width:1100px){
+      .hm-hash-grid{grid-template-columns:1fr;}
+      .hm-hash-flow{grid-template-columns:1fr;gap:10px;}
+      .hm-hash-arrow{transform:rotate(90deg);margin:6px 0;}
+      .hm-hash-keybox{min-height:auto;}
+    }
+  </style>
+</section>
+<!-- End hash function slide -->
+
+<section class="slide hm-slide" data-title="Hash Map Diagram">
+  <div class="topline"><span class="badge">Hash maps</span><span>Key → hash function → hash table</span></div>
+
+  <h2>Hash collision</h2>
+
+  <div class="grid g2 grow hm-grid">
+    <div class="card blue hm-left">
+      <h3>Hash collision</h3>
+      <p>A hash collision occurs when two or more different keys are mapped to the same bucket by the hash function.</p>
+
+      <div class="callout" style="color:#102332;background:#fff7d0;">
+        A collision does not mean the keys are equal. The keys are different, they simply happen to map to the same bucket because the hash table has a limited number of buckets.
+        <br/>
+        <b>key1 ≠ key2, but h(key1) = h(key2) </b>
+      </div>
+      <p>Enter a key and value, then click "Insert" to store the key-value pair in the hash table.
+</p>
+      <div class="hm-controls">
+        <input id="hmKeyInput" type="text" placeholder="key, like apple" />
+        <input id="hmValueInput" type="text" placeholder="value, like 42" />
+        <button class="actionbtn" onclick="hmInsert()">Insert</button>
+        <p>Click the button below to see a hash collision demonstration.</p>
+        <button class="actionbtn" onclick="hmDemoCollision()">Hash collision demo</button>
+        <button class="actionbtn ghostbtn" onclick="hmReset()">Reset</button>
+      </div>
+    </div>
+
+    <div class="card dark hm-right">
+      <h3>Interactive picture</h3>
+
+      <div class="hm-flow">
+        <div class="hm-zone" id="hmKeyZone">
+          <div class="hm-zone-title">Key</div>
+          <div id="hmKeyCard" class="hm-keycard">
+            <div id="hmKeyText">—</div>
+            <div class="sub" id="hmValueText">enter a key</div>
+          </div>
+          <div id="hmRecent" class="hm-chiprow"></div>
+        </div>
+
+        <div class="hm-arrow">→</div>
+
+        <div class="hm-zone" id="hmFuncZone">
+          <div class="hm-zone-title">Hash function</div>
+          <div class="hm-circle" id="hmCircle">
+            <div>
+              Hash<br />
+              <small>function</small>
+            </div>
+          </div>
+          <div class="hm-formula" id="hmFormula">hash(key) % 4</div>
+        </div>
+
+        <div class="hm-arrow">→</div>
+
+        <div class="hm-zone" id="hmTableZone">
+          <div class="hm-zone-title">Hash table</div>
+          <div id="hmBuckets" class="hm-buckets"></div>
+        </div>
+      </div>
+
+      <div id="hmOutput" class="output hm-output">Press Insert to see the key move through the picture.</div>
+    </div>
+  </div>
+
+  <style>
+    .hm-slide{overflow:hidden;}
+    .hm-grid{gap:16px;align-items:stretch;}
+    .hm-left,.hm-right{padding:16px 18px;}
+    .hm-left p,.hm-right p{font-size:16px;line-height:1.3;margin:8px 0;}
+    .hm-controls{
+      display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 12px;
+    }
+    .hm-controls input{
+      border:0;border-radius:14px;padding:13px 14px;font-size:16px;font-weight:700;
+      min-width:180px;outline:none;
+    }
+    .hm-mini{
+      margin-top:12px;
+      font-size:14px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+    .hm-flow{
+      display:grid;
+      grid-template-columns: 1.05fr .18fr .75fr .18fr 1.25fr;
+      gap:12px;
+      align-items:center;
+      margin-top:10px;
+    }
+    .hm-zone{
+      border-radius:24px;
+      padding:16px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      position:relative;
+      min-height:270px;
+    }
+    .hm-zone.active{
+      outline:3px solid var(--yellow);
+      box-shadow:0 0 0 4px rgba(255,209,102,.14);
+    }
+    .hm-zone-title{
+      display:inline-flex;
+      align-items:center;
+      gap:8px;
+      border-radius:999px;
+      padding:7px 11px;
+      background:rgba(255,255,255,.12);
+      font-weight:900;
+      font-size:13px;
+      letter-spacing:.04em;
+      text-transform:uppercase;
+      margin-bottom:12px;
+      color:#dcfaff;
+    }
+    .hm-keycard{
+      min-width:120px;
+      border-radius:18px;
+      padding:16px 18px;
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      text-align:center;
+      box-shadow:var(--shadow);
+      margin:0 auto;
+    }
+    .hm-keycard .sub{
+      margin-top:6px;
+      font-size:12px;
+      font-weight:800;
+      color:#3d6b57;
+    }
+    .hm-chiprow{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:14px;
+      justify-content:center;
+    }
+    .hm-chip{
+      border-radius:999px;
+      padding:8px 12px;
+      background:#152536;
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      font-weight:900;
+      font-size:13px;
+    }
+    .hm-chip.live{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+    }
+    .hm-circle{
+      width:min(170px,100%);
+      aspect-ratio:1;
+      border-radius:50%;
+      background:radial-gradient(circle at 30% 30%, #dfffe9, #bfe8c4);
+      color:#102332;
+      display:grid;
+      place-items:center;
+      text-align:center;
+      box-shadow:var(--shadow);
+      margin:0 auto;
+      font-weight:950;
+      font-size:22px;
+    }
+    .hm-circle small{
+      display:block;
+      font-size:12px;
+      font-weight:900;
+      color:#2f5b4c;
+    }
+    .hm-circle.flash{
+      outline:4px solid var(--yellow);
+      transform:scale(1.03);
+    }
+    .hm-formula{
+      margin-top:12px;
+      text-align:center;
+      font-size:15px;
+      color:#dffaff;
+      font-weight:850;
+    }
+    .hm-buckets{
+      display:grid;
+      gap:8px;
+    }
+    .hm-bucket{
+      display:grid;
+      grid-template-columns:68px 1fr;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+      background:#fff;
+      min-height:56px;
+    }
+    .hm-bucket .idx{
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+    }
+    .hm-bucket .items{
+      padding:10px 12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      min-height:56px;
+      color:#112331;
+    }
+    .hm-bucket.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.01);
+    }
+    .hm-bucket.collision .items{
+      background:#fff1c7;
+    }
+    .hm-item{
+      border-radius:999px;
+      padding:7px 10px;
+      background:#0f1b2a;
+      color:#fff;
+      font-weight:900;
+      font-size:13px;
+    }
+    .hm-item.value{
+      background:#e9fbff;
+      color:#102332;
+    }
+    .hm-arrow{
+      font-size:34px;
+      font-weight:950;
+      color:var(--yellow);
+      text-align:center;
+      opacity:.95;
+    }
+    .hm-output{
+      margin-top:14px;
+      min-height:72px;
+    }
+    @media (max-width:1100px){
+      .hm-slide{overflow:auto;}
+      .hm-flow{
+        grid-template-columns:1fr;
+      }
+      .hm-arrow{
+        transform:rotate(90deg);
+      }
+      .hm-zone{
+        min-height:auto;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      const BUCKETS = 4;
+      const state = {
+        buckets: Array.from({ length: BUCKETS }, () => []),
+        recent: [],
+        current: null,
+        timer: null
+      };
+
+      function visualHash(key) {
+        // If the key is an integer (or numeric string),
+        // hash it using key % table_size
+        if (!isNaN(key) && key !== "") {
+            return Math.abs(parseInt(key, 10)) % BUCKETS;
+        }
+
+        // Otherwise use a simple string hash
+        let hash = 0;
+        const str = String(key);
+
+        for (let i = 0; i < str.length; i++) {
+            hash += str.charCodeAt(i);
+        }
+
+        return Math.abs(hash) % BUCKETS;
+    }
+
+      function clearTimer() {
+        if (state.timer) {
+          clearTimeout(state.timer);
+          state.timer = null;
+        }
+      }
+
+      function render() {
+        const keyZone = document.getElementById("hmKeyZone");
+        const funcZone = document.getElementById("hmFuncZone");
+        const tableZone = document.getElementById("hmTableZone");
+        const keyText = document.getElementById("hmKeyText");
+        const valueText = document.getElementById("hmValueText");
+        const recent = document.getElementById("hmRecent");
+        const circle = document.getElementById("hmCircle");
+        const formula = document.getElementById("hmFormula");
+        const buckets = document.getElementById("hmBuckets");
+        const out = document.getElementById("hmOutput");
+
+        if (!keyZone || !funcZone || !tableZone || !keyText || !valueText || !recent || !circle || !formula || !buckets || !out) return;
+
+        keyZone.classList.toggle("active", !!(state.current && state.current.phase === 0));
+        funcZone.classList.toggle("active", !!(state.current && state.current.phase === 1));
+        tableZone.classList.toggle("active", !!(state.current && state.current.phase >= 2));
+        circle.classList.toggle("flash", !!(state.current && state.current.phase === 1));
+
+        if (state.current) {
+          keyText.textContent = state.current.key;
+          valueText.textContent = `value: ${state.current.value}`;
+          formula.textContent = `hash("${state.current.key}") % ${BUCKETS} = ${state.current.bucket}`;
+        } else {
+          keyText.textContent = "—";
+          valueText.textContent = "enter a key";
+          formula.textContent = `hash(key) % ${BUCKETS}`;
+        }
+
+        recent.innerHTML = "";
+        state.recent.slice(-5).reverse().forEach((pair, i) => {
+          const chip = document.createElement("span");
+          chip.className = "hm-chip" + (i === 0 ? " live" : "");
+          chip.textContent = pair.key;
+          recent.appendChild(chip);
+        });
+
+        buckets.innerHTML = "";
+        for (let i = 0; i < BUCKETS; i++) {
+          const row = document.createElement("div");
+          row.className = "hm-bucket";
+          if (state.current && state.current.phase >= 2 && state.current.bucket === i) row.classList.add("active");
+          if (state.buckets[i].length > 1) row.classList.add("collision");
+
+          const idx = document.createElement("div");
+          idx.className = "idx";
+          idx.textContent = i;
+
+          const items = document.createElement("div");
+          items.className = "items";
+
+          state.buckets[i].forEach((pair) => {
+            const keyChip = document.createElement("span");
+            keyChip.className = "hm-item";
+            keyChip.textContent = pair.key;
+            items.appendChild(keyChip);
+
+            const valueChip = document.createElement("span");
+            valueChip.className = "hm-item value";
+            valueChip.textContent = pair.value;
+            items.appendChild(valueChip);
+          });
+
+          if (state.buckets[i].length === 0) {
+            const empty = document.createElement("span");
+            empty.style.color = "#6b7f8a";
+            empty.style.fontWeight = "800";
+            empty.textContent = "empty";
+            items.appendChild(empty);
+          }
+
+          row.appendChild(idx);
+          row.appendChild(items);
+          buckets.appendChild(row);
+        }
+
+        if (state.current) {
+          if (state.current.phase === 0) {
+            out.innerHTML = `<b>${state.current.key}</b> is entering the hash map.`;
+          } else if (state.current.phase === 1) {
+            out.innerHTML = `<b>Hashing the key.</b> The visual hash sends it to bucket <b>${state.current.bucket}</b>.`;
+          } else {
+            const bucketSize = state.buckets[state.current.bucket].length;
+            const collisionNote = bucketSize > 1
+              ? `<br><b>Collision!</b> That bucket now holds ${bucketSize} items.`
+              : "";
+            out.innerHTML = `<b>Inserted.</b> <span>${state.current.key}</span> → bucket <b>${state.current.bucket}</b>.${collisionNote}`;
+          }
+        } else {
+          out.innerHTML = "Press <b>Insert</b> to see the key move through the picture.";
+        }
+      }
+
+      function startAnimation(key, value) {
+        clearTimer();
+
+        const bucket = visualHash(key);
+        state.current = { key, value, bucket, phase: 0 };
+        render();
+
+        state.timer = setTimeout(() => {
+          state.current.phase = 1;
+          render();
+        }, 550);
+
+        state.timer = setTimeout(() => {
+          state.current.phase = 2;
+          state.buckets[bucket].push({ key, value });
+          state.recent.push({ key, value, bucket });
+          render();
+        }, 1150);
+
+        state.timer = setTimeout(() => {
+          state.current = null;
+          render();
+        }, 1850);
+      }
+
+      window.hmInsert = function () {
+        const keyInput = document.getElementById("hmKeyInput");
+        const valueInput = document.getElementById("hmValueInput");
+        if (!keyInput || !valueInput) return;
+
+        const key = keyInput.value.trim();
+        const value = valueInput.value.trim();
+
+        if (!key) {
+          const out = document.getElementById("hmOutput");
+          if (out) out.innerHTML = "<b>Please enter a key first.</b>";
+          return;
+        }
+
+        startAnimation(key, value || "value");
+        keyInput.value = "";
+        valueInput.value = "";
+      };
+
+      window.hmDemoCollision = function () {
+        clearTimer();
+        state.buckets = Array.from({ length: BUCKETS }, () => []);
+        state.recent = [];
+        state.current = null;
+        render();
+
+        const demo = [
+          { key: "cat", value: "1" },
+          { key: "tac", value: "2" },
+          { key: "act", value: "3" }
+        ];
+
+        let i = 0;
+        function next() {
+          if (i >= demo.length) {
+            state.current = null;
+            render();
+            return;
+          }
+          const pair = demo[i++];
+          startAnimation(pair.key, pair.value);
+          setTimeout(next, 2000);
+        }
+        next();
+      };
+
+      window.hmReset = function () {
+        clearTimer();
+        state.buckets = Array.from({ length: BUCKETS }, () => []);
+        state.recent = [];
+        state.current = null;
+        const keyInput = document.getElementById("hmKeyInput");
+        const valueInput = document.getElementById("hmValueInput");
+        if (keyInput) keyInput.value = "";
+        if (valueInput) valueInput.value = "";
+        render();
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        const keyInput = document.getElementById("hmKeyInput");
+        const valueInput = document.getElementById("hmValueInput");
+
+        if (keyInput) keyInput.value = "apple";
+        if (valueInput) valueInput.value = "42";
+
+        render();
+      });
+    })();
+  </script>
+</section>
+
+
+<!-- stratiges for handle -->
+
+<section class="slide" data-title="Strategies to handle hash collision">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>STRATEGIES TO HANDLE HASH COLLISION</span>
+  </div>
+
+  <h2>Strategies to handle hash collision</h2>
+
+  <div class="grid g2 grow">
+    <div class="card yellow">
+      <h3>Open addressing</h3>
+      <p>
+        If a bucket is already full, open addressing looks for another empty bucket
+        in the table using a probing rule.
+      </p>
+      <p>
+        The item stays inside the hash table itself.
+      </p>
+    </div>
+
+    <div class="card green">
+      <h3>Separate chaining</h3>
+      <p>
+        If multiple keys map to the same bucket, separate chaining stores them in a
+        small list inside that bucket.
+      </p>
+      <p>
+        Each bucket can hold more than one key-value pair.
+      </p>
+    </div>
+  </div>
+
+  <div class="card dark" style="margin-top:16px;">
+    <h3>Key idea</h3>
+    <p>
+      A collision does not break the hash table. It just means we need a strategy
+      to store or find the item when two keys map to the same bucket.
+    </p>
+  </div>
+</section>
+<!------>
+<section class="slide oa-slide" data-title="Open Addressing">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>OPEN ADDRESSING</span>
+  </div>
+
+  <h2 class="oa-title">Open addressing</h2>
+
+  <div class="grid g2 oa-grid">
+    <div class="card blue oa-left">
+      <h3>Big idea</h3>
+      <p>
+        In <b>open addressing</b>, each bucket stores at most one item.
+        If the bucket is already full, we probe for another bucket until we find an empty one.
+      </p>
+
+      <div class="oa-note" style="color:#0d1117; background-color: #03d6f2;">
+        Open addressing keeps everything inside the same table.
+      </div>
+      <div>
+        <h3>Collision Resolution by Probing:</h3>
+      <b>Linear Probing:</b> Search the next bucket sequentially until an empty bucket is found.
+      <br/>
+<b>Quadratic Probing:</b> Search buckets using increasing square offsets (1², 2², 3², …).
+<br/>
+<b>Double Hashing:</b> Use a second hash function to determine the next bucket to check, reducing clustering.
+    </div>
+<br/>
+    <p>
+        This slide uses <b>linear probing</b>: check the next bucket, then the next, and so on.
+      </p>
+    </div>
+    
+    
+
+    <div class="card dark oa-right">
+      <p class="oa-subtitle">Insert a key-value pair. If the bucket is taken, the item moves to the next bucket.</p>
+
+      <div class="oa-status">
+        <div class="oa-pill" id="oaStatus">Ready</div>
+        <div class="oa-pill soft" id="oaBucketInfo">Table size: 8</div>
+      </div>
+
+      <div class="oa-table-wrap">
+        <div class="oa-table-label">Hash table</div>
+        <div id="oaBuckets" class="oa-buckets"></div>
+      </div>
+
+      <div class="oa-input-row">
+        <input id="oaKeyInput" class="oa-input" type="text" placeholder="key" />
+        <input id="oaValueInput" class="oa-input" type="text" placeholder="value" />
+      </div>
+
+      <div class="oa-btn-row">
+        <button class="actionbtn" onclick="oaInsert()">Insert</button>
+        <button class="actionbtn" onclick="oaDemo()">Load demo</button>
+        <button class="actionbtn ghostbtn" onclick="oaReset()">Reset</button>
+      </div>
+
+      <div id="oaOutput" class="output oa-output">
+        Click Insert to watch the probing process.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .oa-slide{
+      overflow:hidden;
+      padding-bottom:16px;
+    }
+    .oa-title{
+      font-size: clamp(30px, 4vw, 52px);
+      line-height: .95;
+      margin: 6px 0 10px;
+      text-wrap: balance;
+    }
+    .oa-grid{
+      gap:14px;
+      align-items:stretch;
+      height: calc(100vh - 165px);
+      min-height:0;
+    }
+    .oa-left,.oa-right{
+      padding:14px 16px;
+      min-height:0;
+    }
+    .oa-left p,.oa-right p{
+      font-size:15px;
+      line-height:1.28;
+      margin:6px 0;
+    }
+    .oa-note{
+      margin-top:12px;
+      padding:12px 14px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      color:#dfeef4;
+      font-size:14px;
+      line-height:1.25;
+    }
+    .oa-subtitle{
+      margin-bottom:8px;
+      font-size:15px;
+      color:#d8edf2;
+    }
+    .oa-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      margin:8px 0 10px;
+    }
+    .oa-pill{
+      border-radius:999px;
+      padding:7px 12px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:13px;
+      box-shadow:0 10px 18px rgba(0,0,0,.18);
+    }
+    .oa-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .oa-table-wrap{
+      padding:10px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      flex:1;
+      min-height:0;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+      overflow:hidden;
+    }
+    .oa-table-label{
+      font-size:11px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      text-transform:uppercase;
+    }
+    .oa-buckets{
+      width:100%;
+      flex:1;
+      min-height:0;
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0, 1fr));
+      gap:8px;
+      align-content:start;
+    }
+    .oa-row{
+      display:flex;
+      flex-direction:column;
+      border-radius:14px;
+      overflow:hidden;
+      box-shadow:0 8px 14px rgba(0,0,0,.14);
+      background:#fff;
+      min-height:96px;
+      transition: transform .18s ease, outline .18s ease, background .18s ease;
+    }
+    .oa-idx{
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      font-size:16px;
+      height:34px;
+      flex:0 0 auto;
+    }
+    .oa-items{
+      padding:8px 8px 9px;
+      display:flex;
+      gap:6px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+      min-height:62px;
+      color:#112331;
+      background:#fff;
+    }
+    .oa-row.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.02);
+    }
+    .oa-row.full .oa-items{
+      background:#fff1c7;
+    }
+    .oa-token{
+      border-radius:999px;
+      padding:6px 9px;
+      background:#0f1b2a;
+      color:#fff;
+      font-weight:900;
+      font-size:12px;
+      animation: oaPop .18s ease-out;
+    }
+    .oa-token.value{
+      background:#e9fbff;
+      color:#102332;
+    }
+    .oa-input-row{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:8px;
+      margin-top:10px;
+    }
+    .oa-input{
+      width:100%;
+      height:44px;
+      border:0;
+      outline:none;
+      border-radius:12px;
+      background:#fff;
+      color:#112331;
+      font-size:15px;
+      font-weight:800;
+      padding:0 12px;
+    }
+    .oa-btn-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+    .oa-btn-row .actionbtn{
+      padding:10px 14px;
+      font-size:15px;
+    }
+    .oa-output{
+      margin-top:10px;
+      min-height:56px;
+      font-size:15px;
+      padding:12px 14px;
+    }
+    .actionbtn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    @keyframes oaPop{
+      from{transform:scale(.85); opacity:.2}
+      to{transform:scale(1); opacity:1}
+    }
+    @media (max-width:1100px){
+      .oa-slide{overflow:auto;}
+      .oa-grid{grid-template-columns:1fr; height:auto; min-height:unset;}
+      .oa-table-wrap{min-height:260px;}
+      .oa-buckets{grid-template-columns:repeat(2, minmax(0, 1fr));}
+      .oa-row{min-height:90px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const SIZE = 8;
+      const state = {
+        table: Array.from({ length: SIZE }, () => null),
+        lastProbe: -1,
+        busy: false
+      };
+
+      function hashKey(key) {
+        const n = Number(key);
+        if (Number.isFinite(n) && String(key).trim() !== "") {
+          return Math.abs(Math.trunc(n)) % SIZE;
+        }
+        let sum = 0;
+        for (const ch of String(key)) sum += ch.codePointAt(0);
+        return sum % SIZE;
+      }
+
+      function render(activeIndex = -1, message = "Click Insert to watch the probing process.", status = "Ready") {
+        const bucketsEl = document.getElementById("oaBuckets");
+        const outputEl = document.getElementById("oaOutput");
+        const statusEl = document.getElementById("oaStatus");
+        const sizeEl = document.getElementById("oaBucketInfo");
+        if (!bucketsEl || !outputEl || !statusEl || !sizeEl) return;
+
+        sizeEl.textContent = `Table size: ${SIZE}`;
+        statusEl.textContent = status;
+
+        bucketsEl.innerHTML = "";
+        for (let i = 0; i < SIZE; i++) {
+          const row = document.createElement("div");
+          row.className = "oa-row";
+          if (i === activeIndex) row.classList.add("active");
+          if (state.table[i] && state.table[i].chain) row.classList.add("full");
+
+          const idx = document.createElement("div");
+          idx.className = "oa-idx";
+          idx.textContent = i;
+
+          const items = document.createElement("div");
+          items.className = "oa-items";
+
+          if (!state.table[i]) {
+            const empty = document.createElement("span");
+            empty.style.color = "#6b7f8a";
+            empty.style.fontWeight = "800";
+            empty.textContent = "empty";
+            items.appendChild(empty);
+          } else {
+            const pair = state.table[i];
+            const keyNode = document.createElement("span");
+            keyNode.className = "oa-token";
+            keyNode.textContent = pair.key;
+            items.appendChild(keyNode);
+
+            const valueNode = document.createElement("span");
+            valueNode.className = "oa-token value";
+            valueNode.textContent = pair.value;
+            items.appendChild(valueNode);
+          }
+
+          row.appendChild(idx);
+          row.appendChild(items);
+          bucketsEl.appendChild(row);
+        }
+
+        outputEl.innerHTML = message;
+      }
+
+      async function insertWithProbing(key, value) {
+        if (state.busy) return;
+        state.busy = true;
+
+        const start = hashKey(key);
+        let idx = start;
+        let steps = 0;
+
+        render(idx, `Start at bucket ${start}.`, `Probing...`);
+
+        while (state.table[idx] !== null && steps < SIZE) {
+          render(idx, `Bucket ${idx} is full, so we probe the next bucket.`, `Collision`);
+          await new Promise(r => setTimeout(r, 450));
+          idx = (idx + 1) % SIZE;
+          steps += 1;
+        }
+
+        state.table[idx] = { key, value };
+        state.lastProbe = idx;
+
+        render(
+          idx,
+          `<b>Inserted (${key}, ${value})</b> into bucket <b>${idx}</b>.`,
+          `Placed at bucket ${idx}`
+        );
+
+        state.busy = false;
+      }
+
+      window.oaInsert = function () {
+        const keyInput = document.getElementById("oaKeyInput");
+        const valueInput = document.getElementById("oaValueInput");
+        if (!keyInput || !valueInput) return;
+
+        const key = keyInput.value.trim();
+        const value = valueInput.value.trim();
+
+        if (!key) {
+          render(-1, "<b>Please enter a key first.</b>", "Ready");
+          return;
+        }
+
+        insertWithProbing(key, value || "value");
+        keyInput.value = "";
+        valueInput.value = "";
+      };
+
+      window.oaDemo = function () {
+        if (state.busy) return;
+        state.table = Array.from({ length: SIZE }, () => null);
+        render(-1, "Loading demo...", "Ready");
+
+        const demo = [
+          { key: "3", value: "A" },
+          { key: "11", value: "B" },
+          { key: "19", value: "C" },
+          { key: "27", value: "D" }
+        ];
+
+        let i = 0;
+        function step() {
+          if (i >= demo.length) {
+            render(-1, "Demo complete.", "Ready");
+            return;
+          }
+          const item = demo[i++];
+          const keyInput = document.getElementById("oaKeyInput");
+          const valueInput = document.getElementById("oaValueInput");
+          if (keyInput) keyInput.value = item.key;
+          if (valueInput) valueInput.value = item.value;
+          insertWithProbing(item.key, item.value);
+          setTimeout(step, 1800);
+        }
+        step();
+      };
+
+      window.oaReset = function () {
+        if (state.busy) return;
+        state.table = Array.from({ length: SIZE }, () => null);
+        state.lastProbe = -1;
+        const keyInput = document.getElementById("oaKeyInput");
+        const valueInput = document.getElementById("oaValueInput");
+        if (keyInput) keyInput.value = "";
+        if (valueInput) valueInput.value = "";
+        render(-1, "Click Insert to watch the probing process.", "Ready");
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        oaReset();
+      });
+    })();
+  </script>
+</section>
+<!-- end open addressing-->
+
+<section class="slide sc-slide" data-title="Separate Chaining">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>SEPARATE CHAINING</span>
+  </div>
+
+  <h2 class="sc-title">Separate chaining</h2>
+
+  <div class="grid g2 sc-grid">
+    <div class="card blue sc-left">
+      <h3>Separate chaining</h3><p> stores multiple items in the same bucket when a collision happens.</p>
+      <h3>What happens in a collision?</h3>
+      <p>
+        In a hash table, two different keys can map to the same bucket.
+        With <b>separate chaining</b>, we do not overwrite the old item.
+      </p>
+      <p>
+        Instead, we keep a small list inside that bucket and add the new
+        <b>(key, value)</b> pair to the same bucket.
+      </p>
+
+      <div class="callout sc-callout">
+        Think of each bucket as a small chain or list. Colliding items are simply added to that chain.
+      </div>
+
+      <div class="sc-controls">
+        <button class="actionbtn ghostbtn" onclick="scDemo()">Load demo</button>
+        <button class="actionbtn ghostbtn" onclick="scReset()">Reset</button>
+      </div>
+
+        <div class="coin-complexity-note">
+This works well when the table is mostly empty, but what happens when there are more and more items, and more buckets start to fill up?   
+<br/><b>Answer: <p style="color: blueviolet;">Rehash</p> </b>
+</div>
+    </div>
+
+    <div class="card dark sc-right">
+      <p class="sc-subtitle">Click <b>Insert</b> to add a key-value pair into its bucket.</p>
+
+      <div class="sc-controls">
+        <input id="scKeyInput" type="text" placeholder="key (e.g. 22)" />
+        <input id="scValueInput" type="text" placeholder="value (e.g. A)" />
+        <button class="actionbtn" onclick="scInsert()">Insert</button>
+        <!--<button class="actionbtn ghostbtn" onclick="scDemo()">Load demo</button>
+        <button class="actionbtn ghostbtn" onclick="scReset()">Reset</button>-->
+      </div>
+
+      <div class="sc-table-wrap">
+        <div id="scBuckets" class="sc-buckets"></div>
+      </div>
+
+      <div id="scOutput" class="output sc-output">
+        Insert a key-value pair to see how separate chaining handles collisions.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .sc-slide{overflow:hidden;}
+    .sc-title{
+      font-size: clamp(36px, 4.7vw, 58px);
+      line-height: .95;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .sc-grid{gap:16px; align-items:stretch; height: calc(100vh - 190px); min-height:520px;}
+    .sc-left,.sc-right{padding:16px 18px;}
+    .sc-left p,.sc-right p{font-size:16px; line-height:1.35; margin:8px 0;}
+    .sc-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .sc-subtitle{
+      margin-bottom:12px;
+      font-size:16px;
+      color:#d8edf2;
+    }
+    .sc-controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:12px 0 14px;
+    }
+    .sc-controls input{
+      border:0;
+      border-radius:14px;
+      padding:13px 14px;
+      font-size:16px;
+      font-weight:700;
+      min-width:150px;
+      outline:none;
+    }
+    .sc-table-wrap{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      height: calc(100% - 120px);
+      min-height:320px;
+      display:flex;
+      align-items:center;
+    }
+    .sc-buckets{
+      width:100%;
+      display:grid;
+      gap:10px;
+    }
+    .sc-bucket{
+      display:grid;
+      grid-template-columns:72px 1fr;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+      background:#fff;
+      min-height:64px;
+    }
+    .sc-bucket .idx{
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+    }
+    .sc-bucket .items{
+      padding:10px 12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      min-height:64px;
+      color:#112331;
+      background:#fff;
+    }
+    .sc-bucket.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.01);
+    }
+    .sc-bucket.collision .items{
+      background:#fff1c7;
+    }
+    .sc-node{
+      border-radius:999px;
+      padding:7px 10px;
+      background:#0f1b2a;
+      color:#fff;
+      font-weight:900;
+      font-size:13px;
+    }
+    .sc-node.value{
+      background:#e9fbff;
+      color:#102332;
+    }
+    .sc-node.chain{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+      color:#071421;
+    }
+    .sc-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    .actionbtn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    @media (max-width:1100px){
+      .sc-slide{overflow:auto;}
+      .sc-grid{grid-template-columns:1fr; height:auto; min-height:unset;}
+      .sc-table-wrap{height:auto; min-height:280px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const BUCKETS = 4;
+      const state = {
+        buckets: Array.from({ length: BUCKETS }, () => []),
+        demo: [],
+        demoIndex: 0
+      };
+
+      function bucketForKey(key) {
+        const n = Number(key);
+        if (Number.isFinite(n) && key.trim() !== "") {
+          return Math.abs(Math.trunc(n)) % BUCKETS;
+        }
+
+        // simple fallback for non-numeric keys
+        let sum = 0;
+        for (const ch of String(key)) sum += ch.codePointAt(0);
+        return sum % BUCKETS;
+      }
+
+      function render(activeBucket = -1) {
+        const bucketsEl = document.getElementById("scBuckets");
+        const outputEl = document.getElementById("scOutput");
+        if (!bucketsEl || !outputEl) return;
+
+        bucketsEl.innerHTML = "";
+
+        for (let i = 0; i < BUCKETS; i++) {
+          const row = document.createElement("div");
+          row.className = "sc-bucket";
+          if (i === activeBucket) row.classList.add("active");
+          if (state.buckets[i].length > 1) row.classList.add("collision");
+
+          const idx = document.createElement("div");
+          idx.className = "idx";
+          idx.textContent = i;
+
+          const items = document.createElement("div");
+          items.className = "items";
+
+          if (state.buckets[i].length === 0) {
+            const empty = document.createElement("span");
+            empty.style.color = "#6b7f8a";
+            empty.style.fontWeight = "800";
+            empty.textContent = "empty";
+            items.appendChild(empty);
+          } else {
+            state.buckets[i].forEach((pair, j) => {
+              const keyNode = document.createElement("span");
+              keyNode.className = "sc-node" + (j === 0 ? " chain" : "");
+              keyNode.textContent = pair.key;
+              items.appendChild(keyNode);
+
+              const valNode = document.createElement("span");
+              valNode.className = "sc-node value";
+              valNode.textContent = pair.value;
+              items.appendChild(valNode);
+            });
+          }
+
+          row.appendChild(idx);
+          row.appendChild(items);
+          bucketsEl.appendChild(row);
+        }
+
+        if (activeBucket >= 0) {
+          const bucketSize = state.buckets[activeBucket].length;
+          if (bucketSize > 1) {
+            outputEl.innerHTML = `<b>Collision handled.</b> The new pair was added to bucket <b>${activeBucket}</b> as part of the chain.`;
+          } else {
+            outputEl.innerHTML = `<b>Inserted.</b> The pair went into bucket <b>${activeBucket}</b>.`;
+          }
+        } else {
+          outputEl.innerHTML = "Insert a key-value pair to see how separate chaining handles collisions.";
+        }
+      }
+
+      function insertPair(key, value) {
+        const bucket = bucketForKey(key);
+        state.buckets[bucket].push({ key, value });
+        render(bucket);
+      }
+
+      window.scInsert = function () {
+        const keyInput = document.getElementById("scKeyInput");
+        const valueInput = document.getElementById("scValueInput");
+        if (!keyInput || !valueInput) return;
+
+        const key = keyInput.value.trim();
+        const value = valueInput.value.trim();
+
+        if (!key) {
+          const out = document.getElementById("scOutput");
+          if (out) out.innerHTML = "<b>Please enter a key first.</b>";
+          return;
+        }
+
+        insertPair(key, value || "value");
+        keyInput.value = "";
+        valueInput.value = "";
+      };
+
+      window.scDemo = function () {
+        state.buckets = Array.from({ length: BUCKETS }, () => []);
+        const demoItems = [
+          { key: "22", value: "A" },
+          { key: "6", value: "B" },
+          { key: "14", value: "C" },
+          { key: "10", value: "D" }
+        ];
+
+        let i = 0;
+        function step() {
+          if (i >= demoItems.length) {
+            render(-1);
+            return;
+          }
+          const item = demoItems[i++];
+          insertPair(item.key, item.value);
+          setTimeout(step, 900);
+        }
+        step();
+      };
+
+      window.scReset = function () {
+        state.buckets = Array.from({ length: BUCKETS }, () => []);
+        const keyInput = document.getElementById("scKeyInput");
+        const valueInput = document.getElementById("scValueInput");
+        if (keyInput) keyInput.value = "";
+        if (valueInput) valueInput.value = "";
+        render(-1);
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        render(-1);
+      });
+    })();
+  </script>
+</section>
+
+<!-- load factor and rehash 111 -->
+<section class="slide lr-slide" data-title="Load Factor and Rehash">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>LOAD FACTOR &amp; REHASH</span>
+  </div>
+
+  <h2 class="lr-title">Rehashing & load factor</h2>
+
+  <div class="grid g2 lr-grid">
+    <div class="card blue lr-left">
+      <h3>Why does performance slow down?</h3>
+      <p>
+        When a hash table gets crowded, more keys can end up in the same bucket.
+        Then the bucket has to be searched item by item, which can take <b>O(n)</b>.
+      </p>
+
+      <div class="callout lr-callout">
+        So what do we do when the table starts to get crowded?
+      </div>
+
+      <p style="margin-top:14px;">
+        The solution is to move the items into a <b>larger table</b>. This process is called <b>rehashing</b>.
+      </p>
+
+      <div class="lr-steps">
+        <div class="lr-step active">1. Table becomes crowded</div>
+        <div class="lr-step active">2. Create a larger table</div>
+        <div class="lr-step active">3. Reinsert every item</div>
+      </div>
+
+      <div>
+        <p>The question is not whether to rehash, but <b>when</b> to rehash.
+        That decision is based on the <b>load factor</b>.</p>
+      </div>
+    </div>
+
+    <div class="card green lr-right">
+      <h3>Load factor</h3>
+      <p>The <b>load factor</b> measures how full a hash table is. It is the ratio of the number of stored key-value pairs to the total number of buckets.</p>
+
+      <div class="lr-formula-box">
+        <div class="lr-formula-label" style="color: #0f5d66;">Load factor</div>
+        <div class="lr-formula" style="color: #2e04bb;">α = n / c</div>
+        <div class="lr-formula-sub" style="color: #3d07de;">n = number of items, c = number of buckets</div>
+      </div>
+
+      <div>
+        <p><b>Why is it important?</b></p>
+        <p><b>Low load factor → </b>More empty buckets, fewer collisions, faster operations.</p>
+        <p><b>High load factor → </b>More collisions, slower insertions and searches.</p>
+        <br/>
+<p>When the load factor becomes too high (commonly around 0.75), many hash map implementations resize the hash table and rehash all elements into a larger table to maintain good performance. </p>
+      </div>
+      <div class="callout lr-callout"><b>Key idea:</b>
+      The load factor indicates how crowded a hash table is. As the load factor increases, the chance of collisions also increases.</div>
+      
+    </div>
+  </div>
+
+  <style>
+    .lr-slide{overflow:hidden;}
+    .lr-title{
+      font-size: clamp(36px, 4.8vw, 58px);
+      line-height: .95;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .lr-grid{
+      gap:16px;
+      align-items:stretch;
+      height: calc(100vh - 190px);
+      min-height:520px;
+    }
+    .lr-left,.lr-right{padding:16px 18px;}
+    .lr-left p,.lr-right p{font-size:16px; line-height:1.35; margin:8px 0;}
+    .lr-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .lr-steps{
+      display:grid;
+      gap:10px;
+      margin-top:14px;
+    }
+    .lr-step{
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      font-weight:850;
+      color:#dffaff;
+      opacity:.72;
+    }
+    .lr-step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+      opacity:1;
+    }
+    .lr-note{
+      margin-top:14px;
+      padding:12px 14px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      font-size:15px;
+      line-height:1.3;
+      color:#dfeef4;
+    }
+    .lr-subtitle{
+      margin-bottom:10px;
+      font-size:16px;
+      color:#d8edf2;
+    }
+    .lr-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+    .lr-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .lr-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .lr-formula-box{
+      margin:12px 0 14px;
+      padding:14px 16px;
+      border-radius:18px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      text-align:center;
+    }
+    .lr-formula-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#71e4c2;
+      margin-bottom:8px;
+    }
+    .lr-formula{
+      font-size:28px;
+      font-weight:950;
+      color:#fff;
+      letter-spacing:.02em;
+    }
+    .lr-formula-sub{
+      margin-top:8px;
+      font-size:14px;
+      color:#d8edf2;
+    }
+    .lr-table-wrap{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      height: calc(100% - 210px);
+      min-height:280px;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .lr-table-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      text-transform:uppercase;
+    }
+    .lr-buckets{
+      width:100%;
+      display:grid;
+      gap:10px;
+    }
+    .lr-row{
+      display:grid;
+      grid-template-columns:72px 1fr;
+      border-radius:16px;
+      overflow:hidden;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+      background:#fff;
+      min-height:60px;
+    }
+    .lr-idx{
+      background:#dfffe9;
+      color:#112331;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      font-size:18px;
+    }
+    .lr-items{
+      padding:10px 12px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      min-height:60px;
+      color:#112331;
+      background:#fff;
+    }
+    .lr-row.active{
+      outline:3px solid var(--yellow);
+      transform:scale(1.01);
+    }
+    .lr-row.full .lr-items{
+      background:#fff1c7;
+    }
+    .lr-token{
+      border-radius:999px;
+      padding:7px 10px;
+      background:#0f1b2a;
+      color:#fff;
+      font-weight:900;
+      font-size:13px;
+    }
+    .lr-token.value{
+      background:#e9fbff;
+      color:#102332;
+    }
+    .lr-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    .actionbtn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    .lr-rehash-banner{
+      border-radius:16px;
+      padding:12px 14px;
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+      color:#071421;
+      font-weight:950;
+      text-align:center;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      margin-bottom:6px;
+    }
+    @media (max-width:1100px){
+      .lr-slide{overflow:auto;}
+      .lr-grid{grid-template-columns:1fr; height:auto; min-height:unset;}
+      .lr-table-wrap{height:auto; min-height:280px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      let size = 4;
+      let items = 0;
+      let nextKey = 22;
+      let nextValue = 1;
+      const threshold = 0.75;
+
+      function hashKey(key) {
+        return Math.abs(parseInt(key, 10)) % size;
+      }
+
+      function loadFactor() {
+        return items / size;
+      }
+
+      function makeTable() {
+        return Array.from({ length: size }, () => []);
+      }
+
+      let table = makeTable();
+
+      function render(message, highlight = -1, banner = "") {
+        const bucketsEl = document.getElementById("lrBuckets");
+        const outEl = document.getElementById("lrOutput");
+        const countEl = document.getElementById("lrCount");
+        const loadEl = document.getElementById("lrLoad");
+        const sizeEl = document.getElementById("lrSize");
+        if (!bucketsEl || !outEl || !countEl || !loadEl || !sizeEl) return;
+
+        countEl.textContent = `Items: ${items}`;
+        loadEl.textContent = `Load factor: ${loadFactor().toFixed(2)}`;
+        sizeEl.textContent = `Buckets: ${size}`;
+
+        bucketsEl.innerHTML = "";
+
+        if (banner) {
+          const b = document.createElement("div");
+          b.className = "lr-rehash-banner";
+          b.textContent = banner;
+          bucketsEl.appendChild(b);
+        }
+
+        for (let i = 0; i < size; i++) {
+          const row = document.createElement("div");
+          row.className = "lr-row";
+          if (i === highlight) row.classList.add("active");
+          if (table[i].length > 1) row.classList.add("full");
+
+          const idx = document.createElement("div");
+          idx.className = "lr-idx";
+          idx.textContent = i;
+
+          const cells = document.createElement("div");
+          cells.className = "lr-items";
+
+          if (table[i].length === 0) {
+            const empty = document.createElement("span");
+            empty.style.color = "#6b7f8a";
+            empty.style.fontWeight = "800";
+            empty.textContent = "empty";
+            cells.appendChild(empty);
+          } else {
+            table[i].forEach((pair) => {
+              const k = document.createElement("span");
+              k.className = "lr-token";
+              k.textContent = pair.key;
+              cells.appendChild(k);
+
+              const v = document.createElement("span");
+              v.className = "lr-token value";
+              v.textContent = pair.value;
+              cells.appendChild(v);
+            });
+          }
+
+          row.appendChild(idx);
+          row.appendChild(cells);
+          bucketsEl.appendChild(row);
+        }
+
+        outEl.innerHTML = message;
+      }
+
+      function rehash() {
+        const oldSize = size;
+        const oldTable = table;
+
+        size *= 2;
+        table = makeTable();
+
+        let moved = 0;
+        oldTable.forEach((bucket) => {
+          bucket.forEach((pair) => {
+            const newBucket = Math.abs(parseInt(pair.key, 10)) % size;
+            table[newBucket].push(pair);
+            moved += 1;
+          });
+        });
+
+        render(
+          `<b>Rehash complete.</b> We moved all ${moved} items into a larger table so the buckets are less crowded.`,
+          -1,
+          `Rehashing: expanding from ${oldSize} buckets to ${size} buckets`
+        );
+      }
+
+      function insertOne() {
+        const key = nextKey;
+        const value = nextValue;
+
+        const bucket = hashKey(key);
+        table[bucket].push({ key, value });
+        items += 1;
+
+        render(`<b>Insert (${key}, ${value})</b> → bucket <b>${bucket}</b>.`, bucket);
+
+        nextKey += 1;
+        nextValue += 1;
+
+        if (loadFactor() > threshold) {
+          setTimeout(rehash, 800);
+        }
+      }
+
+      window.lrInsert = function () {
+        insertOne();
+      };
+
+      window.lrRehashNow = function () {
+        rehash();
+      };
+
+      window.lrReset = function () {
+        size = 4;
+        items = 0;
+        nextKey = 22;
+        nextValue = 1;
+        table = makeTable();
+        render("Insert items until the load factor gets high.", -1, "");
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        render("Insert items until the load factor gets high.", -1, "");
+      });
+    })();
+  </script>
+</section>
+<!-- End load factor and rehash 111 -->
+
+<section class="slide rh-slide" data-title="Rehashing Demo">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>REHASHING</span>
+  </div>
+    <h2>Rehashing and load factor demo</h2>
+
+  <div class="rh-wrap">
+    <div class="rh-table-panel">
+      <div class="rh-panel-head">
+        <div class="rh-panel-title">Hash table</div>
+        <div id="rhBanner" class="rh-banner">4 buckets</div>
+      </div>
+
+      <div id="rhBuckets" class="rh-buckets"></div>
+    </div>
+
+    <div class="rh-side">
+      <div class="rh-meter">
+        <div class="rh-meter-ring">
+          <div class="rh-meter-inner">
+            <div id="rhLoadText" class="rh-load">0.00</div>
+            <div class="rh-load-sub">α</div>
+          </div>
+        </div>
+        <div id="rhSizeText" class="rh-meter-label">4 buckets</div>
+      </div>
+
+      <div class="rh-controls">
+        <input id="rhKeyInput" class="rh-input" type="text" placeholder="key" />
+        <input id="rhValueInput" class="rh-input" type="text" placeholder="value" />
+        <button id="rhInsertBtn" class="rh-btn add" onclick="rhInsert()">＋</button>
+        <button class="rh-btn reset" onclick="rhReset()">↺</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .rh-slide{
+      overflow:hidden;
+      padding:24px 36px 38px;
+      background: linear-gradient(135deg, var(--bg), #0b1022 55%, #1b102b);
+      color: var(--ink);
+    }
+    .rh-slide .topline{
+      margin-bottom: 12px;
+      opacity: .02;
+      height: 28px;
+    }
+    .rh-wrap{
+      height: calc(100vh - 118px);
+      min-height: 560px;
+      display:grid;
+      grid-template-columns: 1fr 240px;
+      gap:18px;
+      align-items:stretch;
+    }
+    .rh-table-panel,
+    .rh-side{
+      border-radius: 28px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+    }
+    .rh-table-panel{
+      padding:18px;
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+      overflow:hidden;
+    }
+    .rh-panel-head{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:12px;
+      flex-wrap:wrap;
+    }
+    .rh-panel-title{
+      font-size:18px;
+      font-weight:950;
+      color:#fff;
+      letter-spacing:.02em;
+    }
+    .rh-banner{
+      padding:10px 14px;
+      border-radius:999px;
+      background: linear-gradient(90deg,var(--yellow),#ffe7a1);
+      color:#071421;
+      font-weight:950;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .rh-banner.flash{
+      transform: scale(1.04);
+      opacity: .95;
+    }
+    .rh-buckets{
+      width:100%;
+      height:100%;
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap:14px;
+      align-content:center;
+      position:relative;
+    }
+    .rh-bucket{
+      min-height: 168px;
+      border-radius: 24px;
+      background: rgba(255,255,255,.95);
+      color:#112331;
+      box-shadow: 0 14px 26px rgba(0,0,0,.18);
+      position:relative;
+      overflow:hidden;
+      transition: transform .25s ease, background .25s ease, opacity .25s ease;
+      display:flex;
+      align-items:flex-start;
+      justify-content:center;
+      padding:16px 12px 12px;
+    }
+    .rh-bucket.active{
+      background: linear-gradient(180deg, #ffe08d, #fff6cf);
+      transform: translateY(-2px) scale(1.02);
+    }
+    .rh-bucket.grow{
+      background: linear-gradient(180deg, #dfffe9, #f6fff8);
+    }
+    .rh-idx{
+      position:absolute;
+      top:10px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:13px;
+      font-weight:900;
+      color:#48cfc9;
+      letter-spacing:.06em;
+    }
+    .rh-items{
+      width:100%;
+      margin-top:28px;
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+      align-items:flex-start;
+      min-height: 72px;
+    }
+    .rh-token{
+      min-width:42px;
+      height:42px;
+      border-radius:12px;
+      background: linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      display:grid;
+      place-items:center;
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      padding:0 10px;
+      animation: pop .18s ease-out;
+    }
+    .rh-token.value{
+      background: linear-gradient(90deg,var(--green),#c9ffd9);
+    }
+    .rh-empty{
+      margin-top:40px;
+      font-size:18px;
+      font-weight:900;
+      color:#9fb0bb;
+      opacity:.85;
+    }
+    .rh-side{
+      padding:18px 16px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      align-items:center;
+    }
+    .rh-meter{
+      width:100%;
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      gap:10px;
+      padding-top:6px;
+    }
+    .rh-meter-ring{
+      width:150px;
+      aspect-ratio:1;
+      border-radius:50%;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.18), rgba(255,255,255,.06));
+      border: 8px solid rgba(255,255,255,.14);
+      display:grid;
+      place-items:center;
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08), 0 12px 22px rgba(0,0,0,.22);
+    }
+    .rh-meter-inner{
+      text-align:center;
+      line-height:1;
+    }
+    .rh-load{
+      font-size:34px;
+      font-weight:950;
+      color:#fff;
+    }
+    .rh-load-sub{
+      margin-top:4px;
+      font-size:14px;
+      font-weight:900;
+      color:#71e4c2;
+      letter-spacing:.08em;
+    }
+    .rh-meter-label{
+      font-size:16px;
+      font-weight:900;
+      color:#dffaff;
+      opacity:.95;
+    }
+    .rh-controls{
+      width:100%;
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      align-items:center;
+    }
+    .rh-input{
+      width:100%;
+      height:48px;
+      border:0;
+      outline:none;
+      border-radius:14px;
+      background:#fff;
+      color:#112331;
+      font-size:16px;
+      font-weight:800;
+      padding:0 14px;
+    }
+    .rh-btn{
+      height:52px;
+      border:0;
+      border-radius:14px;
+      font-weight:950;
+      font-size:20px;
+      cursor:pointer;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+      transition: transform .2s ease, opacity .2s ease;
+    }
+    .rh-btn:hover{transform:translateY(-1px);}
+    .rh-btn.add{
+      grid-column:1 / 2;
+      background: linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+    }
+    .rh-btn.reset{
+      grid-column:2 / 3;
+      background: linear-gradient(90deg,#0f4b58,#1b6876);
+      color:#fff;
+    }
+    .rh-btn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    .rh-rehash-msg{
+      font-size:15px;
+      color:#dffaff;
+      text-align:center;
+      margin-top:4px;
+      min-height: 20px;
+      opacity:.95;
+    }
+    .rh-move{
+      animation: moveIn .22s ease-out;
+    }
+    @keyframes pop{
+      from{transform:scale(.85); opacity:.2}
+      to{transform:scale(1); opacity:1}
+    }
+    @keyframes moveIn{
+      from{transform:translateY(-10px) scale(.94); opacity:.35}
+      to{transform:translateY(0) scale(1); opacity:1}
+    }
+    @media (max-width:1100px){
+      .rh-slide{padding:20px;}
+      .rh-wrap{grid-template-columns:1fr; height:auto;}
+      .rh-side{gap:18px;}
+      .rh-controls{grid-template-columns:1fr 1fr;}
+      .rh-buckets{grid-template-columns: repeat(2, 1fr);}
+      .rh-bucket{min-height: 150px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const INITIAL_SIZE = 4;
+      const THRESHOLD = 0.75;
+
+      let size = INITIAL_SIZE;
+      let items = 0;
+      let table = Array.from({ length: size }, () => []);
+      let nextKey = 1;
+      let nextValue = 1;
+      let animating = false;
+      let rehashToken = 0;
+
+      function hashKey(key, tableSize) {
+        const n = Number(key);
+        if (Number.isFinite(n) && String(key).trim() !== "") {
+          return Math.abs(Math.trunc(n)) % tableSize;
+        }
+        let sum = 0;
+        for (const ch of String(key)) sum += ch.codePointAt(0);
+        return sum % tableSize;
+      }
+
+      function loadFactor() {
+        return items / size;
+      }
+
+      function makeTable(tableSize) {
+        return Array.from({ length: tableSize }, () => []);
+      }
+
+      function getAllEntries() {
+        const entries = [];
+        table.forEach(bucket => bucket.forEach(pair => entries.push({ ...pair })));
+        return entries;
+      }
+
+      function render(activeBucket = -1, bannerText = "", statusText = "") {
+        const bucketsEl = document.getElementById("rhBuckets");
+        const loadEl = document.getElementById("rhLoadText");
+        const sizeEl = document.getElementById("rhSizeText");
+        const bannerEl = document.getElementById("rhBanner");
+        const keyInput = document.getElementById("rhKeyInput");
+        const valueInput = document.getElementById("rhValueInput");
+        const insertBtn = document.getElementById("rhInsertBtn");
+        if (!bucketsEl || !loadEl || !sizeEl || !bannerEl || !insertBtn) return;
+
+        loadEl.textContent = loadFactor().toFixed(2);
+        sizeEl.textContent = `${size} buckets`;
+
+        insertBtn.disabled = animating;
+
+        if (bannerText) {
+          bannerEl.textContent = bannerText;
+          bannerEl.classList.add("flash");
+          setTimeout(() => bannerEl.classList.remove("flash"), 180);
+        } else {
+          bannerEl.textContent = `${size} buckets`;
+        }
+
+        const outputMsg = document.getElementById("rhMessage");
+        if (outputMsg) outputMsg.textContent = statusText;
+
+        bucketsEl.innerHTML = "";
+
+        for (let i = 0; i < size; i++) {
+          const bucket = document.createElement("div");
+          bucket.className = "rh-bucket";
+          if (i === activeBucket) bucket.classList.add("active");
+          if (table[i].length > 0) bucket.classList.add("grow");
+
+          const idx = document.createElement("div");
+          idx.className = "rh-idx";
+          idx.textContent = i;
+
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "rh-items";
+
+          if (table[i].length === 0) {
+            const empty = document.createElement("div");
+            empty.className = "rh-empty";
+            empty.textContent = "∅";
+            itemsWrap.appendChild(empty);
+          } else {
+            table[i].forEach(pair => {
+              const keyToken = document.createElement("div");
+              keyToken.className = "rh-token rh-move";
+              keyToken.textContent = pair.key;
+
+              const valueToken = document.createElement("div");
+              valueToken.className = "rh-token value rh-move";
+              valueToken.textContent = pair.value;
+
+              itemsWrap.appendChild(keyToken);
+              itemsWrap.appendChild(valueToken);
+            });
+          }
+
+          bucket.appendChild(idx);
+          bucket.appendChild(itemsWrap);
+          bucketsEl.appendChild(bucket);
+        }
+
+        if (keyInput && valueInput && !animating) {
+          keyInput.placeholder = "key";
+          valueInput.placeholder = "value";
+        }
+      }
+
+      function insertPair(key, value) {
+        const bucket = hashKey(key, size);
+        table[bucket].push({ key, value });
+        items += 1;
+        return bucket;
+      }
+
+      function rehashToDoubleSize() {
+        if (animating) return;
+        animating = true;
+        const token = ++rehashToken;
+
+        const entries = getAllEntries();
+        const oldSize = size;
+        size *= 2;
+        table = makeTable(size);
+
+        let moved = 0;
+        render(-1, `Rehash ${oldSize} → ${size}`, `Rehashing into a larger table...`);
+
+        function step() {
+          if (token !== rehashToken) return;
+
+          if (moved >= entries.length) {
+            animating = false;
+            render(-1, `${size} buckets`, `Rehash complete.`);
+            return;
+          }
+
+          const pair = entries[moved];
+          const bucket = hashKey(pair.key, size);
+          table[bucket].push({ ...pair });
+          moved += 1;
+
+          render(bucket, `Rehash ${oldSize} → ${size}`, `Moving ${pair.key} to bucket ${bucket}`);
+          setTimeout(step, 220);
+        }
+
+        setTimeout(step, 180);
+      }
+
+      function maybeRehash() {
+        if (loadFactor() > THRESHOLD) {
+          rehashToDoubleSize();
+        }
+      }
+
+      window.rhInsert = function () {
+        if (animating) return;
+
+        const keyInput = document.getElementById("rhKeyInput");
+        const valueInput = document.getElementById("rhValueInput");
+        if (!keyInput || !valueInput) return;
+
+        let key = keyInput.value.trim();
+        let value = valueInput.value.trim();
+
+        if (!key) {
+          key = String(nextKey);
+          keyInput.value = key;
+        }
+        if (!value) {
+          value = String(nextValue);
+          valueInput.value = value;
+        }
+
+        const bucket = insertPair(key, value);
+        render(bucket, `${size} buckets`, `Inserted ${key} into bucket ${bucket}.`);
+
+        nextKey += 1;
+        nextValue += 1;
+
+        keyInput.value = "";
+        valueInput.value = "";
+
+        maybeRehash();
+      };
+
+      window.rhReset = function () {
+        size = INITIAL_SIZE;
+        items = 0;
+        table = makeTable(size);
+        nextKey = 1;
+        nextValue = 1;
+        animating = false;
+        rehashToken += 1;
+
+        const keyInput = document.getElementById("rhKeyInput");
+        const valueInput = document.getElementById("rhValueInput");
+        if (keyInput) keyInput.value = "";
+        if (valueInput) valueInput.value = "";
+
+        render(-1, `${size} buckets`, "");
+      };
+
+      document.addEventListener("DOMContentLoaded", () => {
+        render(-1, `${size} buckets`, "");
+      });
+    })();
+  </script>
+
+  <div id="rhMessage" class="rh-rehash-msg"></div>
+</section>
+<!-- load factor and rehash -->
+
+<!-- code slides -->
+<!-- ===================================================== -->
+<!-- SLIDE 1: IMPLEMENTATION ROADMAP -->
+<!-- ===================================================== -->
+<section class="slide" data-title="Implementation overview">
+  <div class="topline">
+    <span class="badge">Week 8</span>
+    <span>IMPLEMENTING A HASH MAP</span>
+  </div>
+
+  <h2>Implementation: We can build the mapping using separate chaining, where each bucket stores a list of key-value pairs.</h2>
+
+  <div class="grid g3 grow">
+    <div class="card blue">
+      <h3>Step 1: entry and buckets</h3>
+    <p><b>Entry</b> stores one key-value pair.</p>
+    <p><b>ListMapping</b> stores the chain inside each bucket.</p>
+  </div>
+  <div class="card green">
+    <h3>Step 2: hash table</h3>
+    <p><b>HashMapping</b> uses buckets with separate chaining.</p>
+    <p>The bucket is chosen using <b>hash(key) % table_size</b>.</p>
+  </div>
+    <div class="card yellow">
+      <h3>Goal</h3>
+      <p>Make <b>put</b> and <b>get</b> O(1) on average.</p>
+      <p>Use <b>rehashing</b> when the table gets crowded.</p>
+    </div>
+  </div>
+
+  <div class="card dark" style="margin-top:16px;">
+    <h3>Big picture</h3>
+    <p>
+      First, implement the chain using a simple list-based mapping. Then, build a hash table where each bucket stores one chain (a ListMapping). 
+      Together, these form a hash map using separate chaining.
+    </p>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 2: ENTRY CLASS -->
+<!-- ===================================================== -->
+<section class="slide" data-title="Entry class">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>ENTRY</span>
+  </div>
+
+  <h2>An <span class="accent">Entry</span> stores one key-value pair.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Why do we need Entry?</h3>
+      <p>
+        A mapping is made of <b>key-value pairs</b>.
+        The <b>Entry</b> class gives us one object to store both parts together.
+      </p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        Each entry remembers the key and the value that belongs to it.
+      </div>
+
+      <div class="chips" style="margin-top:16px;">
+        <span class="chip">key</span>
+        <span class="chip">value</span>
+        <span class="chip">pair</span>
+        <span class="chip">object</span>
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+class <code style="color: rgb(0, 255, 162);">Entry:</code>
+    <code style="color: darkorange;">"""Entries"""</code>
+    def __init__(self, the_key, the_value):
+        <code style="color: darkorange;">"""key-value pair"""</code>
+        self.key = the_key
+        self.value = the_value
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 3: LISTMAPPING STRUCTURE -->
+<!-- ===================================================== -->
+<section class="slide" data-title="ListMapping">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>LIST-BASED MAPPING</span>
+  </div>
+
+  <h2>A simple mapping stores the chain in each bucket as a list of key-value pairs.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>The idea</h3>
+      <p>
+        The <b>ListMapping</b> class stores all <b>Entry</b> objects in a list called
+        <code>_entries</code>.
+      </p>
+      <p>
+        To find a key, we scan the list and compare keys one by one.
+      </p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        This is easy to understand, but searching can take <b>O(n)</b>.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+class <code style="color: rgb(0, 255, 162);">ListMapping:</code>
+    <code style="color: darkorange;">"""Stores the key-value pairs in a list"""</code>
+    def __init__(self):
+        self._entries = []
+
+    def _entry(self, key):
+        for e in self._entries:
+            if e.key == key:
+                return e
+        return None
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 4: PUT AND GET -->
+<!-- ===================================================== -->
+<section class="slide" data-title="put and get">
+  <div class="topline">
+    <span class="badge">Mapping ADT</span>
+    <span>PUT AND GET</span>
+  </div>
+
+  <h2>Two important operations are <span class="accent">put</span> and <span class="accent">get</span>.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Adding and updating</h3>
+      <p>
+        <code>self[key] = value</code> should add a new pair if the key is missing,
+        or update the existing value if the key is already there.
+      </p>
+
+      <h3 style="margin-top:14px;">Looking up</h3>
+      <p>
+        <code>self[key]</code> should return the value associated with the key.
+        If the key is missing, raise <code>KeyError</code>.
+      </p>
+
+      <p style="background-color: #ebcef2;">
+        In a simple list-based mapping, <b>put</b> and <b>get</b> can take <b>O(n)</b> because we may need to scan the chain.
+      </p>
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+    def __setitem__(self, key, value):
+        <code style="color: darkorange;">"""Implements the assignment self[key] = value"""</code>
+        e = self._entry(key)
+        if e is None:
+            self._entries.append(Entry(key, value))
+        else:
+            e.value = value
+
+    def __getitem__(self, key):
+        <code style="color: darkorange;">"""Implements the evaluation of self[key]"""</code>
+        m = self._entry(key)
+        if m is None:
+            raise KeyError
+        else:
+            return m.value
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 5: LEN, CONTAINS, ITEMS, EXAMPLE -->
+<!-- ===================================================== -->
+<section class="slide" data-title="More mapping methods">
+  <div class="topline">
+    <span class="badge">Mapping ADT</span>
+    <span>OTHER USEFUL METHODS</span>
+  </div>
+
+  <h2>We also want to count items, test membership, and loop through pairs.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>Methods</h3>
+      <p><b>len(mapping)</b> returns the number of entries.</p>
+      <p><b>key in mapping</b> checks whether a key exists.</p>
+      <p><b>items()</b> gives us all key-value pairs.</p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        These methods make the class behave like a real mapping.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="code tiny-code">
+    def __len__(self):
+        <code style="color: darkorange;">"""Implements the built-in function len()"""</code>
+        return len(self._entries)
+    
+    def __contains__(self, key):
+        <code style="color: darkorange;">"""Implements the membership test operator"""</code>
+        m = self._entry(key)
+        if m is None:
+            return False
+        return True
+
+    def items(self):
+        return ((m.key, m.value) for m in self._entries)
+      
+
+myMapping = ListMapping()
+myMapping[3] = 'v'
+myMapping[1] = 'a'
+myMapping[2] = 'b'
+print(2 in myMapping) <code style="color: rgb(14, 235, 69);"># True </code>
+for k, v in myMapping.items(): <code style="color: rgb(14, 235, 69);"># 3 v   1 a   2 b</code>
+    print(k, v)
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 6: HASHMAPPING AND BUCKETS -->
+<!-- ===================================================== -->
+<section class="slide" data-title="HashMapping">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>HASHMAPPING AND BUCKETS</span>
+  </div>
+
+  <h2>A hash mapping uses a table of buckets instead of one long list.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>What changes?</h3>
+      <p>
+        Instead of searching one big list, we use a hash table.
+        The table contains many <b>buckets</b>, and each bucket stores a <b>ListMapping</b>.
+      </p>
+      <p>
+        The helper method <code>_bucket(key)</code> uses <code>hash(key) % size</code>
+        to choose the correct bucket.
+      </p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        This gives fast lookup and insertion on average.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+from listMapping import ListMapping
+
+class <code style="color: rgb(0, 255, 162);">HashMapping:</code>
+    <code style="color: darkorange;">"""A mapping using a hashtable"""</code>
+    def __init__(self, size=2):
+        self._size = size
+        self._length = 0
+        self._hash_table = [ListMapping()] * self._size
+
+    def _bucket(self, key):
+        <code style="color: darkorange;">"""Identify the right bucket"""</code>
+        return self._hash_table[hash(key) % self._size]
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- set and get -->
+<section class="slide" data-title="HashMapping put and get">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>HASHMAPPING: PUT AND GET</span>
+  </div>
+
+  <h2>HashMapping uses the right bucket, then lets the chain handle the key.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>What these methods do</h3>
+      <p>
+        <b>__setitem__</b> adds a new key-value pair or updates an existing one.
+      </p>
+      <p>
+        <b>__getitem__</b> finds the bucket first, then asks the chain inside that bucket for the value.
+      </p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        The hash table chooses the bucket, and the <b>ListMapping</b> inside the bucket handles the chain.
+      </div>
+
+
+      <div class="chips" style="margin-top:16px;">
+        <span class="chip">bucket</span>
+        <span class="chip">chain</span>
+        <span class="chip">put</span>
+        <span class="chip">get</span>
+      </div>
+
+      <p style="background-color: #ebcef2;">
+      In a hash map with separate chaining, <b>put</b> and <b>get</b> are usually <b>O(1)</b> on average when the buckets are well distributed.
+      <br/>
+      The worst case can still be <b>O(n)</b> if many keys end up in the same bucket.
+
+
+      </p>
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+def __setitem__(self, key, value):
+<code style="color: darkorange;">""" Implement the assignment self[key] = value """</code>
+    m = self._bucket(key)
+    if key not in m:
+        self._length += 1
+
+    m[key] = value
+
+    if self._length > self._size:
+        self._rehash()
+
+def __getitem__(self, key):
+    <code style="color: darkorange;">"""Implement the evaluation of self[key]"""</code>
+    m = self._bucket(key)
+    return m[key]
+      </div>
+    </div>
+  </div>
+</section>
+<!-- end set and get -->
+<!-- ===================================================== -->
+<!-- SLIDE 7: REHASHING -->
+<!-- ===================================================== -->
+<section class="slide" data-title="Rehashing">
+  <div class="topline">
+    <span class="badge">Implementation</span>
+    <span>REHASHING</span>
+  </div>
+
+  <h2>When the table gets full, we create a larger table and move everything again.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card yellow">
+      <h3>Why rehash?</h3>
+      <p>
+        If the table becomes crowded, collisions become more likely and the mapping can slow down.
+        To keep operations efficient, we make a larger table.
+      </p>
+
+      <div class="callout" style="margin-top:16px;color:#102332;background:#fff7d0;">
+        Rehashing means: create a bigger table, then reinsert every key-value pair.
+      </div>
+
+      <div class="chips" style="margin-top:16px;">
+        <span class="chip">double size</span>
+        <span class="chip">move items</span>
+        <span class="chip">new buckets</span>
+        <span class="chip">keep O(1)</span>
+      </div>
+      <p style="background-color: #ebcef2;">
+      Rehashing takes <b>O(n)</b> time, but it happens only sometimes.
+        That is why the average cost of <b>put</b> and <b>get</b> stays O(1).</p>
+
+    </div>
+
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">
+    def _rehash(self):
+        <code style="color: darkorange;">"""Rehashing"""</code>
+        print("I need more space!")
+        old_hash_table = self._hash_table
+        self._size *= 2
+        self._hash_table = [ListMapping()] * self._size
+
+        for m in old_hash_table:
+            for k, v in m.items():
+                x = self._bucket(k)
+                x[k] = v
+
+    def __len__(self):
+        <code style="color: darkorange;">"""length"""</code>
+        return self._length
+      </div>
+    </div>
+  </div>
+
+  <div class="card green" style="margin-top:16px;">
+    <h3>Final idea</h3>
+    <p>
+      A hash map combines a good hash function, buckets, and rehashing so that
+      <b>put</b> and <b>get</b> stay fast on average.
+    </p>
+  </div>
+</section>
+<!-- End code slides -->
+
+
+<section class="slide" data-title="Wrap up">
+  <div class="topline"><span class="badge">Wrap-up</span><span>What to remember</span></div>
+  <h2>Mapping, hashing, collisions, and rehashing all fit together.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><div class="emoji">🗺️</div><h3>Mapping</h3><p>A key maps to one value.</p></div>
+    <div class="card blue"><div class="emoji">⚡</div><h3>Hashing</h3><p>A hash function chooses a bucket quickly.</p></div>
+    <div class="card yellow"><div class="emoji">🧱</div><h3>Collisions</h3><p>Different keys can land in the same bucket.</p></div>
+    <div class="card coral"><div class="emoji">🔁</div><h3>Rehashing</h3><p>Grow the table when the load factor gets too high.</p></div>
+    <div class="card purple"><div class="emoji">🐍</div><h3>Python dict</h3><p>Uses hash tables to support fast average-case access.</p></div>
+    <div class="card"><div class="emoji">📌</div><h3>Takeaway</h3><p>Good performance comes from a good hash function and a good collision strategy.</p></div>
+  </div>
+  <div class="card dark" style="margin-top:18px;">
+    <h3>Quick check</h3>
+    <div class="tabs">
+      <button class="tabbtn active" data-tab="q1" onclick="showTab(event,'q1')">Q1</button>
+      <button class="tabbtn" data-tab="q2" onclick="showTab(event,'q2')">Q2</button>
+      <button class="tabbtn" data-tab="q3" onclick="showTab(event,'q3')">Q3</button>
+    </div>
+    <div class="tabpane active" id="q1"><p>What does a mapping store? <b>Key-value pairs.</b></p></div>
+    <div class="tabpane" id="q2"><p>Why can a list not be a dictionary key? <b>It is mutable and not hashable.</b></p></div>
+    <div class="tabpane" id="q3"><p>Why do we rehash? <b>To keep the table from getting too crowded.</b></p></div>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 12</div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+
+function show(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===idx));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  if(counter) counter.textContent = `${idx+1} / ${slides.length}`;
+  if(progress) progress.style.width = `${((idx+1)/slides.length)*100}%`;
+  window.scrollTo(0,0);
+}
+function nextSlide(){ show(idx+1); }
+function prevSlide(){ show(idx-1); }
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); nextSlide(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+});
+
+function showTab(evt, id){
+  const section = evt.currentTarget.closest('.card, section');
+  const tabs = evt.currentTarget.closest('.tabs').querySelectorAll('.tabbtn');
+  const panes = section.querySelectorAll('.tabpane');
+  tabs.forEach(b=>b.classList.remove('active'));
+  panes.forEach(p=>p.classList.remove('active'));
+  evt.currentTarget.classList.add('active');
+  const pane = document.getElementById(id);
+  if(pane) pane.classList.add('active');
+}
+
+function clearToggleGroup(container){
+  document.querySelectorAll('.toggle').forEach(t=>t.classList.remove('active'));
+}
+
+function setMotivation(mode){
+  document.querySelectorAll('[onclick^="setMotivation"]').forEach(b=>b.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  const out = document.getElementById('motivationOut');
+  const viz = document.getElementById('motivationViz');
+  if(mode==='scan'){
+    out.innerHTML = 'A list search checks items <b>one by one</b> until it finds the match.';
+    viz.innerHTML = '';
+    [5,6,2,0,3,1,9,4,8,7].forEach((n,i)=>{
+      const c=document.createElement('div');
+      c.className='cell'+(i===0?' active':'');
+      c.textContent=n;
+      const tag=document.createElement('small'); tag.textContent = i===0 ? 'start' : '';
+      c.appendChild(tag);
+      viz.appendChild(c);
+    });
+  } else {
+    out.innerHTML = 'Hashing uses a <b>hash function</b> to jump directly to the bucket where the key belongs.';
+    viz.innerHTML = '';
+    const row=document.createElement('div');
+    row.className='bucket-visual';
+    row.style.width='100%';
+    row.innerHTML = `
+      <div class="bucket"><div class="title">bucket 0</div><div class="items"></div></div>
+      <div class="bucket"><div class="title">bucket 1</div><div class="items"></div></div>
+      <div class="bucket"><div class="title">bucket 2</div><div class="items"></div></div>`;
+    viz.appendChild(row);
+  }
+}
+function setMotivationByButton(mode, btn){
+  document.querySelectorAll('[onclick^="setMotivationByButton"]').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  const out = document.getElementById('motivationOut');
+  const viz = document.getElementById('motivationViz');
+  if(mode==='scan'){
+    out.innerHTML = 'A list search checks items <b>one by one</b> until it finds the match.';
+    viz.innerHTML = '<div style="width:100%" class="iter-visual">' + [5,6,2,0,3,1,9,4,8,7].map((n,i)=>`<div class="cell${i===0?' active':''}">${n}</div>`).join('') + '</div>';
+  } else {
+    out.innerHTML = 'Hashing uses a <b>hash function</b> to jump directly to the bucket where the key belongs.';
+    viz.innerHTML = `
+      <div class="bucket"><div class="title">bucket 0</div><div class="items"><div class="cell">0</div><div class="cell">3</div></div></div>
+      <div class="bucket"><div class="title">bucket 1</div><div class="items"><div class="cell">1</div><div class="cell">4</div></div></div>
+      <div class="bucket"><div class="title">bucket 2</div><div class="items"><div class="cell">2</div><div class="cell">5</div></div></div>`;
+  }
+}
+function setMotivation(mode){
+  const btns = Array.from(document.querySelectorAll('.slide[data-title="Why hashing"] .toggle'));
+  btns.forEach(b=>b.classList.remove('active'));
+  const btn = btns.find(b=>b.textContent.toLowerCase().includes(mode));
+  if(btn) btn.classList.add('active');
+  const out = document.getElementById('motivationOut');
+  const viz = document.getElementById('motivationViz');
+  if(mode==='scan'){
+    out.innerHTML = 'A list search checks items <b>one by one</b> until it finds the match.';
+    viz.innerHTML = '<div class="iter-visual" style="width:100%">' + [5,6,2,0,3,1,9,4,8,7].map((n,i)=>`<div class="cell${i===0?' active':''}">${n}</div>`).join('') + '</div>';
+  } else {
+    out.innerHTML = 'Hashing uses a <b>hash function</b> to jump directly to the bucket where the key belongs.';
+    viz.innerHTML = `
+      <div class="bucket"><div class="title">bucket 0</div><div class="items"><div class="cell">0</div><div class="cell">3</div></div></div>
+      <div class="bucket"><div class="title">bucket 1</div><div class="items"><div class="cell">1</div><div class="cell">4</div></div></div>
+      <div class="bucket"><div class="title">bucket 2</div><div class="items"><div class="cell">2</div><div class="cell">5</div></div></div>`;
+  }
+}
+setMotivation('scan');
+
+const mappingExamples = [
+  {out:'A student ID can map to a grade.', items:[['Hfg7678',98],['khi9879',98],['Qew987',54]]},
+  {out:'A word can map to a meaning in a dictionary.', items:[['hash','to cut through quickly'],['map','associate one thing with another'],['table','a set of buckets'] ]},
+  {out:'A course code can map to an instructor name.', items:[['CSE2050','Lina'],['CSE2500','Instructor'],['MATH2210','Professor'] ]},
+];
+let mappingIdx=0;
+function renderMapping(){
+  const viz=document.getElementById('mappingViz');
+  const out=document.getElementById('mappingOut');
+  const ex=mappingExamples[mappingIdx];
+  viz.innerHTML='';
+  ex.items.forEach(([k,v])=>{
+    const b=document.createElement('div');
+    b.className='bucket';
+    b.innerHTML=`<div class="title">${k}</div><div style="font-size:16px;line-height:1.25">${v}</div>`;
+    viz.appendChild(b);
+  });
+  out.textContent=ex.out;
+}
+function cycleMapping(){ mappingIdx=(mappingIdx+1)%mappingExamples.length; renderMapping(); }
+function resetMapping(){ mappingIdx=0; renderMapping(); }
+renderMapping();
+
+let hashMode='direct';
+let hashStepIdx=0;
+const directKeys=[1,6,7];
+const hashKeys=[1,6,1001];
+function renderHash(){
+  const viz=document.getElementById('hashViz');
+  const out=document.getElementById('hashOut');
+
+  if(hashMode==='direct'){
+    const slots = Array.from({length:10},()=>null);
+    directKeys.slice(0, hashStepIdx).forEach(k=>{ slots[k] = k; });
+    viz.innerHTML = slots.map((v,i)=>`
+      <div class="cell ${v===null?'dim':''}">${v===null?i:v}</div>
+    `).join('');
+    if(hashStepIdx===0) out.textContent='Direct access uses the key itself as the index, so it only works when the keys are small and dense.';
+    else out.textContent = `Key ${directKeys[hashStepIdx-1]} goes directly to slot ${directKeys[hashStepIdx-1]}.`;
+  } else {
+    const m=3;
+    const buckets = {0:[],1:[],2:[]};
+    hashKeys.slice(0, hashStepIdx).forEach(k=>{
+      const idx = k % m;
+      buckets[idx].push(k);
+    });
+    viz.innerHTML = `
+      <div class="bucket"><div class="title">bucket 0</div><div class="items">${buckets[0].map(v=>`<div class="cell">${v}</div>`).join('')}</div></div>
+      <div class="bucket"><div class="title">bucket 1</div><div class="items">${buckets[1].map(v=>`<div class="cell">${v}</div>`).join('')}</div></div>
+      <div class="bucket"><div class="title">bucket 2</div><div class="items">${buckets[2].map(v=>`<div class="cell">${v}</div>`).join('')}</div></div>`;
+    if(hashStepIdx===0) out.textContent='Hashing compresses a large key space into a small number of buckets.';
+    else out.textContent = `Key ${hashKeys[hashStepIdx-1]} hashes to bucket ${hashKeys[hashStepIdx-1] % m}.`;
+  }
+}
+function setHashMode(mode, btn){
+  hashMode=mode;
+  document.querySelectorAll('.slide[data-title="Hash table"] .toggle').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  hashStepIdx=0; renderHash();
+}
+function hashStep(){ 
+  const limit = hashMode==='direct' ? directKeys.length : hashKeys.length;
+  if(hashStepIdx < limit) hashStepIdx++;
+  renderHash();
+}
+function hashReset(){ hashStepIdx=0; renderHash(); }
+renderHash();
+
+function collisionCase(which){
+  const viz=document.getElementById('collisionViz');
+  const out=document.getElementById('collisionOut');
+  let keys = which===0 ? [3,6,9] : [1,6,1001];
+  viz.innerHTML = `
+    <div class="bucket"><div class="title">bucket 0</div><div class="items">${keys.map(v=>`<div class="cell">${v}</div>`).join('')}</div></div>
+    <div class="bucket"><div class="title">bucket 1</div><div class="items"></div></div>
+    <div class="bucket"><div class="title">bucket 2</div><div class="items"></div></div>`;
+  out.innerHTML = which===0 ? 'All three keys hash to the same bucket: this is a collision.' : 'These keys can still collide if the hash table has too few buckets.';
+}
+collisionCase(0);
+
+let chainKeys=[23,13,21,14,7,8,15];
+let chainIdx=0;
+function renderChain(){
+  const viz=document.getElementById('chainViz');
+  const out=document.getElementById('chainOut');
+  const buckets={0:[],1:[],2:[],3:[],4:[],5:[],6:[]};
+  chainKeys.slice(0, chainIdx).forEach(k=>buckets[k%7].push(k));
+  viz.innerHTML='';
+  for(let i=0;i<7;i++){
+    const b=document.createElement('div');
+    b.className='bucket';
+    b.innerHTML=`<div class="title">bucket ${i}</div><div class="items">${buckets[i].map(v=>`<div class="cell">${v}</div>`).join('')}</div>`;
+    viz.appendChild(b);
+  }
+  out.innerHTML = chainIdx===0 ? 'Insert the keys one at a time and watch collisions build small lists inside buckets.' : `Inserted ${chainIdx} key(s) so far.`;
+}
+function chainStep(){ if(chainIdx < chainKeys.length) chainIdx++; renderChain(); }
+function chainReset(){ chainIdx=0; renderChain(); }
+renderChain();
+
+let probeKeys=[7,1,22,13,21];
+let probeIdx=0;
+function renderProbe(){
+  const viz=document.getElementById('probeViz');
+  const out=document.getElementById('probeOut');
+  const slots=Array(10).fill(null);
+  for(let i=0;i<probeIdx;i++){
+    let k=probeKeys[i];
+    let pos = k % 10;
+    while(slots[pos]!==null){ pos=(pos+1)%10; }
+    slots[pos]=k;
+  }
+  viz.innerHTML = slots.map((v,i)=>`<div class="cell ${v===null?'dim':''}">${v===null?i:v}</div>`).join('');
+  out.innerHTML = probeIdx===0 ? 'Try the next slot when the natural bucket is occupied.' : `Inserted ${probeIdx} key(s) using linear probing.`;
+}
+function probeStep(){ if(probeIdx < probeKeys.length) probeIdx++; renderProbe(); }
+function probeReset(){ probeIdx=0; renderProbe(); }
+renderProbe();
+
+function hashableCheck(btn, ok){
+  document.querySelectorAll('.slide[data-title="Python"] .option').forEach(b=>b.classList.remove('correct','wrong'));
+  btn.classList.add(ok ? 'correct' : 'wrong');
+  const out=document.getElementById('hashableOut');
+  out.innerHTML = ok ? 'Correct: that object is <b>hashable</b> and can be used as a dictionary key.' : 'Not quite: that object is <b>mutable</b> and therefore not hashable.';
+}
+let loadDemo = 0;
+function setLoadDemo(which){
+  loadDemo = which;
+  document.querySelectorAll('.slide[data-title="Implementation"] .toggle').forEach((b,i)=>b.classList.toggle('active', i===which));
+  const bar=document.getElementById('loadBar');
+  const widths=['20%','45%','80%'];
+  if(bar) bar.style.width = widths[which];
+}
+setLoadDemo(0);
+
+let rehashCount=0;
+let rehashSize=4;
+let rehashKeys=[25,37,83,98,14,52];
+function renderRehash(){
+  const viz=document.getElementById('rehashViz');
+  const out=document.getElementById('rehashOut');
+  const buckets = Array.from({length:rehashSize},()=>[]);
+  rehashKeys.slice(0, rehashCount).forEach(k=>buckets[k%rehashSize].push(k));
+  viz.innerHTML = buckets.map((arr,i)=>`<div class="bucket"><div class="title">bucket ${i}</div><div class="items">${arr.map(v=>`<div class="cell">${v}</div>`).join('')}</div></div>`).join('');
+  const alpha = rehashCount / rehashSize;
+  out.innerHTML = rehashCount===0 ? 'Insert entries until the table gets crowded, then watch it resize.' : `Load factor α = ${rehashCount}/${rehashSize} = ${alpha.toFixed(2)}.`;
+  if(alpha > 0.75){
+    rehashSize *= 2;
+    const existing = rehashKeys.slice(0, rehashCount);
+    viz.innerHTML = Array.from({length:rehashSize},(_,i)=>`<div class="bucket"><div class="title">bucket ${i}</div><div class="items"></div></div>`).join('');
+    existing.forEach(k=>{
+      const idx = k % rehashSize;
+      const bucketsEl = viz.querySelectorAll('.bucket')[idx].querySelector('.items');
+      const c=document.createElement('div'); c.className='cell'; c.textContent=k; bucketsEl.appendChild(c);
+    });
+    out.innerHTML = `Rehashing happened: the table grew, and all entries were inserted again using the new size ${rehashSize}.`;
+  }
+}
+function rehashStep(){ if(rehashCount < rehashKeys.length) rehashCount++; renderRehash(); }
+function rehashReset(){ rehashCount=0; rehashSize=4; renderRehash(); }
+renderRehash();
+
+show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,2565 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 7 · Divide and Conquer — Interactive HTML Slides</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden
+}
+body:before{
+  content:"";position:fixed;inset:-25%;
+  background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),
+             radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),
+             radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);
+  pointer-events:none;filter:blur(1px)
+}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,100px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:20px 22px;border-radius:0 22px 22px 0;font-size:22px;color:#e8fbff}
+.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}
+.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+
+.range-visual{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;min-height:210px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06);
+}
+.range-seg{
+  min-width:72px;height:64px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#24364a;color:#fff;font-weight:900;box-shadow:0 12px 18px rgba(0,0,0,.16);position:relative;
+}
+.range-seg .sub{font-size:12px;color:#a8c5d0;font-weight:800}
+.range-seg.active{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421}
+.range-seg.active .sub{color:#16323c}
+.range-seg.dim{opacity:.28;filter:grayscale(1)}
+.range-seg.mid{outline:3px solid var(--yellow);transform:scale(1.03)}
+.range-seg.low{box-shadow:0 0 0 3px rgba(115,226,167,.35)}
+.range-seg.high{box-shadow:0 0 0 3px rgba(255,111,97,.35)}
+
+.guess-controls,.ordered-controls{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;}
+.bin-window,.ordered-list{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:110px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06)}
+.array-cell{
+  min-width:58px;height:52px;border-radius:12px;background:#fff;color:#112331;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 8px;
+}
+.array-cell small{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;color:var(--green);font-weight:900;white-space:nowrap}
+.array-cell.dim{opacity:.22;filter:grayscale(1)}
+.array-cell.low{outline:3px solid rgba(115,226,167,.75)}
+.array-cell.high{outline:3px solid rgba(255,111,97,.75)}
+.array-cell.mid{outline:3px solid var(--yellow);transform:scale(1.03)}
+.array-cell.sorted-prefix{background:#e7ffe9}
+.array-cell.sorted-suffix{background:#dfffe9}
+.array-cell.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+
+.stackviz{
+  display:flex;
+  flex-direction:column-reverse;
+  gap:10px;
+  align-items:stretch;
+  min-height:260px;
+}
+.frame{
+  border-radius:16px;
+  background:#24364a;
+  color:#fff;
+  padding:12px 14px;
+  font-weight:900;
+  box-shadow:0 10px 18px rgba(0,0,0,.16);
+}
+.frame.current{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421}
+.frame.done{background:#e7ffe9;color:#112331}
+.frame small{display:block;font-size:12px;color:inherit;opacity:.75;font-weight:800}
+
+.sort-viz{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:150px;padding:14px;border-radius:18px;background:rgba(255,255,255,.06);
+}
+.sort-box{
+  min-width:50px;height:54px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;
+}
+.sort-box .tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;color:var(--green);white-space:nowrap}
+.sort-box.sorted{background:#dfffe9}
+.sort-box.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.sort-box.max{outline:3px solid var(--coral)}
+.sort-box.min{outline:3px solid var(--teal)}
+.sort-box.pivot{outline:3px solid var(--yellow)}
+.sort-box.done{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.tabbtn{border:0;border-radius:999px;padding:11px 16px;background:rgba(5, 179, 218, 0.66);color:#055263;font-weight:900;cursor:pointer}.tabbtn.active{background:var(--yellow);color:#111}
+.tabpane{display:none}.tabpane.active{display:block}
+.ordered-list .array-cell{min-width:54px}
+.footnote{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3}
+
+.merge-area, .partition-area, .select-area {
+  border-radius:18px;background:rgba(255,255,255,.06);padding:14px;
+}
+.merge-row, .part-row, .qs-row{
+  display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:72px;
+}
+.merge-chip, .part-chip{
+  min-width:48px;height:44px;border-radius:12px;background:#fff;color:#112331;display:flex;align-items:center;justify-content:center;font-weight:950;position:relative;padding:0 10px;
+}
+.merge-chip.active, .part-chip.active{outline:3px solid var(--yellow);transform:scale(1.03)}
+.merge-chip.chosen{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+.merge-chip.dim, .part-chip.dim{opacity:.28;filter:grayscale(1)}
+.pointer{
+  font-size:12px;color:var(--green);font-weight:900;letter-spacing:.08em;text-transform:uppercase;margin-top:6px;text-align:center
+}
+.partition-grid{
+  display:grid;grid-template-columns:1fr;gap:12px
+}
+.pivot-pill{
+  display:inline-flex;align-items:center;justify-content:center;padding:8px 12px;border-radius:999px;background:#152536;color:#dffaff;font-weight:900;border:1px solid rgba(255,255,255,.14)
+}
+.part-step{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center
+}
+
+.stable-block{margin:8px 0 2px;}
+.stable-title{text-align:center;font-weight:900;margin-bottom:12px;font-size:18px;color:#fff}
+.sort-stable-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center}
+.stable-item{
+  width:68px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-weight:900;color:#071421;font-size:20px;position:relative;padding:0 10px;box-shadow: 0 10px 18px rgba(0,0,0,.16);
+}
+.stable-item.blue{ background:#52d6ff; }
+.stable-item.orange{ background:#ffb84d; }
+.stable-item.green{ background:#7be495; }
+.stable-item.purple{ background:#d18cff; }
+.sort-stable-arrow{text-align:center;margin: 8px 0;font-size: 28px;font-weight: 900;color: #ffd166;}
+
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.g4,.compare{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}
+}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 7</span><span>Divide and Conquer</span></div>
+  <div class="spark">🧩</div>
+  <h1>Divide and Conquer</h1>
+  <p class="lead">Merge sort, quicksort, and quickselect.</p>
+  <div class="chips"><span class="chip">divide</span><span class="chip">conquer</span><span class="chip">combine</span><span class="chip">base case</span></div>
+  <div class="callout" style="margin-top:18px;max-width:980px">
+    The theme of the week is simple: split a big problem into smaller ones, solve the small ones, then combine the results.
+  </div>
+</section>
+
+<section class="slide" data-title="Roadmap">
+  <div class="topline"><span class="badge">Overview</span><span>Week 7 roadmap</span></div>
+  <h2>We start with the divide-and-conquer idea, then use it for sorting and selection.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Divide and conquer</h3><p>Learn the three steps and the base case.</p></div>
+    <div class="card yellow"><h3>Mergesort</h3><p>Split the list in half, sort each half, then merge.</p></div>
+    <div class="card blue"><h3>Quicksort</h3><p>Partition around a pivot, then recurse on both sides.</p></div>
+    <div class="card coral"><h3>Quickselect</h3><p>Use the same partitioning idea, but recurse on only one side.</p></div>
+    <div class="card purple"><h3>Complexity</h3><p>Learn why merge sort is O(n log n), quicksort is expected O(n log n), and quickselect is expected O(n).</p></div>
+    <div class="card"><h3>Implementation</h3><p>See code, time complexity, space usage, and stability.</p></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Divide and conquer">
+  <div class="topline"><span class="badge">Paradigm</span><span>Divide-and-conquer</span></div>
+  <h2>Divide-and-conquer</h2>
+  <div class="grid g2 merge-code-grid">
+    <div class="card blue">
+      <p>Divide a big problem into smaller problems, solve them, then combine the results.</p>
+      <h3>The 3 steps + base case</h3>
+      <div class="chips" style="margin-bottom:10px">
+        <span class="chip">Divide</span>
+        <span class="chip">Conquer</span>
+        <span class="chip">Combine</span>
+        <span class="chip">Base case</span>
+      </div>
+      <ol>
+        <li><b>Divide:</b> split the problem into smaller subproblems.</li>
+        <li><b>Conquer:</b> solve the subproblems recursively.</li>
+        <li><b>Combine:</b> merge the subproblem answers into one final answer.</li>
+        <li><b>Base case:</b> stop when the subproblem is small enough to solve directly.</li>
+      </ol>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">Many fast algorithms follow this pattern. Merge sort is the classic example.</div>
+    </div>
+    <div class="card blue merge-code-right">
+      <h3>Recursion tree</h3>
+      <div id="msComplexTree" class="tree-wrap"></div>
+      <div class="chips" style="margin-top:12px"><button class="actionbtn" onclick="msTreeStep()">Expand level</button><button class="actionbtn ghostbtn" onclick="msTreeReset()">Reset</button></div>
+      <div id="msTreeOut" class="output"></div>
+      <div class="merge-note"></div>
+    <!-- <div id="msTreeOut" class="output">Every level does about O(n) work, and there are about log n levels.</div>
+      <div class="merge-note">Time complexity: <b>O(n log n)</b>. Extra space: <b>O(n)</b> for merging, plus <b>O(log n)</b> call stack.</div> -->
+    </div>
+  </div>
+  <style>
+    .merge-code-slide{overflow:hidden}.merge-code-title{font-size:clamp(34px,4.5vw,58px);line-height:.95;margin:10px 0 16px}.merge-code-grid{gap:16px;align-items:stretch}.merge-code-left,.merge-code-right{padding:16px 18px}.merge-code-left p,.merge-code-right p{font-size:16px;line-height:1.32;margin:8px 0}.merge-code-block{font-size:14px;line-height:1.35;max-height:260px;overflow:auto}.tree-wrap{display:grid;gap:10px;min-height:320px;padding:12px;border-radius:18px;background:rgba(255,255,255,.06)}.tree-row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}.tree-node{min-width:60px;height:46px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#24364a;color:#fff;font-weight:950;padding:0 8px;box-shadow:0 10px 18px rgba(0,0,0,.14)}.tree-node.level0{background:linear-gradient(90deg,#24d4c7,#ffd166);color:#071421}.tree-sub{font-size:12px;color:#04435a;text-align:center;margin-top:2px}.tree-item{display:flex;flex-direction:column;align-items:center}.tree-arrow{color:#ffd166;font-weight:900;font-size:20px}.merge-callout{font-size:15px;line-height:1.28}.sim-subtitle{margin-bottom:10px;font-size:16px;color:#102332}.merge-note{margin-top:12px;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.08);font-size:15px;line-height:1.28}@media (max-width:1100px){.merge-code-slide{overflow:auto}.merge-code-grid{grid-template-columns:1fr}}</style>
+  <script>
+    (function(){
+      const levelsBase = [8,4,2,1];
+      let depth = 0;
+      function render(){
+        const el=document.getElementById('msComplexTree'); const out=document.getElementById('msTreeOut'); if(!el||!out) return;
+        el.innerHTML='';
+        const levels = [];
+        for(let d=0; d<=depth; d++) levels.push(Array.from({length: 2**d}, ()=>`n/${2**d}`));
+        levels.forEach((lvl, li)=>{
+          const row=document.createElement('div'); row.className='tree-row';
+          lvl.forEach((v, si)=>{
+            const item=document.createElement('div'); item.className='tree-item';
+            const box=document.createElement('div'); box.className='tree-node'+(li===0?' level0':''); box.textContent = li===0 ? 'n' : v;
+            item.appendChild(box);
+            const sub=document.createElement('div'); sub.className='tree-sub'; sub.textContent = li===0 ? 'whole list' : `level ${li}`; item.appendChild(sub);
+            row.appendChild(item);
+            
+          });
+          el.appendChild(row);
+          if(li < levels.length-1){ const down=document.createElement('div'); down.className='tree-row'; down.innerHTML='<div class="tree-arrow">↓</div>'; el.appendChild(down); }
+        });
+        out.innerHTML = depth===0 ? 'Top level only: one problem of size n.' : `You have revealed ${depth} recursive levels.`;
+      }
+      window.msTreeStep = function(){ if(depth < 3) depth += 1; render(); }
+      window.msTreeReset = function(){ depth = 0; render(); }
+      render();
+    })();
+  </script>
+</section>
+
+
+<section class="slide ms-slide" data-title="Merge Sort Process">
+  <div class="topline">
+    <span class="badge">Divide &amp; Conquer</span>
+    <span>MERGE SORT PROCESS</span>
+  </div>
+
+  <h2 class="ms-title">Merge sort</h2>
+
+  <div class="grid g2 ms-grid">
+    <div class="card blue">
+      <h3>How it works</h3>
+      <p>Merge sort is an efficient, general-purpose, comparison-based sorting algorithm.</p>
+      <p>It keeps splitting the list until every piece has one item, then merges pieces back together.</p>
+      <p>
+        Merge sort has two phases:
+        <b>split</b> until every list has one item, then <b>merge</b> by combining sorted lists.
+      </p>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">The merge step is the key: it combines two already sorted lists into one sorted list.</div>
+      
+    </div>
+     
+    <div class="card dark ms-right">
+      <h3>Interactive merge sort</h3>
+      <div class="ms-status">
+        <div class="ms-status-pill" id="msPhase">Phase: split</div>
+        <div class="ms-status-pill soft" id="msLevel">Level: 0</div>
+      </div>
+
+      <div class="ms-viz-wrap">
+        <div class="ms-viz-label" id="msLabel">Current list</div>
+        <div id="msViz" class="ms-viz"></div>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" id="msSplitBtn" onclick="msSplit()">Split step</button>
+        <button class="actionbtn" id="msMergeBtn" onclick="msMerge()">Merge step</button>
+        <button class="actionbtn ghostbtn" onclick="msReset()">Reset</button>
+      </div>
+
+      <div id="msOutput" class="output ms-output">
+        Start by splitting the 8-element list into two halves.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .ms-slide{overflow:hidden}
+    .ms-title{
+      font-size: clamp(38px, 4.8vw, 60px);
+      line-height: .95;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .ms-grid{gap:16px; align-items:stretch}
+    .ms-left,.ms-right{padding:16px 18px}
+    .ms-left p,.ms-right p{font-size:16px; line-height:1.35; margin:8px 0}
+    .ms-steps{display:grid; gap:10px; margin-top:12px}
+    .ms-step{
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      font-weight:850;
+      color:#dffaff;
+      opacity:.72;
+    }
+    .ms-step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+      opacity:1;
+    }
+    .ms-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .ms-code{
+      font-size:14px;
+      line-height:1.35;
+      background:#0d1117;
+    }
+    .sim-subtitle{margin-bottom:10px; font-size:16px; color:#d8edf2}
+    .ms-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+    .ms-status-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .ms-status-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .ms-viz-wrap{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      min-height:240px;
+    }
+    .ms-viz-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .ms-viz{
+      display:flex;
+      flex-wrap:wrap;
+      gap:12px;
+      justify-content:center;
+      align-items:flex-start;
+      min-height:180px;
+    }
+    .ms-segment{
+      background:#fff7e8;
+      color:#112331;
+      border-radius:18px;
+      box-shadow:0 16px 28px rgba(0,0,0,.18);
+      border:2px solid rgba(255,255,255,.28);
+      padding:12px 14px 10px;
+      min-width:120px;
+      max-width:100%;
+      position:relative;
+      overflow:hidden;
+    }
+    .ms-segment.level1{background:#e9fbff}
+    .ms-segment.level2{background:#e7ffe9}
+    .ms-segment.level3{background:#fff1c7}
+    .ms-segment .seg-title{
+      display:flex;
+      justify-content:space-between;
+      gap:10px;
+      align-items:center;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+      color:#0f5d66;
+      margin-bottom:8px;
+    }
+    .ms-segment .seg-body{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      justify-content:center;
+      align-items:center;
+    }
+    .ms-item{
+      min-width:46px;
+      height:42px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      color:#071421;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      padding:0 10px;
+    }
+    .ms-item small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      font-weight:900;
+      white-space:nowrap;
+      color:#0f5d66;
+    }
+    .ms-item.sorted{background:linear-gradient(90deg,var(--green),#c9ffd9)}
+    .ms-item.pivot{background:linear-gradient(90deg,var(--yellow),#ffe7a1)}
+    .ms-step-line{
+      width:100%;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      gap:8px;
+      margin-top:6px;
+      color:#a8c5d0;
+      font-size:13px;
+      font-weight:850;
+    }
+    .ms-arrow{
+      color:var(--yellow);
+      font-weight:950;
+      font-size:18px;
+    }
+    .ms-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    .actionbtn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    @media (max-width:1100px){
+      .ms-slide{overflow:auto}
+      .ms-grid{grid-template-columns:1fr}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const original = [38, 27, 43, 3, 9, 82, 10, 17];
+
+      let phase = "split";   // split -> merge -> done
+      let level = 0;
+      let segments = [original.slice()];
+      let splitSteps = 3;    // 8 -> 4 -> 2 -> 1
+      let mergeSteps = 3;    // 1 -> 2 -> 4 -> 8 after full split
+      let mergedOnce = false;
+
+      const phaseEl = document.getElementById("msPhase");
+      const levelEl = document.getElementById("msLevel");
+      const vizEl = document.getElementById("msViz");
+      const labelEl = document.getElementById("msLabel");
+      const outputEl = document.getElementById("msOutput");
+      const splitBtn = document.getElementById("msSplitBtn");
+      const mergeBtn = document.getElementById("msMergeBtn");
+
+      function mergeArrays(left, right) {
+        const out = [];
+        let i = 0, j = 0;
+        while (i < left.length && j < right.length) {
+          if (left[i] <= right[j]) out.push(left[i++]);
+          else out.push(right[j++]);
+        }
+        while (i < left.length) out.push(left[i++]);
+        while (j < right.length) out.push(right[j++]);
+        return out;
+      }
+
+      function nextSplitLevel(current) {
+        const next = [];
+        current.forEach(seg => {
+          if (seg.length <= 1) {
+            next.push(seg.slice());
+          } else {
+            const mid = Math.floor(seg.length / 2);
+            next.push(seg.slice(0, mid));
+            next.push(seg.slice(mid));
+          }
+        });
+        return next;
+      }
+
+      function nextMergeLevel(current) {
+        const next = [];
+        for (let i = 0; i < current.length; i += 2) {
+          const left = current[i];
+          const right = current[i + 1];
+          if (right) next.push(mergeArrays(left, right));
+          else next.push(left.slice());
+        }
+        return next;
+      }
+
+      function segmentClass(seg) {
+        if (seg.length === 1) return "level3";
+        if (seg.length === 2) return "level2";
+        if (seg.length === 4) return "level1";
+        return "";
+      }
+
+      function render() {
+        phaseEl.textContent = "Phase: " + phase;
+        levelEl.textContent = "Level: " + level;
+        labelEl.textContent = phase === "split" ? "Current split level" : (phase === "merge" ? "Current merge level" : "Sorted result");
+        vizEl.innerHTML = "";
+
+        segments.forEach((seg, idx) => {
+          const segBox = document.createElement("div");
+          segBox.className = "ms-segment " + segmentClass(seg);
+
+          const title = document.createElement("div");
+          title.className = "seg-title";
+          title.innerHTML = `<span>List ${idx + 1}</span><span>${seg.length} item${seg.length > 1 ? "s" : ""}</span>`;
+          segBox.appendChild(title);
+
+          const body = document.createElement("div");
+          body.className = "seg-body";
+
+          seg.forEach((num, i) => {
+            const item = document.createElement("div");
+            item.className = "ms-item";
+            item.textContent = num;
+            if (phase === "merge" || phase === "done") item.classList.add("sorted");
+            if (seg.length === 1) item.classList.add("pivot");
+            const tag = document.createElement("small");
+            tag.textContent = i === 0 ? " " : "";
+            item.appendChild(tag);
+            body.appendChild(item);
+          });
+
+          segBox.appendChild(body);
+          vizEl.appendChild(segBox);
+        });
+
+        const hint = document.createElement("div");
+        hint.className = "ms-step-line";
+        if (phase === "split") {
+          hint.innerHTML = `<span>Split from the middle</span><span class="ms-arrow">↓</span><span>Keep dividing until single-item lists</span>`;
+        } else if (phase === "merge") {
+          hint.innerHTML = `<span>Merge two sorted lists</span><span class="ms-arrow">↔</span><span>Compare the front items each time</span>`;
+        } else {
+          hint.innerHTML = `<span>Merge sort finished</span><span class="ms-arrow">✓</span><span>One sorted list remains</span>`;
+        }
+        vizEl.appendChild(hint);
+
+        splitBtn.disabled = phase !== "split";
+        mergeBtn.disabled = phase !== "merge";
+
+        if (phase === "split") {
+          outputEl.innerHTML = segments.length === 8
+            ? "The base case is reaching <b>8 lists with one item each</b>."
+            : "Click <b>Split step</b> again to divide every list in half.";
+        } else if (phase === "merge") {
+          outputEl.innerHTML = mergedOnce
+            ? "Now merge the paired lists again until only one sorted list remains."
+            : "The lists are at the base case. Now click <b>Merge step</b>.";
+        } else {
+          outputEl.innerHTML = "<b>Done!</b> The final merged list is sorted from smallest to largest.";
+        }
+      }
+
+      window.msSplit = function () {
+        if (phase !== "split") return;
+
+        segments = nextSplitLevel(segments);
+        level += 1;
+
+        if (segments.every(seg => seg.length === 1)) {
+          phase = "merge";
+          mergedOnce = false;
+        }
+        render();
+      };
+
+      window.msMerge = function () {
+        if (phase !== "merge") return;
+
+        segments = nextMergeLevel(segments);
+        level += 1;
+        mergedOnce = true;
+
+        if (segments.length === 1) {
+          phase = "done";
+        }
+        render();
+      };
+
+      window.msReset = function () {
+        phase = "split";
+        level = 0;
+        segments = [original.slice()];
+        mergedOnce = false;
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</section>
+
+
+
+
+<section class="slide ms2-slide" data-title="Mergesort Overview">
+  <div class="topline">
+    <span class="badge">Chapter 13</span>
+    <span>Mergesort</span>
+  </div>
+
+  <h2 class="ms2-title">Mergesort - Combine</h2>
+
+  <div class="grid g2 ms2-grid">
+    <div class="card blue ms2-left">
+      <h3>Merge two sorted lists</h3>
+      <p> <code>Merge</code> is the core operational component of the Merge Sort algorithm. While the recursive phase divides an array into single-element pieces, the merge step executes the actual sorting by combining two <b>already-sorted subarrays</b> into a single, fully sorted array.</p>
+
+      <div class="sort-invariant-box">
+        <b>Key idea:</b> merging two sorted lists is linear time O(n), so the combine step stays efficient.
+      </div>
+      <div class="code tiny-code ms-code" style="margin-top:14px;">
+def <code style="color: #dd0bac;">merge</code>(A, B, L):
+  i = 0
+  j = 0
+  while i &lt; len(A) and j &lt; len(B):
+    if A[i] &lt;= B[j]:
+        L[i+j] = A[i]
+        i += 1
+    else:
+        L[i+j] = B[j]
+        j += 1
+    L[i+j:] = A[i:] + B[j:]
+      </div>
+
+    </div>
+
+    <div class="card dark ms2-right">
+      <h3>Interactive merge step</h3>
+      <p class="sim-subtitle">Watch two sorted lists combine into one sorted output.</p>
+
+      <div class="ms2-merge">
+        <div class="ms2-label">Left sorted half (List A)</div>
+        <div id="ms2Left" class="ms2-row"></div>
+
+        <div class="ms2-label">Right sorted half (List B)</div>
+        <div id="ms2Right" class="ms2-row"></div>
+
+        <div class="ms2-label">Merged output (List L)</div>
+        <div id="ms2OutRow" class="ms2-row ms2-output-row"></div>
+      </div>
+
+      <div class="chips" style="margin-top:12px">
+        <button class="actionbtn" onclick="ms2Step()">Next merge step</button>
+        <button class="actionbtn ghostbtn" onclick="ms2Finish()">Finish remainder</button>
+        <button class="actionbtn ghostbtn" onclick="ms2Reset()">Reset</button>
+      </div>
+
+      <div id="ms2Msg" class="output">Compare the first items of the two sorted halves and move the smaller one to the output.</div>
+    </div>
+  </div>
+
+  <style>
+    .ms2-slide{overflow:hidden}
+    .ms2-title{
+      font-size:clamp(38px,4.6vw,64px);
+      line-height:.95;
+      margin:10px 0 16px;
+    }
+    .ms2-grid{gap:16px;align-items:stretch}
+    .ms2-left,.ms2-right{padding:16px 18px}
+    .ms2-left p,.ms2-right p{font-size:16px;line-height:1.32;margin:8px 0}
+    .ms2-flow{
+      display:grid;
+      grid-template-columns:repeat(3,1fr);
+      gap:10px;
+      margin-top:14px;
+    }
+    .ms2-step{
+      border-radius:14px;
+      padding:12px 10px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      text-align:center;
+      font-size:14px;
+      line-height:1.25;
+    }
+    .ms2-step b{display:block;font-size:15px;margin-bottom:4px}
+    .ms2-callout{
+      margin-top:12px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .ms2-merge{
+      display:grid;
+      gap:10px;
+      min-height:320px;
+      padding:12px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+    }
+    .ms2-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#71e4c2;
+      margin-bottom:2px;
+    }
+    .ms2-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      min-height:54px;
+    }
+    .ms2-cell{
+      min-width:52px;
+      height:46px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:#24364a;
+      color:#fff;
+      font-weight:900;
+      box-shadow:0 10px 18px rgba(0,0,0,.16);
+      position:relative;
+      padding:0 10px;
+    }
+    .ms2-cell.active{
+      outline:3px solid #ffd166;
+      transform:scale(1.04);
+    }
+    .ms2-cell.done{
+      background:#e7ffe9;
+      color:#102332;
+    }
+    .ms2-cell.take{
+      background:linear-gradient(90deg,#24d4c7,#ffd166);
+      color:#071421;
+    }
+    .ms2-cell.dim{
+      opacity:.28;
+      filter:grayscale(1);
+    }
+    .ms2-cell .tag{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+      font-weight:900;
+      color:#71e4c2;
+      white-space:nowrap;
+    }
+    .ms2-output-row{
+      padding:4px 0;
+      border-top:1px dashed rgba(255,255,255,.12);
+      border-bottom:1px dashed rgba(255,255,255,.12);
+    }
+    .sim-subtitle{
+      margin-bottom:10px;
+      font-size:16px;
+      color:#d8edf2;
+    }
+    @media (max-width:1100px){
+      .ms2-slide{overflow:auto}
+      .ms2-grid{grid-template-columns:1fr}
+      .ms2-flow{grid-template-columns:1fr}
+    }
+  </style>
+
+  <script>
+    (function(){
+      const A0 = [1,3,5,7];
+      const B0 = [2,4,6,8];
+      let A = A0.slice();
+      let B = B0.slice();
+      let ai = 0;
+      let bi = 0;
+      let out = [];
+
+      function cell(value, cls){
+        const d = document.createElement('div');
+        d.className = 'ms2-cell' + (cls ? ' ' + cls : '');
+        d.textContent = value;
+        return d;
+      }
+
+      function markFront(row, arr, idx){
+        row.innerHTML = '';
+        arr.forEach((v, i) => {
+          const classes = [];
+          if(i < idx) classes.push('done');
+          if(i === idx && idx < arr.length) classes.push('active');
+          if(i > idx) classes.push('dim');
+          const c = cell(v, classes.join(' '));
+          if(i === idx && idx < arr.length){
+            const t = document.createElement('div');
+            t.className = 'tag';
+            t.textContent = 'NEXT';
+            c.appendChild(t);
+          }
+          row.appendChild(c);
+        });
+
+        if(idx >= arr.length){
+          const done = document.createElement('div');
+          done.className = 'ms2-cell done';
+          done.textContent = 'done';
+          row.appendChild(done);
+        }
+      }
+
+      function render(){
+        const l = document.getElementById('ms2Left');
+        const r = document.getElementById('ms2Right');
+        const o = document.getElementById('ms2OutRow');
+        const m = document.getElementById('ms2Msg');
+        if(!l || !r || !o || !m) return;
+
+        markFront(l, A, ai);
+        markFront(r, B, bi);
+
+        o.innerHTML = '';
+        out.forEach(v => o.appendChild(cell(v, 'take')));
+
+        const a = A[ai];
+        const b = B[bi];
+
+        if(ai >= A.length && bi >= B.length){
+          m.innerHTML = '<b>Merge complete.</b> The combined list is already sorted.';
+        }else if(ai >= A.length){
+          m.innerHTML = '<b>Left half exhausted.</b> Take the rest from the right half.';
+        }else if(bi >= B.length){
+          m.innerHTML = '<b>Right half exhausted.</b> Take the rest from the left half.';
+        }else{
+          m.innerHTML = `Compare <b>${a}</b> and <b>${b}</b>. Move the smaller one into the merged output.`;
+        }
+      }
+
+      window.ms2Step = function(){
+        if(ai >= A.length && bi >= B.length) return;
+
+        if(ai >= A.length){
+          out.push(B[bi++]);
+        }else if(bi >= B.length){
+          out.push(A[ai++]);
+        }else if(A[ai] <= B[bi]){
+          out.push(A[ai++]);
+        }else{
+          out.push(B[bi++]);
+        }
+
+        render();
+      };
+
+      window.ms2Finish = function(){
+        while(ai < A.length) out.push(A[ai++]);
+        while(bi < B.length) out.push(B[bi++]);
+        render();
+      };
+
+      window.ms2Reset = function(){
+        A = A0.slice();
+        B = B0.slice();
+        ai = 0;
+        bi = 0;
+        out = [];
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</section>
+
+
+
+<section class="slide" data-title="Mergesort code">
+  <div class="topline"><span class="badge">Chapter 13</span><span>Mergesort code and complexity</span></div>
+  <h2>Mergesort code and complexity</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">def mergesort(L):
+    <code style="color: #06b83c;"># Base Case</code>
+    if len(L) &lt; 2:
+        return L
+
+    <code style="color: #06b83c;"># Divide</code>
+    mid = len(L) // 2
+    A = L[:mid]
+    B = L[mid:]
+
+    <code style="color: #06b83c;"># Conquer</code>
+    mergesort(A)
+    mergesort(B)
+
+    <code style="color: #06b83c;"># Combine</code>
+    return <code style="color: #dd0bac;">merge</code>(A, B, L)
+
+</div>
+    </div>
+    <div class="card blue">
+      <table class="mini-table compact-table">
+        <tr><th>Part</th><th>Cost</th><th>Why?</th></tr>
+        <tr><td>Merge step</td><td><b>O(n)</b></td><td>Every item is copied once.</td></tr>
+        <tr><td>Recursion tree</td><td><b>O(log n)</b> levels</td><td>Each split halves the problem.</td></tr>
+        <tr><td>Total</td><td><b>O(n log n)</b></td><td>n work per level × log n levels.</td></tr>
+        <tr><td>Space</td><td><b>O(n)</b></td><td>Temporary arrays plus recursion stack.</td></tr>
+        <tr><td>Stable?</td><td><b>Yes</b></td><td>Use <= when equal keys tie to the left.</td></tr>
+        <tr><td>In-place?</td><td><b>No</b></td><td>The slicing version creates copies.</td></tr>
+      </table>
+      <p>The time complexity of Merge Sort is O(log n) across all cases (best, average, and worst-case). Because it relies on a strict divide-and-conquer strategy, the algorithm always splits the data structure in half and processes every element during the merge step, regardless of how organized the initial input array is.</p>
+    </div>
+  </div>
+</section>
+
+<!-- quicksort -->
+ <section class="slide qs-compact-slide" data-title="Quick Sort Process">
+  <div class="topline">
+    <span class="badge">Divide &amp; Conquer</span>
+    <span>QUICK SORT · PARTITION DEMO</span>
+  </div>
+
+  <h2 class="qs-title">Quick sort </h2>
+
+  <div class="grid g2 qs-grid">
+    <div class="card blue qs-left">
+      <h3>How quicksort works</h3>
+      <p>We choose the <b>an element as the pivot</b>.</p>
+      <p>Items smaller than the pivot go left. Items larger go right.</p>
+      <p>Then we repeat the same idea on each side until every subproblem has one item.</p>
+      
+      <p>1. Pick the last element as the pivot</p>
+      <p>2. Partition the list into left and right groups</p>
+      <p>3. Recurse on the two sides</p>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">The partition step is the key: it divides the list into two lists.</div>
+    </div>
+
+    <div class="card dark qs-right">
+      <div class="qs-status">
+        <div class="qs-status-pill" id="qsPhase">Phase: pivot</div>
+        <div class="qs-status-pill soft" id="qsStep">Step: 0</div>
+      </div>
+      <div class="qs-board">
+        <div class="qs-board-label" id="qsLabel">Choose the pivot</div>
+        <div id="qsViz" class="qs-viz"></div>
+      </div>
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" id="qsNextBtn" onclick="qsNext()">Next step</button>
+        <button class="actionbtn" onclick="qsRandomPivot()">Random pivot demo</button>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .qs-compact-slide{overflow:hidden;}
+    .qs-title{
+      font-size: clamp(36px, 4.4vw, 58px);
+      line-height: .95;
+      margin: 10px 0 14px;
+      text-wrap: balance;
+    }
+    .qs-grid{
+      gap:16px;
+      align-items:stretch;
+      height: calc(100vh - 190px);
+      min-height: 520px;
+    }
+    .qs-left,.qs-right{padding:16px 18px;}
+    .qs-left p,.qs-right p{font-size:16px; line-height:1.35; margin:8px 0;}
+    .qs-steps{display:grid; gap:10px; margin-top:12px;}
+    .qs-step{
+      padding:12px 14px;
+      border-radius:16px;
+      background:rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.10);
+      font-weight:850;
+      color:#dffaff;
+      opacity:.72;
+    }
+    .qs-step.active{
+      background:linear-gradient(90deg,var(--teal),var(--yellow));
+      color:#071421;
+      opacity:1;
+    }
+    .qs-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .qs-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+    .qs-status-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .qs-status-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .qs-board{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      min-height: 310px;
+      height: calc(100% - 126px);
+      overflow:hidden;
+    }
+    .qs-board-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .qs-viz{
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+      justify-content:space-between;
+      height: calc(100% - 22px);
+      min-height: 240px;
+    }
+    .qs-stage{
+      border-radius:18px;
+      padding:12px;
+      background:rgba(255,255,255,.05);
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .qs-stage-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#a8c5d0;
+      margin-bottom:10px;
+    }
+    .qs-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      align-items:center;
+      justify-content:center;
+      min-height:54px;
+    }
+    .qs-chip{
+      min-width:48px;
+      height:42px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      color:#071421;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      padding:0 10px;
+      transition:transform .25s ease, opacity .25s ease, background .25s ease;
+    }
+    .qs-chip.small{min-width:42px; height:38px; font-size:14px;}
+    .qs-chip.pivot{background:linear-gradient(90deg,var(--yellow),#ffe7a1);}
+    .qs-chip.left{background:linear-gradient(90deg,var(--green),#c9ffd9);}
+    .qs-chip.right{background:linear-gradient(90deg,#ff8e72,#ffd2c4);}
+    .qs-chip.dim{opacity:.28; filter:grayscale(1);}
+    .qs-chip small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      font-weight:900;
+      white-space:nowrap;
+      color:#0f5d66;
+    }
+    .qs-split-view{
+      display:grid;
+      grid-template-columns: 1.1fr .8fr 1.1fr;
+      gap:10px;
+      align-items:stretch;
+      min-height: 122px;
+    }
+    .qs-bin{
+      border-radius:16px;
+      background:#0f1c2a;
+      padding:10px;
+      border:1px solid rgba(255,255,255,.08);
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .qs-bin .bin-title{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#a8c5d0;
+      text-align:center;
+    }
+    .qs-pivot-box{
+      border-radius:16px;
+      padding:10px;
+      background:rgba(255,255,255,.08);
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      min-height:122px;
+      border:1px solid rgba(255,255,255,.08);
+    }
+    .qs-pivot-box .pivot-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#a8c5d0;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .qs-merge-view{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:10px;
+      min-height: 122px;
+    }
+    .qs-subproblem{
+      border-radius:16px;
+      background:#0f1c2a;
+      border:1px solid rgba(255,255,255,.08);
+      padding:10px;
+      display:flex;
+      flex-direction:column;
+      gap:8px;
+    }
+    .qs-subproblem .sub-title{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      gap:10px;
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      text-transform:uppercase;
+      color:#a8c5d0;
+    }
+    .qs-arrow{
+      text-align:center;
+      color:var(--yellow);
+      font-size:18px;
+      font-weight:950;
+      margin-top:2px;
+    }
+    .qs-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    .actionbtn:disabled{
+      opacity:.45;
+      cursor:not-allowed;
+      transform:none;
+    }
+    @media (max-width:1100px){
+      .qs-compact-slide{overflow:auto;}
+      .qs-grid{
+        grid-template-columns:1fr;
+        height:auto;
+        min-height:unset;
+      }
+      .qs-board{height:auto; min-height:340px;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const original = [4, 2, 7, 9, 1, 5, 8, 3];
+      let arr = original.slice();
+      let pivotIndex = arr.length - 1;
+      let step = 0;   // 0 pivot, 1 partition, 2 recurse
+      let randomDemo = false;
+
+      const phaseEl = document.getElementById("qsPhase");
+      const stepEl = document.getElementById("qsStep");
+      const vizEl = document.getElementById("qsViz");
+      const labelEl = document.getElementById("qsLabel");
+      const outputEl = document.getElementById("qsOutput");
+      const nextBtn = document.getElementById("qsNextBtn");
+
+      function partitionData(a, pIndex) {
+        const pivot = a[pIndex];
+        const left = [];
+        const right = [];
+        for (let i = 0; i < a.length; i++) {
+          if (i === pIndex) continue;
+          if (a[i] < pivot) left.push(a[i]);
+          else right.push(a[i]);
+        }
+        return { pivot, left, right };
+      }
+
+      function render() {
+        const { pivot, left, right } = partitionData(arr, pivotIndex);
+
+        phaseEl.textContent = step === 0 ? "Phase: pivot" : (step === 1 ? "Phase: partition" : "Phase: recurse");
+        stepEl.textContent = "Step: " + step;
+
+        vizEl.innerHTML = "";
+
+        if (step === 0) {
+          labelEl.textContent = "Choose the pivot";
+          const stage = document.createElement("div");
+          stage.className = "qs-stage";
+          stage.innerHTML = `
+            <div class="qs-stage-title"><span>Unsorted list</span><span>pivot = last element</span></div>
+            <div class="qs-row" id="qsRow"></div>
+          `;
+          vizEl.appendChild(stage);
+
+          const row = stage.querySelector("#qsRow");
+          arr.forEach((v, i) => {
+            const chip = document.createElement("div");
+            chip.className = "qs-chip" + (i === pivotIndex ? " pivot" : "");
+            chip.textContent = v;
+            if (i === pivotIndex) {
+              const tag = document.createElement("small");
+              tag.textContent = "pivot";
+              chip.appendChild(tag);
+            }
+            row.appendChild(chip);
+          });
+
+          outputEl.innerHTML = `The last element, <b>${pivot}</b>, is the pivot. Click <b>Next step</b> to partition around it.`;
+        }
+
+        if (step === 1) {
+          labelEl.textContent = "Partition around the pivot";
+          const stage = document.createElement("div");
+          stage.className = "qs-stage";
+          stage.innerHTML = `
+            <div class="qs-stage-title"><span>Partition result</span><span>smaller left, larger right</span></div>
+            <div class="qs-split-view">
+              <div class="qs-bin">
+                <div class="bin-title">Left (&lt; pivot)</div>
+                <div class="qs-row" id="leftBin"></div>
+              </div>
+              <div class="qs-pivot-box">
+                <div class="pivot-label">Pivot</div>
+                <div class="qs-chip pivot small">${pivot}</div>
+              </div>
+              <div class="qs-bin">
+                <div class="bin-title">Right (&gt; pivot)</div>
+                <div class="qs-row" id="rightBin"></div>
+              </div>
+            </div>
+          `;
+          vizEl.appendChild(stage);
+
+          const leftBin = stage.querySelector("#leftBin");
+          const rightBin = stage.querySelector("#rightBin");
+
+          left.forEach(v => {
+            const chip = document.createElement("div");
+            chip.className = "qs-chip left small";
+            chip.textContent = v;
+            leftBin.appendChild(chip);
+          });
+
+          right.forEach(v => {
+            const chip = document.createElement("div");
+            chip.className = "qs-chip right small";
+            chip.textContent = v;
+            rightBin.appendChild(chip);
+          });
+
+          outputEl.innerHTML = `After partitioning, the pivot <b>${pivot}</b> is in its final place. Now quicksort repeats the same idea on the two smaller sides.`;
+        }
+
+        if (step === 2) {
+          labelEl.textContent = "Recursive subproblems";
+          const leftSub = left.slice();
+          const rightSub = right.slice();
+
+          const stage = document.createElement("div");
+          stage.className = "qs-stage";
+          stage.innerHTML = `
+            <div class="qs-stage-title"><span>Two recursive calls</span><span>same process again</span></div>
+            <div class="qs-merge-view">
+              <div class="qs-subproblem">
+                <div class="sub-title"><span>Left side</span><span>${leftSub.length || 0} items</span></div>
+                <div class="qs-row" id="leftSub"></div>
+              </div>
+              <div class="qs-subproblem">
+                <div class="sub-title"><span>Right side</span><span>${rightSub.length || 0} items</span></div>
+                <div class="qs-row" id="rightSub"></div>
+              </div>
+            </div>
+            <div class="qs-arrow">↘ recurse on both sides ↙</div>
+          `;
+          vizEl.appendChild(stage);
+
+          const leftSubEl = stage.querySelector("#leftSub");
+          const rightSubEl = stage.querySelector("#rightSub");
+
+          leftSub.forEach(v => {
+            const chip = document.createElement("div");
+            chip.className = "qs-chip left small";
+            chip.textContent = v;
+            leftSubEl.appendChild(chip);
+          });
+          rightSub.forEach(v => {
+            const chip = document.createElement("div");
+            chip.className = "qs-chip right small";
+            chip.textContent = v;
+            rightSubEl.appendChild(chip);
+          });
+
+          outputEl.innerHTML = `Quicksort does not merge the sides back together. It simply keeps partitioning each side until every subproblem has one item.`;
+        }
+
+        nextBtn.disabled = step >= 2;
+      }
+
+      window.qsNext = function () {
+        if (step < 2) step += 1;
+        render();
+      };
+
+      window.qsReset = function () {
+        arr = original.slice();
+        pivotIndex = arr.length - 1;
+        step = 0;
+        randomDemo = false;
+        render();
+      };
+
+      window.qsRandomPivot = function () {
+        randomDemo = true;
+        pivotIndex = Math.floor(Math.random() * arr.length);
+        step = 0;
+        render();
+        outputEl.innerHTML = `Random pivot demo: the pivot is now <b>${arr[pivotIndex]}</b>. This can help avoid consistently bad partitions.`;
+      };
+
+      render();
+    })();
+  </script>
+</section>
+
+
+<section class="slide qs-part-slide" data-title="Quicksort Partition">
+  <div class="topline"><span class="badge">Chapter 14</span><span>In-place partition</span></div>
+  <h2 class="qs-part-title">Quicksort - Divide</h2>
+  <div class="grid g2 qs-part-grid">
+    <div class="card blue qs-part-left">
+      <p>Partition rearranges the list in place around a pivot.</p>
+      <p><b>How the pointers move</b></p>
+      <p>The left pointer searches for an item that belongs on the right.</p>
+      <p>The right pointer searches for an item that belongs on the left.</p>
+      <p>When both pointers stop, we swap those two items. When the pointers cross, we move the pivot into its final place.</p>      
+      <div class="code tiny-code">
+def <code style="color: #ca2ee5;">partition</code>(L, i, j):
+    pivot = j -1
+    j = pivot -1
+    while i &lt; j :
+        while L[i] &lt; L[pivot]:
+            i = i + 1
+        while i &lt; j and L[j] >= L[pivot]:
+            j = j - 1
+        if i &lt; j:
+            L[i], L[j] = L[j], L[i]
+        <code style="color: #06b83c;">#Swap pivot and i</code>
+    if L[i]>= L[pivot]:
+        L[pivot], L[i] = L[i], L[pivot]
+        pivot = i
+    return pivot
+
+    </div>
+    
+    </div>
+    <div class="card dark qs-part-right">
+      <h3>Interactive partition</h3>
+      <p class="sim-subtitle">Click one step at a time to watch the pointers move and swap.</p>
+      <div class="qs-controls"><button class="actionbtn" onclick="qsPartStep()">Next step</button><button class="actionbtn ghostbtn" onclick="qsPartReset()">Reset</button></div>
+      <div id="qsPartViz" class="qs-part-viz"></div>
+      <div id="qsPartOut" class="output">Start with the pivot at the end and step through the partition process.</div>
+    </div>
+  </div>
+  <style>
+    .qs-part-slide{overflow:hidden}.qs-part-title{font-size:clamp(34px,4.5vw,58px);line-height:.95;margin:10px 0 16px}.qs-part-grid{gap:16px;align-items:stretch}.qs-part-left,.qs-part-right{padding:16px 18px}.qs-part-left p,.qs-part-right p{font-size:16px;line-height:1.32;margin:8px 0}.qs-part-viz{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;min-height:230px;padding:12px;border-radius:18px;background:rgba(255,255,255,.06)}.qs-part-chip{min-width:54px;height:48px;border-radius:12px;display:flex;align-items:center;justify-content:center;background:#fff;color:#112331;font-weight:950;box-shadow:0 10px 18px rgba(0,0,0,.14);position:relative;padding:0 10px}.qs-part-chip .tag{position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:900;white-space:nowrap}.qs-part-chip.pivot{background:linear-gradient(90deg,#24d4c7,#ffd166);color:#071421;outline:3px solid #ffd166}.qs-part-chip.left{outline:5px solid rgba(5, 252, 50, 0.762)}.qs-part-chip.right{outline:5px solid rgba(245, 40, 4, 0.903)}.qs-part-chip.i{outline:14px solid rgba(233, 237, 12, 0.977)}.qs-part-chip.j{outline:14px solid rgba(4, 203, 243, 0.85)}.qs-part-chip.swap{transform:scale(1.03)}.qs-controls{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px}.sim-subtitle{margin-bottom:10px;font-size:16px;color:#d8edf2}@media (max-width:1100px){.qs-part-slide{overflow:auto}.qs-part-grid{grid-template-columns:1fr}}</style>
+  <script>
+    (function(){
+      let s;
+      function init(){
+        s = { arr:[7,4,5,0,1,2,6,3], pivotIndex:7, i:0, j:6, phase:'scanI', done:false, message:'Pivot is the last element (3).' };
+      }
+      function render(){
+        const el=document.getElementById('qsPartViz'); const out=document.getElementById('qsPartOut'); if(!el||!out) return;
+        el.innerHTML='';
+        s.arr.forEach((v, idx)=>{ const c=document.createElement('div'); c.className='qs-part-chip'+(idx===s.pivotIndex?' pivot':'')+(idx===s.i?' i':'')+(idx===s.j?' j':''); c.textContent=v; if(idx===s.pivotIndex){ const t=document.createElement('div'); t.className='tag'; t.textContent='PIVOT'; c.appendChild(t);} if(idx===s.i){ const t=document.createElement('div'); t.className='tag'; t.textContent='LEFT(i)'; c.appendChild(t);} if(idx===s.j){ const t=document.createElement('div'); t.className='tag'; t.textContent='RIGHT(j)'; c.appendChild(t);} if(idx < s.pivotIndex && idx < s.i) c.classList.add('left'); if(idx > s.j && idx < s.pivotIndex) c.classList.add('right'); el.appendChild(c); });
+        out.innerHTML = s.message;
+      }
+      window.qsPartStep = function(){
+        if(s.done) return;
+        const pivot = s.arr[s.pivotIndex];
+        if(s.phase === 'scanI'){
+          while(s.i < s.j && s.arr[s.i] < pivot) s.i += 1;
+          s.message = `Left pointer stopped at ${s.arr[s.i]} because it is >= pivot ${pivot}.`;
+          s.phase = 'scanJ';
+        } else if(s.phase === 'scanJ'){
+          while(s.i < s.j && s.arr[s.j] >= pivot) s.j -= 1;
+          s.message = `Right pointer stopped at ${s.arr[s.j]} because it is < pivot ${pivot}.`;
+          s.phase = 'maybeSwap';
+        } else if(s.phase === 'maybeSwap'){
+          if(s.i < s.j){ [s.arr[s.i], s.arr[s.j]] = [s.arr[s.j], s.arr[s.i]]; s.message = `Swap the two out-of-place items.`; s.phase = 'scanI'; }
+          else { s.phase = 'placePivot'; s.message = `Pointers crossed. Time to place the pivot.`; }
+        } else if(s.phase === 'placePivot'){
+          if(s.arr[s.i] >= pivot){ [s.arr[s.i], s.arr[s.pivotIndex]] = [s.arr[s.pivotIndex], s.arr[s.i]]; s.pivotIndex = s.i; }
+          s.done = true; s.message = `Pivot is now in its final position. The list is partitioned.`;
+        }
+        render();
+      }
+      window.qsPartReset = function(){ init(); render(); }
+      init(); render();
+    })();
+  </script>
+</section>
+
+
+<section class="slide" data-title="Quicksort code">
+  <div class="topline"><span class="badge">Chapter 14</span><span>Quicksort code and complexity</span></div>
+  <h2>Quicksort code and complexity</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">def quicksort(L, left, right):
+    <code style="color: #06b83c;"># Base Case</code>
+    if right - left &lt;= 1:
+        return L
+
+    <code style="color: #06b83c;"># Divide</code>
+    pivot = <code style="color: #ca2ee5;">partition</code>(L, left, right)
+
+    <code style="color: #06b83c;"># Conquer</code>
+    quicksort(L, left, pivot)
+    quicksort(L, pivot + 1, right)
+    <code style="color: #06b83c;"># Nothing to combine because the pivot is placed in the correct final position.</code>
+    return L
+    </div>
+    </div>
+    <div class="card blue">
+      <h3>Time, space, stability</h3>
+      <table class="mini-table compact-table">
+        <tr><th>Case</th><th>Time</th><th>Why?</th></tr>
+        <tr><td>Best / average</td><td><b>O(n log n)</b></td><td>Good pivots split the list fairly evenly.</td></tr>
+        <tr><td>Worst</td><td><b>O(n²)</b></td><td>Bad pivots make one side tiny and one side huge.</td></tr>
+        <tr><td>Space</td><td><b>O(log n)</b> average</td><td>Recursion depth with balanced partitions.</td></tr>
+        <tr><td>In-place?</td><td><b>Yes</b></td><td>Partitioning rearranges the same list.</td></tr>
+        <tr><td>Stable?</td><td><b>No</b></td><td>Swaps can change equal items’ relative order.</td></tr>
+      </table>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">Randomized pivots or median-of-three pivots reduce the chance of worst-case behavior. The expected time complexity O(nlogn)</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Quickselect intro">
+  <div class="topline"><span class="badge">Chapter 14</span><span>Quickselect</span></div>
+  <h2>Quickselect</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>The selection problem</h3>
+      <p>Given a list and a number k, find the k-th smallest element.</p>
+      <p>Quickselect uses the same partitioning idea, but only recurses into one side.</p>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">Quickselect is faster on average because it ignores the side that cannot contain the answer.</div>
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">k-th smallest</span>
+        <span class="chip">one recursive side</span>
+        <span class="chip">expected O(n)</span>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>Interactive quickselect</h3>
+      <p class="small">Choose k and watch quickselect narrow the search interval.</p>
+      <div class="partition-area">
+        <div class="small" style="font-weight:900;color:var(--green);margin-bottom:8px">Search interval</div>
+        <div id="qselViz" class="qs-row"></div>
+      </div>
+      <div class="guess-controls">
+        <select id="kTarget" class="queue-input" onchange="qselReset()">
+          <option value="1">k = 1 (smallest)</option>
+          <option value="3">k = 3</option>
+          <option value="5" selected>k = 5</option>
+          <option value="7">k = 7</option>
+          <option value="9">k = 9</option>
+        </select>
+        <button class="actionbtn" onclick="qselStep()">Next step</button>
+        <button class="actionbtn ghostbtn" onclick="qselReset()">Reset</button>
+      </div>
+      <div id="qselOut" class="output">Click next step to partition and keep only the side that can still contain the k-th smallest item.</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Quickselect code">
+  <div class="topline"><span class="badge">Chapter 14</span><span>Quickselect code and complexity</span></div>
+  <h2>Quickselect code and complexity.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <h3>Code</h3>
+      <div class="code tiny-code">def quickselect(L, k, left, right):
+    <code style="color: #06b83c;"># Divide</code>
+    pivot = partition(L, left, right)
+    <code style="color: #06b83c;"># Base case</code>
+    if k == pivot +1:
+        return L[pivot]
+    <code style="color: #06b83c;"># Conquer</code>
+    elif k &lt;=pivot:
+        return QuickSelect(L, k, left, pivot)
+    else: 
+        return QuickSelect(L, k, pivot +1, right)
+
+    </div>
+    </div>
+    <div class="card blue">
+      <h3>Time, space, and the big idea</h3>
+      <table class="mini-table compact-table">
+        <tr><th>Case</th><th>Time</th><th>Reason</th></tr>
+        <tr><td>Best / average</td><td><b>O(n)</b></td><td>Each partition discards a constant fraction on average.</td></tr>
+        <tr><td>Worst</td><td><b>O(n²)</b></td><td>Bad pivots remove almost nothing each time.</td></tr>
+        <tr><td>Space</td><td><b>O(log n)</b> average</td><td>Tail recursion can become a loop.</td></tr>
+      </table>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">Quickselect is faster than quicksort for selection because it does not recurse on both halves. Randomized Quickselect has expected time compexity of O(n).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide complexity-slide" data-title="Sorting Complexity Table">
+  <div class="topline">
+    <span class="badge">Divide &amp; Conquer</span>
+    <span>SORTING COMPLEXITY COMPARISON</span>
+  </div>
+
+  <h2 class="complexity-title">Best, average, and worst time complexity for the main sorting algorithms.</h2>
+
+  <div class="grid g2 complexity-grid">
+    <div class="card blue complexity-left">
+      <h3>What to notice</h3>
+      <p>
+        Some algorithms behave much better on nearly sorted data, while others are steady no matter what the input looks like.
+      </p>
+      <p>
+        Quick sort is fast on average, but its worst case depends on how good the pivot choices are.
+      </p>
+
+      <div class="callout complexity-callout">
+        Merge sort is consistently <b>O(n log n)</b>. Insertion sort and bubble sort can be <b>O(n)</b> on nearly sorted input. Selection sort stays <b>O(n²)</b>.
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">adaptive</span>
+        <span class="chip">stable</span>
+        <span class="chip">in-place</span>
+        <span class="chip">divide &amp; conquer</span>
+      </div>
+    </div>
+
+    <div class="card dark complexity-right">
+      <h3>Time complexity table</h3>
+
+      <table class="mini-table complexity-table">
+        <thead>
+          <tr>
+            <th>Algorithm</th>
+            <th>Best</th>
+            <th>Average</th>
+            <th>Worst</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><b>Bubble sort</b></td>
+            <td><span class="complexity-pill good">O(n)</span></td>
+            <td><span class="complexity-pill mid">O(n²)</span></td>
+            <td><span class="complexity-pill bad">O(n²)</span></td>
+          </tr>
+          <tr>
+            <td><b>Selection sort</b></td>
+            <td><span class="complexity-pill mid">O(n²)</span></td>
+            <td><span class="complexity-pill mid">O(n²)</span></td>
+            <td><span class="complexity-pill bad">O(n²)</span></td>
+          </tr>
+          <tr>
+            <td><b>Insertion sort</b></td>
+            <td><span class="complexity-pill good">O(n)</span></td>
+            <td><span class="complexity-pill mid">O(n²)</span></td>
+            <td><span class="complexity-pill bad">O(n²)</span></td>
+          </tr>
+          <tr>
+            <td><b>Merge sort</b></td>
+            <td><span class="complexity-pill good">O(n log n)</span></td>
+            <td><span class="complexity-pill good">O(n log n)</span></td>
+            <td><span class="complexity-pill good">O(n log n)</span></td>
+          </tr>
+          <tr>
+            <td><b>Quick sort</b></td>
+            <td><span class="complexity-pill good">O(n log n)</span></td>
+            <td><span class="complexity-pill good">O(n log n)</span></td>
+            <td><span class="complexity-pill bad">O(n²)</span></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div class="complexity-note">
+        <b>Quick sort note:</b> if you always choose the last element as the pivot, the worst case is more likely on already sorted or nearly sorted input.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .complexity-slide{overflow:hidden;}
+    .complexity-title{
+      font-size: clamp(36px, 4.7vw, 58px);
+      line-height: .96;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .complexity-grid{gap:16px; align-items:stretch;}
+    .complexity-left,.complexity-right{padding:16px 18px;}
+    .complexity-left p,.complexity-right p{
+      font-size:16px;
+      line-height:1.35;
+      margin:8px 0;
+    }
+    .complexity-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .complexity-table{
+      width:100%;
+      margin-top:10px;
+      border-collapse:separate;
+      border-spacing:0;
+      overflow:hidden;
+      border-radius:18px;
+      font-size:15px;
+    }
+    .complexity-table th,
+    .complexity-table td{
+      padding:12px 12px;
+      text-align:left;
+      vertical-align:middle;
+      border-bottom:1px solid rgba(255,255,255,.08);
+    }
+    .complexity-table th{
+      background:#102436;
+      color:#dffaff;
+      font-weight:950;
+      letter-spacing:.02em;
+    }
+    .complexity-table td{
+      background:rgba(255,255,255,.03);
+      color:#f8fbff;
+    }
+    .complexity-table tr:last-child td{border-bottom:none;}
+    .complexity-pill{
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:999px;
+      padding:7px 11px;
+      font-weight:950;
+      font-size:13px;
+      letter-spacing:.01em;
+      white-space:nowrap;
+    }
+    .complexity-pill.good{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+      color:#071421;
+    }
+    .complexity-pill.mid{
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+      color:#071421;
+    }
+    .complexity-pill.bad{
+      background:linear-gradient(90deg,var(--coral),#ffd0c8);
+      color:#071421;
+    }
+    .complexity-note{
+      margin-top:14px;
+      padding:12px 14px;
+      border-left:6px solid var(--yellow);
+      border-radius:14px;
+      background:rgba(255,255,255,.06);
+      color:#dfeef4;
+      font-size:15px;
+      line-height:1.3;
+    }
+    @media (max-width:1100px){
+      .complexity-slide{overflow:auto;}
+      .complexity-grid{grid-template-columns:1fr;}
+      .complexity-table{font-size:14px;}
+      .complexity-table th,.complexity-table td{padding:10px 9px;}
+    }
+  </style>
+</section>
+
+<!-- iterators -->
+<section class="slide it-slide" data-title="Iterators">
+  <div class="topline">
+    <span class="badge">Python</span>
+    <span>ITERATORS</span>
+  </div>
+
+  <h2 class="it-title">An iterator gives you the next item one step at a time.</h2>
+
+  <div class="grid g2 it-grid">
+    <div class="card blue it-left">
+      <h3>Big idea</h3>
+      <p>
+        An <b>iterable</b> is something you can loop over, like a list or string.
+        An <b>iterator</b> is the object that actually produces the values one by one.
+      </p>
+      <p>
+        In Python, iterators support <code>next()</code>. When there are no more items,
+        they stop.
+      </p>
+
+      <div class="callout it-callout">
+        Think of an iterator like a bookmark that remembers where you are in the sequence.
+      </div>
+
+      <div class="code tiny-code it-code">
+nums = [10, 20, 30, 40, 50]
+it = iter(nums)
+
+print(next(it))  # 10
+print(next(it))  # 20
+print(next(it))  # 30
+print(next(it))  # 40
+print(next(it))  # 50
+print(next(it))  <code style="color: #06b83c;"># StopIteration exception is raised automatically when an iterator has no more items to return</code> 
+
+      </div>
+    </div>
+
+    <div class="card dark it-right">
+      <h3>Interactive iterator demo</h3>
+
+      <div class="it-status">
+        <div class="it-pill" id="itState">Index: 0</div>
+        <div class="it-pill soft" id="itValue">Next value: 10</div>
+      </div>
+
+      <div class="it-viz-wrap">
+        <div class="it-viz-label">Iterable</div>
+        <div id="itViz" class="it-viz"></div>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" onclick="itNext()">next()</button>
+        <button class="actionbtn ghostbtn" onclick="itReset()">reset</button>
+      </div>
+
+      <div id="itOut" class="output it-output">
+        Click <b>next()</b> to move through the list one item at a time.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .it-slide{overflow:hidden;}
+    .it-title{
+      font-size: clamp(38px, 4.8vw, 60px);
+      line-height: .95;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .it-grid{gap:16px; align-items:stretch;}
+    .it-left,.it-right{padding:16px 18px;}
+    .it-left p,.it-right p{font-size:16px; line-height:1.35; margin:8px 0;}
+    .it-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .it-code{
+      font-size:14px;
+      line-height:1.35;
+      background:#0d1117;
+      margin-top:12px;
+      white-space:pre-wrap;
+    }
+    .it-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+    .it-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .it-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .it-viz-wrap{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      min-height:220px;
+    }
+    .it-viz-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .it-viz{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      min-height:150px;
+    }
+    .it-item{
+      min-width:54px;
+      height:48px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      color:#071421;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      transition:transform .2s ease, opacity .2s ease, background .2s ease;
+    }
+    .it-item.active{
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+      transform:scale(1.06);
+    }
+    .it-item.done{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+    }
+    .it-item small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      font-weight:900;
+      white-space:nowrap;
+      color:#0f5d66;
+    }
+    .it-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    @media (max-width:1100px){
+      .it-slide{overflow:auto;}
+      .it-grid{grid-template-columns:1fr;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const items = [10, 20, 30, 40, 50];
+      let idx = 0;
+
+      const stateEl = document.getElementById("itState");
+      const valueEl = document.getElementById("itValue");
+      const vizEl = document.getElementById("itViz");
+      const outEl = document.getElementById("itOut");
+
+      function render() {
+        vizEl.innerHTML = "";
+        items.forEach((v, i) => {
+          const box = document.createElement("div");
+          box.className = "it-item";
+          box.textContent = v;
+
+          const tag = document.createElement("small");
+          tag.textContent = i === idx ? "next" : "";
+          box.appendChild(tag);
+
+          if (i < idx) box.classList.add("done");
+          if (i === idx) box.classList.add("active");
+
+          vizEl.appendChild(box);
+        });
+
+        stateEl.textContent = `Index: ${Math.min(idx, items.length)}`;
+        valueEl.textContent = idx < items.length ? `Next value: ${items[idx]}` : "No more values";
+        outEl.innerHTML = idx < items.length
+          ? `Calling <b>next()</b> returns <b>${items[idx]}</b>.`
+          : `<b>StopIteration</b> means the iterator is finished.`;
+      }
+
+      window.itNext = function () {
+        if (idx < items.length) idx += 1;
+        render();
+      };
+
+      window.itReset = function () {
+        idx = 0;
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</section>
+
+<section class="slide gen-slide" data-title="Generators">
+  <div class="topline">
+    <span class="badge">Python</span>
+    <span>GENERATORS</span>
+  </div>
+
+  <h2 class="gen-title">A generator is a simple way to create an iterator with <code style="color: #62e207;">yield</code>.</h2>
+
+  <div class="grid g2 gen-grid">
+    <div class="card blue gen-left">
+      <h3>Big idea</h3>
+      <p>
+        A generator function looks like a normal function, but it uses <code>yield</code>
+        instead of <code>return</code>.
+      </p>
+      <p>
+        Each time you ask for the next value, the function resumes from where it left off.
+        That makes generators useful for large or endless sequences.
+      </p>
+
+      <div class="callout gen-callout">
+        Generators are <b>lazy</b>: they produce values only when needed.
+      </div>
+
+      <div class="code tiny-code gen-code">
+def Gen_func():
+    n = 1
+    while n <= 5:
+        yield n*n
+        n += 1
+<code style="color: #06b83c;"># use the generator function </code>
+for v in Gen_func():
+    print(v)
+      </div>
+    </div>
+
+    <div class="card dark gen-right">
+      <h3>Interactive generator demo</h3>
+
+      <div class="gen-status">
+        <div class="gen-pill" id="genState">Yield #0</div>
+        <div class="gen-pill soft" id="genValue">Next value: 1</div>
+      </div>
+
+      <div class="gen-viz-wrap">
+        <div class="gen-viz-label">Generator output</div>
+        <div id="genViz" class="gen-viz"></div>
+      </div>
+
+      <div class="chips" style="margin-top:14px;">
+        <button class="actionbtn" onclick="genNext()">yield</button>
+        <button class="actionbtn ghostbtn" onclick="genReset()">reset</button>
+      </div>
+
+      <div id="genOut" class="output gen-output">
+        Click <b>yield</b> to reveal one value at a time.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .gen-slide{overflow:hidden;}
+    .gen-title{
+      font-size: clamp(38px, 4.8vw, 60px);
+      line-height: .95;
+      margin: 10px 0 16px;
+      text-wrap: balance;
+    }
+    .gen-grid{gap:16px; align-items:stretch;}
+    .gen-left,.gen-right{padding:16px 18px;}
+    .gen-left p,.gen-right p{font-size:16px; line-height:1.35; margin:8px 0;}
+    .gen-callout{
+      margin-top:14px;
+      color:#102332;
+      background:#fff7d0;
+      font-size:15px;
+      line-height:1.28;
+    }
+    .gen-code{
+      font-size:14px;
+      line-height:1.35;
+      background:#0d1117;
+      margin-top:12px;
+      white-space:pre-wrap;
+    }
+    .gen-status{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin:10px 0 12px;
+    }
+    .gen-pill{
+      border-radius:999px;
+      padding:8px 14px;
+      background:linear-gradient(90deg,var(--teal),var(--cyan));
+      color:#071421;
+      font-weight:950;
+      font-size:14px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .gen-pill.soft{
+      background:rgba(255,255,255,.10);
+      color:#dffaff;
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow:none;
+    }
+    .gen-viz-wrap{
+      padding:14px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+      min-height:220px;
+    }
+    .gen-viz-label{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#71e4c2;
+      margin-bottom:10px;
+      text-transform:uppercase;
+    }
+    .gen-viz{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      justify-content:center;
+      min-height:150px;
+    }
+    .gen-item{
+      min-width:54px;
+      height:48px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:950;
+      color:#071421;
+      background:linear-gradient(90deg,var(--purple),#d9c9ff);
+      box-shadow:0 10px 18px rgba(0,0,0,.14);
+      position:relative;
+      transition:transform .2s ease, opacity .2s ease, background .2s ease;
+    }
+    .gen-item.active{
+      background:linear-gradient(90deg,var(--yellow),#ffe7a1);
+      transform:scale(1.06);
+    }
+    .gen-item.done{
+      background:linear-gradient(90deg,var(--green),#c9ffd9);
+    }
+    .gen-item small{
+      position:absolute;
+      top:-16px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:10px;
+      font-weight:900;
+      white-space:nowrap;
+      color:#0f5d66;
+    }
+    .gen-output{
+      margin-top:12px;
+      min-height:72px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+    @media (max-width:1100px){
+      .gen-slide{overflow:auto;}
+      .gen-grid{grid-template-columns:1fr;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      function squaresUpTo(n) {
+        let i = 1;
+        return {
+          next() {
+            if (i <= n) {
+              return { value: i * i++, done: false };
+            }
+            return { value: undefined, done: true };
+          }
+        };
+      }
+
+      let gen = squaresUpTo(5);
+      let produced = [];
+
+      const stateEl = document.getElementById("genState");
+      const valueEl = document.getElementById("genValue");
+      const vizEl = document.getElementById("genViz");
+      const outEl = document.getElementById("genOut");
+
+      function render() {
+        vizEl.innerHTML = "";
+        for (let i = 0; i < 5; i++) {
+          const box = document.createElement("div");
+          box.className = "gen-item";
+          box.textContent = produced[i] !== undefined ? produced[i] : "?";
+
+          const tag = document.createElement("small");
+          tag.textContent = i < produced.length ? "yielded" : (i === produced.length ? "next" : "");
+          box.appendChild(tag);
+
+          if (i < produced.length) box.classList.add("done");
+          if (i === produced.length && produced.length < 5) box.classList.add("active");
+
+          vizEl.appendChild(box);
+        }
+
+        stateEl.textContent = `Yield #${produced.length}`;
+        valueEl.textContent = produced.length < 5 ? `Next value: ${(produced.length + 1) ** 2}` : "No more values";
+        outEl.innerHTML = produced.length < 5
+          ? `The generator is paused until the next <b>yield</b>.`
+          : `<b>Generator finished.</b> All requested values have been produced.`;
+      }
+
+      window.genNext = function () {
+        const result = gen.next();
+        if (!result.done) produced.push(result.value);
+        render();
+      };
+
+      window.genReset = function () {
+        gen = squaresUpTo(5);
+        produced = [];
+        render();
+      };
+
+      render();
+    })();
+  </script>
+</section>
+<!-- end iterators -->
+<section class="slide" data-title="Summary">
+  <div class="topline"><span class="badge">Wrap-up</span><span>Week 7 summary</span></div>
+  <h2>Divide and conquer helps us solve large problems by solving smaller ones.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><div class="emoji">🧠</div><h3>Divide and conquer</h3><p>Split, solve recursively, and combine.</p></div>
+    <div class="card blue"><div class="emoji">🔀</div><h3>Mergesort</h3><p>Stable, O(n log n), and uses a linear-time merge step.</p></div>
+    <div class="card coral"><div class="emoji">⚡</div><h3>Quicksort</h3><p>In-place partitioning, expected O(n log n), unstable.</p></div>
+    <div class="card yellow"><div class="emoji">🎯</div><h3>Quickselect</h3><p>Expected O(n) for finding the k-th smallest item.</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px;">
+    <div class="card dark">
+      <h3>What to remember</h3>
+      <ul>
+        <li>Merge sort combines two sorted halves.</li>
+        <li>Quicksort partitions around a pivot and recurses on both sides.</li>
+        <li>Quickselect partitions too, but only recurses on one side.</li>
+      </ul>
+    </div>
+    <div class="card coral">
+      <h3>Big takeaway</h3>
+      <p>Choose the algorithm that matches the structure of the problem. The right structure can turn a slow method into a much faster one.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 10</div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+function show(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===idx));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  if(counter) counter.textContent = `${idx+1} / ${slides.length}`;
+  if(progress) progress.style.width = `${((idx+1)/slides.length)*100}%`;
+  window.scrollTo(0,0);
+  if (typeof onSlideChange === 'function') onSlideChange(idx);
+}
+function nextSlide(){ show(idx+1); }
+function prevSlide(){ show(idx-1); }
+document.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); nextSlide(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+});
+document.querySelectorAll('.flipcard').forEach(card=>{
+  card.addEventListener('click', ()=>card.classList.toggle('flipped'));
+});
+function showTab(evt, id){
+  const pane = document.getElementById(id);
+  const root = evt.currentTarget.closest('.card, section');
+  const tabs = evt.currentTarget.closest('.tabs');
+  if (root) root.querySelectorAll('.tabpane').forEach(p=>p.classList.remove('active'));
+  if (tabs) tabs.querySelectorAll('.tabbtn').forEach(b=>b.classList.remove('active'));
+  if (pane) pane.classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+function renderBoxes(containerId, arr, options = {}) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  const { low = null, high = null, mid = null, prefix = null, suffix = null, activeIndex = null, maxIndex = null, minIndex = null, sortedAll = false, labels = {} } = options;
+  arr.forEach((v, i) => {
+    const box = document.createElement('div');
+    box.className = 'array-cell';
+    box.textContent = v;
+    if (sortedAll) box.classList.add('sorted-suffix');
+    if (prefix !== null && i < prefix) box.classList.add('sorted-prefix');
+    if (suffix !== null && i >= arr.length - suffix) box.classList.add('sorted-suffix');
+    if (i === low) box.classList.add('low');
+    if (i === high) box.classList.add('high');
+    if (i === mid) box.classList.add('mid');
+    if (i === activeIndex) box.classList.add('active');
+    if (i === maxIndex) box.classList.add('max');
+    if (i === minIndex) box.classList.add('min');
+    if (labels[i]) {
+      const tag = document.createElement('small');
+      tag.textContent = labels[i];
+      box.appendChild(tag);
+    }
+    el.appendChild(box);
+  });
+}
+
+let dcLevel = 0;
+function dcRender(){
+  const el = document.getElementById('dcTree');
+  const out = document.getElementById('dcOutput');
+  if (!el || !out) return;
+  el.innerHTML = '';
+  const root = document.createElement('div');
+  root.className = 'range-seg';
+  root.innerHTML = `<div>Big problem</div><div class="sub">size n</div>`;
+  el.appendChild(root);
+  for(let i=0;i<dcLevel;i++){
+    const a = document.createElement('div');
+    a.className = 'range-seg active';
+    a.innerHTML = `<div>Smaller</div><div class="sub">subproblem</div>`;
+    const b = document.createElement('div');
+    b.className = 'range-seg active';
+    b.innerHTML = `<div>Smaller</div><div class="sub">subproblem</div>`;
+    el.appendChild(a);
+    el.appendChild(b);
+  }
+  out.innerHTML = dcLevel === 0 ? 'One big problem sits at the top of the tree.' : `After ${dcLevel} expansion${dcLevel===1?'':'s'}, the tree has ${2**dcLevel} leaf paths to solve.`;
+}
+function dcNext(){ dcLevel = Math.min(dcLevel + 1, 3); dcRender(); }
+function dcReset(){ dcLevel = 0; dcRender(); }
+
+let msLevel = 0;
+const msBase = [7,4,5,0,1,2,6,3];
+function msSplitRender(){
+  const el = document.getElementById('msSplit');
+  const out = document.getElementById('msSplitOutput');
+  if (!el || !out) return;
+  el.innerHTML = '';
+  function seg(text, sub, cls=''){
+    const d = document.createElement('div');
+    d.className = 'range-seg ' + cls;
+    d.innerHTML = `<div>${text}</div><div class="sub">${sub}</div>`;
+    return d;
+  }
+  if(msLevel===0){
+    el.appendChild(seg('7 4 5 0 1 2 6 3', 'one list', 'active'));
+    out.innerHTML = 'Start with one unsorted list.';
+    return;
+  }
+  if(msLevel===1){
+    el.appendChild(seg('7 4 5 0', 'left half'));
+    el.appendChild(seg('1 2 6 3', 'right half'));
+    out.innerHTML = 'Split the list in half.';
+    return;
+  }
+  if(msLevel===2){
+    ['7 4','5 0','1 2','6 3'].forEach((t,i)=>el.appendChild(seg(t, 'smaller subproblem', i%2===0?'active':'')));
+    out.innerHTML = 'Split again until the pieces get small.';
+    return;
+  }
+  ['7','4','5','0','1','2','6','3'].forEach(t=>el.appendChild(seg(t,'base case','active')));
+  out.innerHTML = 'Once each piece has one item, the recursion stops and merge starts.';
+}
+function msSplitStep(){ msLevel = Math.min(msLevel + 1, 3); msSplitRender(); }
+function msSplitReset(){ msLevel = 0; msSplitRender(); }
+
+let mergeState;
+function mergeRender(){
+  const A = mergeState.A, B = mergeState.B, outA = document.getElementById('mergeA'), outB = document.getElementById('mergeB'), outM = document.getElementById('mergeOut'), out = document.getElementById('mergeStepOut');
+  if(!outA||!outB||!outM) return;
+  outA.innerHTML = ''; outB.innerHTML=''; outM.innerHTML='';
+  A.forEach((v,i)=>{
+    const d=document.createElement('div'); d.className='merge-chip' + (i===mergeState.i ? ' active':'') + (i<mergeState.i ? ' dim':'');
+    d.textContent=v; outA.appendChild(d);
+  });
+  B.forEach((v,i)=>{
+    const d=document.createElement('div'); d.className='merge-chip' + (i===mergeState.j ? ' active':'') + (i<mergeState.j ? ' dim':'');
+    d.textContent=v; outB.appendChild(d);
+  });
+  mergeState.out.forEach(v=>{
+    const d=document.createElement('div'); d.className='merge-chip chosen'; d.textContent=v; outM.appendChild(d);
+  });
+  if(out) out.innerHTML = mergeState.message;
+}
+function mergeReset(){
+  mergeState = {A:[1,3,5,7,9], B:[2,4,6,8], i:0, j:0, out:[], done:false, message:'Click “Take smallest” to begin merging.'};
+  if(!document.getElementById('mergeStepOut')){
+    const helper = document.createElement('div');
+    helper.id='mergeStepOut';
+    helper.className='small';
+    helper.style.marginTop='10px';
+    const area = document.querySelector('#mergeOut')?.parentElement?.parentElement;
+    if(area) area.appendChild(helper);
+  }
+  mergeRender();
+}
+function mergeStep(){
+  if(mergeState.done) return;
+  const A=mergeState.A, B=mergeState.B;
+  if(mergeState.i < A.length && (mergeState.j >= B.length || A[mergeState.i] <= B[mergeState.j])){
+    mergeState.out.push(A[mergeState.i]);
+    mergeState.message = `${A[mergeState.i]} is smaller, so it goes next.`;
+    mergeState.i++;
+  } else if(mergeState.j < B.length) {
+    mergeState.out.push(B[mergeState.j]);
+    mergeState.message = `${B[mergeState.j]} is smaller, so it goes next.`;
+    mergeState.j++;
+  }
+  if(mergeState.i >= A.length && mergeState.j >= B.length){
+    mergeState.done = true;
+    mergeState.message = 'Both lists are exhausted. The merge is finished.';
+  }
+  mergeRender();
+}
+
+let qsState;
+function qsRender(){
+  const el = document.getElementById('qsViz');
+  const out = document.getElementById('qsOut');
+  if(!el || !out) return;
+  el.innerHTML = '';
+  const arr = qsState.arr;
+  const pivot = qsState.pivot;
+  const lo = qsState.lo;
+  const hi = qsState.hi;
+  arr.forEach((v,i)=>{
+    const box=document.createElement('div');
+    box.className='part-chip';
+    box.style.background = ["#22d3ee","#8bc34a","#ffd54f","#ff8a65","#ba68c8","#4db6ac","#f06292","#90caf9","#ffd166","#73e2a7"][i % 10];
+    box.textContent=v;
+    if(i===pivot) box.classList.add('active');
+    if(i<lo || i>hi) box.classList.add('dim');
+    el.appendChild(box);
+  });
+  out.innerHTML = qsState.message;
+}
+function qsReset(){
+  qsState = {arr:[4,2,7,9,1,5,3,6,8], lo:0, hi:8, i:0, pivot:8, done:false, message:'Pivot is the last item (8). Click “Next compare” to start partitioning.'};
+  qsState.i = qsState.lo;
+  qsRender();
+}
+function qsStep(){
+  if(qsState.done) return;
+  const a = qsState.arr;
+  const p = qsState.pivot;
+  if(qsState.i < qsState.hi){
+    if(a[qsState.i] < a[p]){
+      [a[qsState.i], a[qsState.lo]] = [a[qsState.lo], a[qsState.i]];
+      qsState.lo++;
+      qsState.message = `${a[qsState.lo-1]} is smaller than the pivot, so it moves left.`;
+    } else {
+      qsState.message = `${a[qsState.i]} stays on the right side.`;
+    }
+    qsState.i++;
+  } else {
+    [a[qsState.lo], a[p]] = [a[p], a[qsState.lo]];
+    qsState.pivot = qsState.lo;
+    qsState.done = true;
+    qsState.message = `Partition finished. Pivot ${a[qsState.pivot]} is in its final position.`;
+  }
+  qsRender();
+}
+
+let qselState;
+function qselRender(){
+  const el = document.getElementById('qselViz');
+  const out = document.getElementById('qselOut');
+  if(!el || !out) return;
+  el.innerHTML = '';
+  const arr = qselState.arr;
+  arr.forEach((v,i)=>{
+    const box=document.createElement('div');
+    box.className='part-chip';
+    box.style.background = ["#22d3ee","#8bc34a","#ffd54f","#ff8a65","#ba68c8","#4db6ac","#f06292","#90caf9","#ffd166","#73e2a7"][i % 10];
+    box.textContent=v;
+    if(i === qselState.pivot) box.classList.add('active');
+    if(i < qselState.lo || i > qselState.hi) box.classList.add('dim');
+    if(i >= qselState.lo && i <= qselState.hi) box.classList.add('active');
+    el.appendChild(box);
+  });
+  out.innerHTML = qselState.message;
+}
+function qselReset(){
+  qselState = {arr:[9,4,7,1,3,6,2,8,5], lo:0, hi:8, pivot:8, k:Number(document.getElementById('kTarget').value)-1, done:false, message:''};
+  qselState.message = `Find the ${qselState.k+1}-th smallest element. Click next step to partition.`;
+  qselRender();
+}
+function qselStep(){
+  if(qselState.done) return;
+  const a = qselState.arr;
+  const k = qselState.k;
+  if(qselState.lo >= qselState.hi){
+    qselState.done = true;
+    qselState.message = `Base case: the answer is ${a[qselState.lo]}.`;
+    qselRender(); return;
+  }
+  // one Lomuto partition step on current interval
+  const lo = qselState.lo, hi = qselState.hi;
+  let pivotIndex = hi;
+  let store = lo;
+  for(let i=lo;i<hi;i++){
+    if(a[i] < a[pivotIndex]){ [a[i], a[store]] = [a[store], a[i]]; store++; }
+  }
+  [a[store], a[pivotIndex]] = [a[pivotIndex], a[store]];
+  qselState.pivot = store;
+
+  if(store === k){
+    qselState.done = true;
+    qselState.message = `Found it! The ${k+1}-th smallest item is ${a[store]}.`;
+  } else if(k < store){
+    qselState.hi = store - 1;
+    qselState.message = `The answer is smaller than the pivot, so keep only the left side.`;
+  } else {
+    qselState.lo = store + 1;
+    qselState.message = `The answer is larger than the pivot, so keep only the right side.`;
+  }
+  qselRender();
+}
+
+function onSlideChange(i){
+  // no-op
+}
+
+function initDeck(){
+  dcReset();
+  msSplitReset();
+  mergeReset();
+  qsReset();
+  qselReset();
+  show(0);
+}
+document.addEventListener('DOMContentLoaded', initDeck);
+</script>
+</body>
+</html>

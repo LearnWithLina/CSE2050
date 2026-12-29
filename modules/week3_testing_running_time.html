@@ -1,0 +1,3106 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Testing & Running Time Analysis — Interactive Week 3 · Responsible AI</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,106px);line-height:.92;margin:0 0 22px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,58px);line-height:1;margin:0 0 18px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:27px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}.lead{font-size:26px;line-height:1.35;color:#d7edf3;max-width:980px}.small{font-size:16px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:20px;line-height:1.35}.card ul{margin:12px 0 0;padding-left:1.1em}.card .emoji{font-size:54px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}.card .chip{background:#102436;color:#dffaff}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:20px;font-size:19px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}.tiny-code{font-size:16px;line-height:1.35}.code .cm{color:#8b949e}.code .kw{color:#ff7b72}.code .str{color:#a5d6ff}.code .num{color:#ffd166}.code .good{color:#73e2a7}.code .bad{color:#ff6f61}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:18px;padding:0 28px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:70px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:16px 18px;font-size:20px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:20px;font-weight:900}.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:22px;border-radius:0 22px 22px 0;font-size:23px;color:#e8fbff}.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.ai-note{position:absolute;top:96px;right:64px;width:350px;background:#eefcff;color:#0f2230;border-left:8px solid var(--teal);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.35;z-index:6}.ai-note b{display:block;font-size:17px;margin-bottom:6px;color:#082b35}.ai-note code{background:#d9f8ff;color:#071421;border-radius:6px;padding:1px 4px}.ai-note .verify{display:block;margin-top:8px;font-weight:900;color:#0f5d66}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.playbox{border-radius:24px;padding:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow)}.playbox h3{color:#fff}.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.18)}.output{font-size:23px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:74px}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}.compact-card{padding:22px 24px;border-radius:24px}
+.flowline{display:grid;grid-template-columns:1fr .18fr 1fr .18fr 1fr;gap:12px;align-items:center}.bigarrow{font-size:60px;color:var(--yellow);text-align:center}.phase{border-radius:24px;padding:24px;font-weight:950;text-align:center;box-shadow:var(--shadow);color:#112331}.red{background:#ffe1df}.greenbox{background:#dfffe9}.refactor{background:#eee8ff}.meter{height:18px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:12px 0}.meter div{height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));width:0;transition:.3s}.sliderrow{display:flex;align-items:center;gap:16px;margin:12px 0}.sliderrow input{accent-color:var(--pink);width:220px}.mini-table{width:100%;border-collapse:collapse;font-size:18px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}.growthbars{display:grid;gap:10px}.growthrow{display:grid;grid-template-columns:120px 1fr 110px;gap:12px;align-items:center;font-weight:900}.growthbar{height:18px;background:rgba(255,255,255,.16);border-radius:999px;overflow:hidden}.growthbar span{display:block;height:100%;background:linear-gradient(90deg,var(--teal),var(--pink));border-radius:999px;width:5%}.timeline{display:flex;gap:14px;align-items:center}.dotstep{flex:1;text-align:center;border-radius:22px;padding:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);font-weight:900}.dotstep b{display:block;font-size:42px;color:var(--teal)}.axisbox{height:270px;border-left:4px solid rgba(255,255,255,.4);border-bottom:4px solid rgba(255,255,255,.4);position:relative;margin:20px;border-radius:0 0 0 8px}.curve{position:absolute;left:20px;right:20px;height:4px;border-radius:99px;background:var(--yellow);transform-origin:left center}.curve.linear{bottom:45px;transform:rotate(-12deg)}.curve.quad{bottom:85px;transform:rotate(-24deg);background:var(--coral)}.curve.log{bottom:28px;transform:rotate(-4deg);background:var(--green)}.plotdot{position:absolute;width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 0 0 5px rgba(255,255,255,.12)}
+@media(max-width:900px){.slide{padding:56px 24px 80px;overflow:auto}.g2,.g3,.g4,.flowline{grid-template-columns:1fr}.row{display:grid}.bigarrow{transform:rotate(90deg)}h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}.nav{height:58px;padding:0 12px}.counter{min-width:52px}.ai-note{position:static;width:auto;margin-top:14px}.growthrow{grid-template-columns:90px 1fr 70px}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 3</span><span>Interactive HTML deck</span></div>
+  <div class="spark">🧪</div>
+  <h1>Testing &<br>Running Time</h1>
+  <p class="lead">How we move from “my code runs” to “my code is correct, reliable, and efficient as input grows.”</p>
+  <div class="chips"><span class="chip">quizzes</span><span class="chip">flip cards</span><span class="chip">output checkers</span><span class="chip">interactive complexity demos</span><span class="chip">AI notes</span></div>
+</section>
+
+<section class="slide" data-title="AI as a Learning Partner">
+  <div class="topline"><span class="badge">Responsible AI</span><span>Testing + analysis edition</span></div>
+  <h2>Use AI to strengthen your reasoning, not replace it.</h2>
+  <div class="grid g2 grow">
+    <div class="card green"><h3>✅ Good AI Use</h3><ul><li>Ask for edge cases you forgot to test.</li><li>Ask AI to explain a failed assertion.</li><li>Ask for Big O practice problems.</li><li>Ask AI to compare two algorithms after you analyze first.</li><li>Ask it to critique your test names and coverage.</li></ul></div>
+    <div class="card coral"><h3>⚠️ Risky AI Use</h3><ul><li>Copying tests without knowing what behavior they verify.</li><li>Accepting a complexity answer without tracing the code.</li><li>Timing code once and treating it as proof.</li><li>Submitting AI-generated analysis that you cannot defend.</li></ul></div>
+  </div>
+  <div class="callout"><b>Course mantra:</b> AI may suggest tests or analysis. You must verify the behavior and explain the growth.</div>
+</section>
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Learning goals</span><span>Week 3 map</span></div>
+  <h2>By the end, students can test behavior and describe efficiency.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Testing</h3><p>Write tests, use <code>assert</code>, use <code>unittest</code>, recognize pytest style, and test behavior instead of hidden implementation details.</p></div>
+    <div class="card yellow"><h3>TDD</h3><p>Explain and apply the Red-Green-Refactor cycle: write a failing test, make it pass, then improve the code.</p></div>
+    <div class="card blue"><h3>Running time</h3><p>Analyze methods as a function of input size and count atomic operations instead of lines of code.</p></div>
+    <div class="card purple"><h3>Asymptotic notation</h3><p>Use Big O, Big Omega, and Big Theta vocabulary, with a focus on worst-case Big O.</p></div>
+    <div class="card coral"><h3>Built-in collections</h3><p>List common costs for list, dictionary, and set operations, including membership testing and slicing.</p></div>
+    <div class="card"><h3>Measurement tools</h3><p>Use <code>any()</code>, <code>time</code>, and basic plotting ideas to compare algorithms experimentally.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Opening Scenarios">
+  <div class="topline">
+    <span class="badge">Think · Pair · Share</span>
+    <span>Click one scenario at a time</span>
+  </div>
+
+  <h2>A program works today. <span class="sun">Can we trust it?</span></h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">🤔</div>
+          <h3>Scenario 1</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Scenario 1</h3>
+          <p>You finish your assignment and the program runs.</p>
+          <p>Next day, a classmate tries different inputs and gets the wrong answer.</p>
+          <p><b>Question:</b> What important quality might be missing?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">📈</div>
+          <h3>Scenario 2</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Scenario 2</h3>
+          <p>Your program works perfectly for 100 items.</p>
+          <p>When the input grows to 1,000,000 items, it becomes painfully slow.</p>
+          <p><b>Question:</b> What important quality might be missing?</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">👩‍💻</div>
+          <h3>Scenario 3</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Scenario 3</h3>
+          <p>Six months later, you need to update the code.</p>
+          <p>Nobody understands how it works anymore, not even the person who wrote it.</p>
+          <p><b>Question:</b> What important quality might be missing?</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Discuss after each card: What makes software good beyond simply running without errors?
+  </div>
+</section>
+
+
+<section class="slide" data-title="Reliable code">
+  <div class="topline"><span class="badge">Warm-up</span><span>Click each card</span></div>
+  <h2>Reliable code is more than code that runs.</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card blue">
+          <div class="emoji">✅</div>
+          <h3>Correct</h3>
+          <p>Always matches the expected behavior.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>How do we know?</h3>
+          <p>We test the code with normal cases, edge cases, and unexpected inputs.</p>
+          <p><b>Remember:</b> code can run without errors and may still return the wrong result.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card coral">
+          <div class="emoji">⚡</div>
+          <h3>Efficient</h3>
+          <p>Still works well as input grows.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>Time + resources</h3>
+          <p>Efficient code avoids unnecessary work.</p>
+          <p>We care about running time, memory use, and how performance changes as input size grows.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card yellow">
+          <div class="emoji">🧹</div>
+          <h3>Maintainable</h3>
+          <p>Easy to read, refactor, and extend.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>How do we do that?</h3>
+          <p>Use clear names, small functions, comments when helpful, tests, and avoid duplicated logic.</p>
+          <p><b>Goal:</b> make code easier for your future self and teammates to understand.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="callout">This week’s flow: first we ask whether code is correct, then how testing helps, then whether the solution still works well as input grows.</div>
+
+</section>
+
+
+
+
+<section class="slide section" data-title="Part 1 Testing">
+  <div class="topline"><span class="badge">Part 1</span><span>Correctness</span></div>
+  <h1>Testing code is writing code that checks code.</h1>
+  <p class="lead">Running without crashing is not the same as producing the right answer.</p>
+</section>
+
+<section class="slide" data-title="Runs vs correct">
+  <div class="topline"><span class="badge">Big idea</span><span>Syntax is not enough</span></div>
+  <h2>A program can run perfectly and still be wrong.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><h3>Code that runs</h3><div class="code"><span class="kw">def</span> average(nums):
+    <span class="kw">return</span> sum(nums) + len(nums)
+
+print(average([<span class="num">10</span>, <span class="num">20</span>, <span class="num">30</span>]))
+<span class="cm"># 63</span></div></div>
+    <div class="card coral"><h3>But the behavior is wrong</h3><p>The function should divide by the number of items, not add it.</p><button class="option" onclick="toggleAnswer('avgBug')">Reveal correct result</button><div class="answer" id="avgBug"><p>The correct average is <b>20</b>. This is a logic/semantic bug.</p></div></div>
+  </div>
+  <div class="note">Prompt: Give another bug that would survive if we only check that code runs.</div>
+</section>
+
+<section class="slide" data-title="Testing definition">
+  <div class="topline"><span class="badge">Definition</span><span>Behavior not implementation</span></div>
+  <h2>Testing checks whether behavior matches expectations.</h2>
+  <div class="grid g2 grow">
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🎯</div><h3>Behavior</h3><p>Click me.</p></div><div class="back"><h3>What the code should do</h3><p>Inputs, outputs, visible effects, exceptions, and public methods.</p><p><b>Example:</b> <code>cart.total()</code> returns the right total.</p></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🫥</div><h3>Implementation</h3><p>Click me.</p></div><div class="back"><h3>How the code does it internally</h3><p>Private variables, helper functions, temporary lists, and internal algorithms.</p><p>Tests should <b>NOT</b> depend on details that users are not meant to touch.</p></div></div></div>
+  </div>
+  <div class="callout"><b>Unit test rule:</b> test the behavior not the implementation (Focusing your tests on what the code does instead of how it does it)</div>
+</section>
+
+
+<section class="slide" data-title="Ways to Test">
+  <div class="topline">
+    <span class="badge">Testing overview</span>
+    <span>Three ways to check behavior</span>
+  </div>
+
+  <h2>Before we test deeply, let’s see the three common ways to test in Python.</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="card yellow">
+      <h3>1. assert statement</h3>
+      <p>
+        A quick built-in check that stops the program if a condition is false.
+      </p>
+      <div class="code tiny-code">
+assert average([80, 90, 100]) == 90
+      </div>
+      <p><b>Best for:</b> quick checks while learning or debugging.</p>
+    </div>
+
+    <div class="card green">
+      <h3>2. pytest</h3>
+      <p>
+        A popular third-party testing framework with simple syntax and powerful features.
+      </p>
+      <div class="code tiny-code">
+def test_average():
+    assert average([80, 90, 100]) == 90
+      </div>
+      <p><b>Best for:</b> clean, readable tests and larger projects.</p>
+    </div>
+
+    <div class="card blue">
+      <h3>3. unittest</h3>
+      <p>
+        Python’s built-in testing framework. Tests are written inside classes that inherit from
+        <code>unittest.TestCase</code>.
+      </p>
+      <div class="code tiny-code">
+class TestAverage(unittest.TestCase):
+    def test_average(self):
+        self.assertEqual(average([80, 90, 100]), 90)
+      </div>
+      <p><b>Best for:</b> structured tests using only the standard library.</p>
+    </div>
+
+
+  </div>
+
+  <div class="callout">
+    All three approaches ask the same core question: <b>does the actual behavior match the expected behavior?</b>
+  </div>
+</section>
+
+<section class="slide" data-title="Assert Statement">
+
+  <div class="topline">
+    <span class="badge">Testing Basics</span>
+    <span>assert</span>
+  </div>
+
+  <h2><code>assert</code> statement</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card dark">
+
+      <h3>Syntax</h3>
+
+      <div class="code">
+<span class="kw">assert</span> condition
+      </div>
+
+      <p>
+        Python evaluates the condition:
+      </p>
+
+      <ul>
+        <li>If the condition is <b>True</b> → nothing happens.</li>
+        <li>If the condition is <b>False</b> → Python raises an <b>AssertionError</b>.</li>
+      </ul>
+
+      <div class="code">
+<span class="kw">assert</span> 5 > 2      <span class="cm"># Passes</span>
+<span class="kw">assert</span> 5 < 2      <span class="cm"># AssertionError</span>
+      </div>
+
+    </div>
+
+    <div class="card blue">
+
+      <h3>Example</h3>
+
+      <div class="code">
+<span class="kw">def</span> average(nums):
+    <span class="kw">return</span> sum(nums) / len(nums)
+
+<span class="kw">assert</span> average([80, 90, 100]) == 90 <span class="cm"># Passes</span>
+      </div>
+      <h3>Why use assert?</h3>
+      <ul>
+        <li>Quickly verify assumptions.</li>
+        <li>Check expected results automatically.</li>
+        <li>Catch bugs earlier.</li>
+        <li>Better than manually checking printed output.</li>
+      </ul>
+      <p>
+        For larger projects with many tests, frameworks such as <b>unittest</b> and <b>pytest</b> are usually a better choice.
+      </p>
+
+    </div>
+
+  </div>
+
+  
+  <div class="ai-note">
+    <b>🤖 AI Note</b>
+    Ask AI: "Give me three Python functions and write an assert statement that tests each one."
+    <span class="verify">Then explain what condition each assert is checking.</span>
+  </div>
+</section>
+
+<section class="slide" data-title="pytest">
+  <div class="topline">
+    <span class="badge">Testing Framework</span>
+    <span>pytest</span>
+  </div>
+
+  <h2><code>pytest</code></h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+      <h3>What is pytest?</h3>
+      <p>
+        <code>pytest</code> is a popular third-party Python testing framework.
+        It is not built into Python, so you usually install it first.
+      </p>
+
+      <div class="code tiny-code">
+pip install pytest
+      </div>
+
+      <p>
+        It lets us write tests as regular functions using normal
+        <code>assert</code> statements.
+      </p>
+    </div>
+
+    <div class="card dark">
+      <h3>Example</h3>
+
+      <div class="code tiny-code">
+<span class="kw">def</span> average(nums):
+    <span class="kw">return</span> sum(nums) / len(nums)
+
+<span class="kw">def</span> test_average():
+    <span class="kw">assert</span> average([80, 90, 100]) == 90
+      </div>
+
+      <p class="small">
+        pytest automatically finds functions whose names start with
+        <code>test_</code>.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Main idea: <code>pytest</code> gives us the simplicity of <code>assert</code>,
+    but with better organization and test reports.
+  </div>
+</section>
+
+<section class="slide" data-title="Running pytest">
+  <div class="topline">
+    <span class="badge">pytest</span>
+    <span>Run and read results</span>
+  </div>
+
+  <h2><code>pytest</code></h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card dark">
+      <h3>Test file</h3>
+
+      <div class="code tiny-code">
+<span class="cm"># test_math_utils.py</span>
+
+<span class="kw">def</span> add(a, b):
+    <span class="kw">return</span> a + b
+
+<span class="kw">def</span> test_add_positive():
+    <span class="kw">assert</span> add(2, 3) == 5
+
+<span class="kw">def</span> test_add_negative():
+    <span class="kw">assert</span> add(-2, -3) == -5
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3>Run it</h3>
+
+      <div class="code tiny-code">
+python -m pytest test_math_utils.py
+      </div>
+
+      <h3>Possible output</h3>
+
+      <div class="code tiny-code">
+collected 2 items
+
+test_math_utils.py ..     [100%]
+
+2 passed
+      </div>
+
+      <p>
+        Each dot <code>.</code> means one test passed.
+        A failing test is usually marked with <code>F</code>.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="ai-note">
+    <b>🤖 AI Note</b>
+    Ask AI: "Write three pytest tests for this function, including one edge case."
+    <span class="verify">Then check whether each test name clearly describes the expected behavior.</span>
+  </div>
+</section>
+
+<section class="slide" data-title="unittest">
+  <div class="topline">
+    <span class="badge">Testing Framework</span>
+    <span>unittest</span>
+  </div>
+
+  <h2><code>unittest</code> is Python's built-in testing framework.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+
+      <h3>What is unittest?</h3>
+
+      <p>
+        <code>unittest</code> is included with Python, so no installation is required.
+      </p>
+
+      <ul>
+        <li>Built into Python</li>
+        <li>Organizes tests into classes</li>
+        <li>Provides many assertion methods</li>
+        <li>Common in professional software projects</li>
+      </ul>
+
+    </div>
+
+    <div class="card dark">
+
+      <h3>Basic Structure</h3>
+
+      <div class="code tiny-code">
+<span class="kw">import</span> unittest
+
+<span class="kw">class</span> TestAverage(unittest.TestCase):
+
+    <span class="kw">def</span> test_average(self):
+        self.assertEqual(
+            average([80,90,100]),
+            90
+        )
+      </div>
+
+      <p class="small">
+        Every test method must begin with
+        <code>test_</code>.
+      </p>
+
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Unlike pytest, unittest organizes tests inside classes that inherit from
+    <code>unittest.TestCase</code>.
+  </div>
+
+</section>
+
+
+
+<section class="slide" data-title="Unit testing anatomy">
+  <div class="topline"><span class="badge">unittest</span><span>Built-in framework</span></div>
+  <h2><code>unittest</code> organizes tests into classes and methods.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Steps</h3><ol><li>Import <code>unittest</code>.</li><li>Import the code you want to test.</li><li>Create a class that subclasses <code>unittest.TestCase</code>.</li><li>Write methods whose names start with <code>test_</code>.</li><li>Run with <code>unittest.main()</code>.</li></ol></div>
+    <div class="card dark"><div class="code"><span class="kw">import</span> unittest
+<span class="kw">from</span> people <span class="kw">import</span> Person
+
+<span class="kw">class</span> TestPerson(unittest.TestCase):
+    <span class="kw">def</span> test_get_name(self):
+        p = Person(<span class="str">"John"</span>, <span class="str">"Smith"</span>)
+        self.assertEqual(p.get_name(), <span class="str">"John Smith"</span>)
+
+unittest.main()</div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Running unittest">
+
+  <div class="topline">
+    <span class="badge">unittest</span>
+    <span>Run and read results</span>
+  </div>
+
+  <h2><code>unittest</code> automatically runs every method whose name starts with <code>test_</code></h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card dark">
+
+      <h3>Complete Example</h3>
+
+      <div class="code tiny-code">
+<span class="kw">import</span> unittest
+
+<span class="kw">def</span> add(a,b):
+    <span class="kw">return</span> a + b
+
+<span class="kw">class</span> TestMath(unittest.TestCase):
+
+    <span class="kw">def</span> test_add(self):
+        self.assertEqual(add(2,3), 5)
+
+<span class="kw">if</span> __name__ == "__main__":
+    unittest.main()
+      </div>
+
+    </div>
+
+    <div class="card green">
+
+      <h3>Output</h3>
+
+      <div class="code tiny-code">
+.
+--------------------------------------------------
+Ran 1 test in 0.001s
+
+OK
+      </div>
+
+      <p>
+        Each dot (<code>.</code>) represents one passing test.
+      </p>
+
+      <p>
+        If a test fails, unittest displays an
+        <code>F</code> and shows what was expected versus what was actually returned.
+      </p>
+
+    </div>
+
+  </div>
+
+  <div class="ai-note">
+    <b>🤖 AI Note</b>
+    Ask AI: "Convert this assert statement into a unittest test case."
+    <span class="verify">Then identify the test class, test method, and assertion being used.</span>
+  </div>
+
+</section>
+
+
+
+
+<section class="slide" data-title="unittest quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 1</span></div>
+  <h2>Which test method will <code>unittest</code> automatically run?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>unittest discovers methods by name. The naming convention matters.</p></div>
+    <div class="card quiz" data-answer="B"><button class="option" data-choice="A">A) <code>check_get_name</code></button><button class="option" data-choice="B">B) <code>test_get_name</code></button><button class="option" data-choice="C">C) <code>get_name_test</code></button><button class="option" data-choice="D">D) <code>verify()</code></button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="unittest vs pytest">
+  <div class="topline"><span class="badge">Compare</span><span>Two valid tools</span></div>
+  <h2>Choose the testing framework that fits the project.</h2>
+  <div class="card grow">
+    <table class="mini-table">
+      <tr><th>Feature</th><th>unittest</th><th>pytest</th></tr>
+      <tr><td>Included with Python?</td><td>Yes</td><td>No, install it</td></tr>
+      <tr><td>Common style</td><td>Class-based</td><td>Function-based or class-based</td></tr>
+      <tr><td>Assertions</td><td><code>self.assertEqual(...)</code></td><td><code>assert ...</code></td></tr>
+      <tr><td>Strength</td><td>Standard library, legacy compatibility</td><td>Concise syntax, fixtures, plugins, reports</td></tr>
+    </table>
+  </div>
+</section>
+
+
+<!-- TDD -->
+ <section class="slide" data-title="Why TDD?">
+
+  <div class="topline">
+    <span class="badge">Test-Driven Development</span>
+    <span>Start with a question</span>
+  </div>
+
+  <h2>How do you know what code to write before you start coding?</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">🤔</div>
+          <h3>Scenario 1</h3>
+          <p>Click to reveal.</p>
+        </div>
+        <div class="back">
+          <p>You spend an hour writing a function.</p>
+          <p>Then you realize it doesn't solve the problem you intended.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">🐞</div>
+          <h3>Scenario 2</h3>
+          <p>Click to reveal.</p>
+        </div>
+        <div class="back">
+          <p>You keep adding features, but every change breaks something else.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <div class="emoji">🧩</div>
+          <h3>Scenario 3</h3>
+          <p>Click to reveal.</p>
+        </div>
+        <div class="back">
+          <p>You aren't sure what the function should return before writing it.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    What if we defined the expected behavior before writing the code?
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="What is TDD?">
+
+  <div class="topline">
+    <span class="badge">Test-Driven Development</span>
+    <span>Definition</span>
+  </div>
+
+  <h2>Test-Driven Development (TDD)</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+      <h3>Definition</h3>
+
+      <p>
+        Test-Driven Development is a software development approach where
+        we write tests before writing the actual code.
+      </p>
+
+      <p>
+        The tests describe the behavior we want.
+      </p>
+
+      <p>
+        Then we write code until the tests pass.
+      </p>
+    </div>
+
+    <div class="card green">
+      <h3>Main Idea</h3>
+
+      <div class="emoji">🎯</div>
+
+      <p>First define success.</p>
+      <p>Then build the code that achieves it.</p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    TDD helps programmers focus on behavior instead of implementation details.
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="Red Green Refactor">
+
+  <div class="topline">
+    <span class="badge">TDD Cycle</span>
+    <span>The TDD mantra</span>
+  </div>
+
+  <h2>TDD mantra: Red → Green → Refactor</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="card coral">
+      <div class="emoji">🔴</div>
+
+      <h3>Red</h3>
+
+      <p>Write a test first.</p>
+
+      <p>
+        The test should fail because the code doesn't exist yet.
+      </p>
+    </div>
+
+    <div class="card green">
+      <div class="emoji">🟢</div>
+
+      <h3>Green</h3>
+
+      <p>
+        Write just enough code to make the test pass.
+      </p>
+    </div>
+
+    <div class="card blue">
+      <div class="emoji">♻️</div>
+
+      <h3>Refactor</h3>
+
+      <p>
+        Improve the code without changing behavior.
+      </p>
+
+      <p>
+        Remove duplication and improve readability.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Repeat this cycle over and over while developing software.
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="TDD Activity">
+
+  <div class="topline">
+    <span class="badge">Activity</span>
+    <span>Order the steps</span>
+  </div>
+
+  <h2>Which step comes first?</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <h3>Option A</h3>
+          <p>Write the code.</p>
+        </div>
+        <div class="back">
+          <h3>Not First</h3>
+          <p>This happens after the failing test.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <h3>Option B</h3>
+          <p>Write the test.</p>
+        </div>
+        <div class="back">
+          <h3>Correct!</h3>
+          <p>TDD starts by writing a failing test.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front">
+          <h3>Option C</h3>
+          <p>Refactor.</p>
+        </div>
+        <div class="back">
+          <h3>Last Step</h3>
+          <p>Refactoring happens after tests pass.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="Benefits of TDD">
+
+  <div class="topline">
+    <span class="badge">Benefits</span>
+    <span>Why use it?</span>
+  </div>
+
+  <h2>Why do professional developers <br> use TDD?</h2>
+
+  <div class="grid g4 grow">
+
+    <div class="card green">
+      <div class="emoji">✅</div>
+      <h3>Fewer Bugs</h3>
+      <p>Problems are caught earlier.</p>
+    </div>
+
+    <div class="card blue">
+      <div class="emoji">🎯</div>
+      <h3>Clear Goals</h3>
+      <p>Tests define expected behavior.</p>
+    </div>
+
+    <div class="card yellow">
+      <div class="emoji">♻️</div>
+      <h3>Safer Refactoring</h3>
+      <p>Tests verify nothing breaks.</p>
+    </div>
+
+    <div class="card coral">
+      <div class="emoji">📖</div>
+      <h3>Better Design</h3>
+      <p>Writing tests forces you to think about interfaces first.</p>
+    </div>
+
+  </div>
+
+  <div class="ai-note">
+    <b>🤖 AI Note</b>
+    Ask AI: "Give me a simple function and show how TDD would be used to develop it."
+    <span class="verify">
+      Identify the Red, Green, and Refactor phases.
+    </span>
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="TDD demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Click through the cycle</span></div>
+  <h2>Build <code>is_even(n)</code> using TDD.</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>TDD steps</h3><button class="actionbtn" onclick="tddDemo('red')">1. Red</button><button class="actionbtn" onclick="tddDemo('green')">2. Green</button><button class="actionbtn" onclick="tddDemo('refactor')">3. Refactor</button><div class="output" id="tddOut">Start with a behavior you want.</div></div>
+    <div class="card dark"><div class="code" id="tddCode"><span class="cm"># Goal:</span>
+<span class="cm"># is_even(4) returns True</span>
+<span class="cm"># is_even(5) returns False</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Testing quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 2</span></div>
+  <h2>In TDD, what should happen right after you write a new test?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Think about the word “Red” in Red-Green-Refactor.</p></div>
+    <div class="card quiz" data-answer="C"><button class="option" data-choice="A">A) Delete the test</button><button class="option" data-choice="B">B) Refactor immediately</button><button class="option" data-choice="C">C) Run it and see it fail</button><button class="option" data-choice="D">D) Submit the program</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 2 Efficiency">
+  <div class="topline"><span class="badge">Part 2</span><span>Efficiency</span></div>
+  <h1>Correct is not always efficient.</h1>
+  <p class="lead">An algorithm that works on 10 items may become unusable on 10 million items.</p>
+</section>
+
+<section class="slide" data-title="Why efficiency matters">
+  <div class="topline"><span class="badge">Motivation</span><span>Input size changes everything</span></div>
+  <h2>Small tests can hide slow algorithms.</h2>
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card blue">
+          <div class="emoji">✅</div>
+          <h3>Correct</h3>
+          <p>Always matches the expected behavior.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>How do we know?</h3>
+          <p>We test the code with normal cases, edge cases, and unexpected inputs.</p>
+          <p><b>Remember:</b> code can run without errors and may still return the wrong result.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card coral">
+          <div class="emoji">⚡</div>
+          <h3>Efficient</h3>
+          <p>Still works well as input grows.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>Time + resources</h3>
+          <p>Efficient code avoids unnecessary work.</p>
+          <p>We care about running time, memory use, and how performance changes as input size grows.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+        <div class="front card yellow">
+          <div class="emoji">🧹</div>
+          <h3>Maintainable</h3>
+          <p>Easy to read, refactor, and extend.</p>
+          <p><b>Click me.</b></p>
+        </div>
+        <div class="back">
+          <h3>How do we do that?</h3>
+          <p>Use clear names, small functions, comments when helpful, tests, and avoid duplicated logic.</p>
+          <p><b>Goal:</b> make code easier for your future self and teammates to understand.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+  <div class="callout">Data structures matter because different structures make different operations cheap or expensive.</div>
+</section>
+
+
+<section class="slide" data-title="Three ways to study time">
+
+  <div class="topline">
+    <span class="badge">Running Time Analysis</span>
+    <span>From measurement to Big O</span>
+  </div>
+
+  <h2>All three approaches ask the same question: <span class="sun">How efficient is this program?</span></h2>
+
+  <div class="grid g3 grow">
+
+    <div class="card blue">
+      <div class="emoji">⏱️</div>
+      <h3>1. Measure Time</h3>
+
+      <p>
+        Run the program and record the actual execution time.
+      </p>
+
+      <div class="code tiny-code">
+0.032 seconds
+0.041 seconds
+0.028 seconds
+      </div>
+
+      <p>
+        Useful, but results depend on the computer, operating system, and other running programs.
+      </p>
+    </div>
+
+    <div class="card green">
+      <div class="emoji">🔢</div>
+      <h3>2. Count Operations</h3>
+
+      <p>
+        Count the atomic operations and build a running-time function.
+      </p>
+
+      <div class="code tiny-code">
+T(n) = 2n + 1
+      </div>
+
+      <p>
+        This gives us a mathematical model of how the algorithm grows as the input size increases.
+      </p>
+    </div>
+
+    <div class="card purple">
+      <div class="emoji">📈</div>
+      <h3>3. Use Asymptotic Notation (Big O)</h3>
+
+      <p>
+        Simplify the running-time function and focus on the dominant growth term.
+      </p>
+
+      <div class="code tiny-code">
+T(n) = 2n + 1
+
+O(n)
+      </div>
+
+      <p>
+        Best for comparing algorithms independently of hardware.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    <b>Key idea:</b>
+    Measure time → Count operations → Build a running-time function → Simplify using Big O notation.
+  </div>
+
+</section>
+
+<!-- messure the time-->
+<section class="slide" data-title="Measuring Running Time">
+
+  <div class="topline">
+    <span class="badge">Running Time Analysis</span>
+    <span>Measure Time</span>
+  </div>
+
+  <h3>Measure Time: The most direct way to study efficiency is to measure how long a program takes to run.</h3>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Using the <code>time</code> module</h3>
+      <div class="card dark"><div class="code"><span class="kw">import</span> time
+
+start = time.time()
+answer = has_duplicate(L)
+end = time.time()
+
+print(end - start)</div></div>
+      <p>
+        <code>time.time()</code> returns the current time in seconds.
+      </p>
+
+    </div>
+
+    <div class="card green">
+
+      <h3>What does this tell us?</h3>
+
+      <ul>
+        <li>How long the program took to run.</li>
+        <li>Whether one version is faster than another.</li>
+        <li>How performance changes as input grows.</li>
+      </ul>
+
+      <div class="code tiny-code">
+0.012 sec
+0.095 sec
+0.814 sec
+      </div>
+      <h3>Why does the execution time of the same block of python differ?</h3><ul><li>The operating system is doing other work.</li><li>Other programs may use the processor.</li><li>Different computers have different hardware.</li><li>One run is noisy; average multiple runs.</li></ul>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Measuring time gives us real performance data from an actual execution.
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="Timing demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Average repeated runs</span></div>
+  <h2>Repeated timing smooths out noise.</h2>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>Simulate five timings</h3><button class="actionbtn" onclick="timingDemo()">Run 5 trials</button><div class="output" id="timingOut">Click to generate sample timings.</div></div>
+    <div class="card dark"><div class="code"><span class="kw">def</span> average_time(fn, L, trials=<span class="num">5</span>):
+    total = <span class="num">0</span>
+    <span class="kw">for</span> _ <span class="kw">in</span> range(trials):
+        start = time.time()
+        fn(L)
+        total += time.time() - start
+    <span class="kw">return</span> total / trials</div></div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-title="Matplotlib">
+  <div class="topline">
+    <span class="badge">Visualization</span>
+    <span>matplotlib.pyplot</span>
+  </div>
+
+  <h2>Plots help us see how time changes as input grows.</h2>
+
+  <div class="grid g2 grow">
+    <div class="card dark">
+      <div class="code"><span class="kw">import</span> matplotlib.pyplot <span class="kw">as</span> plt
+
+x = [<span class="num">10</span>, <span class="num">100</span>, <span class="num">1000</span>]
+y = [<span class="num">0.001</span>, <span class="num">0.01</span>, <span class="num">0.12</span>]
+
+plt.plot(x, y, marker=<span class="str">"o"</span>)
+plt.xlabel(<span class="str">"input size n"</span>)
+plt.ylabel(<span class="str">"seconds"</span>)
+plt.title(<span class="str">"Running time"</span>)
+plt.show()</div>
+    </div>
+
+    <div class="card blue matplotlib-card">
+      <h3>What to look for</h3>
+      <p>Does the curve look flat, linear, quadratic, or worse?</p>
+
+      <svg class="real-plot" viewBox="0 0 420 300">
+        <!-- grid -->
+        <line x1="70" y1="240" x2="370" y2="240" class="grid-line"></line>
+        <line x1="70" y1="180" x2="370" y2="180" class="grid-line"></line>
+        <line x1="70" y1="120" x2="370" y2="120" class="grid-line"></line>
+        <line x1="70" y1="60" x2="370" y2="60" class="grid-line"></line>
+
+        <line x1="70" y1="240" x2="70" y2="60" class="axis"></line>
+        <line x1="70" y1="240" x2="370" y2="240" class="axis"></line>
+
+        <!-- y-axis labels -->
+        <text x="25" y="245" class="tick">0.00</text>
+        <text x="25" y="185" class="tick">0.04</text>
+        <text x="25" y="125" class="tick">0.08</text>
+        <text x="25" y="65" class="tick">0.12</text>
+
+        <!-- x-axis labels -->
+        <text x="61" y="265" class="tick">10</text>
+        <text x="176" y="265" class="tick">100</text>
+        <text x="345" y="265" class="tick">1000</text>
+
+        <!-- actual line based on data -->
+        <polyline
+          points="70,238.5 190,225 370,60"
+          class="data-line">
+        </polyline>
+
+        <!-- actual data points -->
+        <circle cx="70" cy="238.5" r="7" class="data-dot"></circle>
+        <circle cx="190" cy="225" r="7" class="data-dot"></circle>
+        <circle cx="370" cy="60" r="7" class="data-dot"></circle>
+
+        <text x="150" y="292" class="axis-title">input size n</text>
+        <text x="10" y="155" class="axis-title rotate">seconds</text>
+      </svg>
+    </div>
+  </div>
+
+  <style>
+    .matplotlib-card {
+      color: #0f172a;
+    }
+
+    .matplotlib-card h3,
+    .matplotlib-card p {
+      color: #0f172a;
+    }
+
+    .real-plot {
+      width: 100%;
+      height: 300px;
+      background: rgba(255,255,255,0.6);
+      border-radius: 18px;
+      margin-top: 16px;
+    }
+
+    .axis {
+      stroke: #0f172a;
+      stroke-width: 4;
+    }
+
+    .grid-line {
+      stroke: #64748b;
+      stroke-width: 1.3;
+      stroke-dasharray: 5 6;
+      opacity: 0.85;
+    }
+
+    .data-line {
+      fill: none;
+      stroke: #dc2626;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .data-dot {
+      fill: #dc2626;
+      stroke: #ffffff;
+      stroke-width: 3;
+    }
+
+    .tick {
+      fill: #0f172a;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .axis-title {
+      fill: #0f172a;
+      font-size: 16px;
+      font-weight: 900;
+    }
+
+    .rotate {
+      transform: rotate(-90deg);
+      transform-origin: 10px 155px;
+    }
+  </style>
+</section>
+
+
+<!-- measuring time - 2-->
+<section class="slide" data-title="Why Timing Is Not Enough">
+
+  <div class="topline">
+    <span class="badge">Think Critically</span>
+    <span>Limitations of Timing</span>
+  </div>
+
+  <h2>If measuring time is so useful, why don't we stop there?</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <div class="emoji">💻</div>
+          <h3>Reason 1</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Different Computers</h3>
+          <p>
+            The same program may run much faster on a powerful computer than on an older one.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <div class="emoji">📱</div>
+          <h3>Reason 2</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Background Processes</h3>
+          <p>
+            Your operating system and other applications may affect the measured time.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <div class="emoji">📈</div>
+          <h3>Reason 3</h3>
+          <p>Click to reveal.</p>
+        </div>
+
+        <div class="back">
+          <h3>Future Growth</h3>
+          <p>
+            Measuring today's input size doesn't tell us how the algorithm behaves when n becomes very large.
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    To compare algorithms fairly, we need something independent of the computer. That leads us to <b>counting atomic operations</b>.
+  </div>
+
+  <div class="ai-note">
+    <b>🤖 AI Note</b>
+    Ask AI: "Why might the same Python program have different running times on two different computers?"
+    <span class="verify">Can you identify at least two reasons without using AI?</span>
+  </div>
+
+</section>
+
+<!-- count operations -->
+ <section class="slide" data-title="Atomic Operations">
+
+  <div class="topline">
+    <span class="badge">Running Time Analysis</span>
+    <span>Counting Operations</span>
+  </div>
+
+  <h2>Counting atomic operations.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+      <p>Instead of measuring seconds, we can count the work an algorithm performs.</p>
+      <h3>What is an Atomic Operation?</h3>
+
+      <p>
+        An atomic operation is a small step that we treat as taking a constant amount of time. <b>(Count operations, not lines of code)</b>
+      </p>
+
+      <p>We use these operations as building blocks when analyzing algorithms.</p>
+      <h3>Examples</h3>
+  <ul>
+    <li>Arithmetic operations (+, -, *, /)</li>
+    <li>Boolean comparisons (==, &lt;, &gt;)</li>
+    <li>Variable assignment</li>
+    <li>Function calls</li>
+    <li>Function returns</li>
+    <li>Branching (if, for, while)</li>
+  </ul>
+    </div>
+
+
+<div class="card green">
+
+  <h3>Count the Operations</h3>
+
+  <div class="code tiny-code">x = 5
+y = x + 2
+if x > y:
+    print(x)</div>
+  <p>How many atomic operations do you see?</p>
+  <button class="option"
+          onclick="toggleAnswer('atomicExample')">
+    Reveal Answer
+  </button>
+
+  <div class="answer" id="atomicExample">
+
+    <ul>
+      <li><code>x = 5</code> → 1 assignment</li>
+      <li><code>x + 2</code> → 1 arithmetic operation</li>
+      <li><code>y = ...</code> → 1 assignment</li>
+      <li><code>x > y</code> → 1 comparison</li>
+      <li><code>if ()</code> → 1 Branching (if)</li>
+      <li><code>print(x)</code> → 1 function call</li>
+    </ul>
+
+  </div>
+
+</div>
+
+  </div>
+</section>
+
+<section class="slide" data-title="When Does the Count Become n?">
+
+  <div class="topline">
+    <span class="badge">Running Time Analysis</span>
+    <span>Introducing n</span>
+  </div>
+
+  <h2>Some operations happen once. Others repeat based on the input size.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+      <h3>What is <code>n</code>?</h3>
+
+      <p>
+        <code>n</code> represents the size of the input.
+      </p>
+
+      <ul>
+        <li>For a list, <code>n = len(L)</code></li>
+        <li>For a string, <code>n = len(text)</code></li>
+        <li>For a file, <code>n</code> might be the number of lines</li>
+      </ul>
+
+      <div class="callout" style="color:#102332;background:#fff7e8;">
+        If the input gets bigger, <code>n</code> gets bigger.
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3>Once vs n times</h3>
+
+      <div class="code tiny-code">x = 5        <span class="cm"># happens once</span>
+
+for item in L: 
+    print(item) <span class="cm"># happens n times</span></div>
+
+      <p>
+        If <code>L</code> has 10 elements, <code>print</code> runs 10 times.
+      </p>
+
+      <p>
+        If <code>L</code> has 1,000 elements, <code>print</code> runs 1,000 times.
+      </p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Key idea: Code inside a loop is counted by how many times the loop runs.
+  </div>
+
+</section>
+
+<section class="slide" data-title="Building a Running-Time Function">
+
+  <div class="topline">
+    <span class="badge">Counting Atomic Operations</span>
+    <span>Adding repeated work</span>
+  </div>
+
+  <h2>Now let's count several operations together.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card dark">
+
+      <h3>Code with operation counts</h3>
+
+      <div class="code">
+<span class="kw">def</span> add_up(n):
+
+    total = <span class="num">0</span>    <span class="cm"># 1 assignment</span>
+    <span class="kw">for</span> i <span class="kw">in</span> range(n): <span class="cm"># loop body runs n times</span>
+        total += i <span class="cm"># 1 addition + 1 assignment</span>
+    <span class="kw">return</span> total  <span class="cm"># 1 return</span>
+      </div>
+
+    </div>
+
+    <div class="card yellow">
+
+      <h3>Step-by-step count</h3>
+
+      <ul>
+        <li><code><b>total = 0</b></code> happens once → 1 operation</li>
+        <li>The loop body runs <code>n</code> times</li>
+        <li><code><b>total += i</b></code> means:
+          <br>- add <code>i</code> to <code>total</code> → 1 operation
+          <br>- store the new value in <code>total</code> → 1 operation
+        </li>
+        <li>So the loop body does <code>2</code> operations, repeated <code>n</code> times → <code>2n</code></li>
+        <li><code><b>return total</b></code> happens once → 1 operation</li>
+      </ul>
+     <p> By counting atomic operations, we can build a
+  <b>running-time function <code>f(n)</code></b>, which tells us how the amount of work changes as the input size grows. </p>
+
+
+      <div class="code">
+Total operations f(n) = 1 + n * (1 + 1) + 1
+Total operations f(n) = 2n + 2
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="callout">
+    <b>Key idea:</b> A line inside a loop may count as many operations because it repeats. Here, the repeated work depends on <code>n</code>.
+  </div>
+
+</section>
+
+
+
+<section class="slide" data-title="Count the Operations">
+
+  <div class="topline">
+    <span class="badge">Activity</span>
+    <span>Think-Pair-Share</span>
+  </div>
+
+  <h2>Which code performs more work as n grows?</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card dark">
+      <div class="code">
+<span class="cm"># Algorithm A</span>
+for i in range(n):
+    print(i)
+      </div>
+    </div>
+
+    <div class="card dark">
+      <div class="code"><span class="cm"># Algorithm B</span>
+for i in range(n):
+    for j in range(n):
+        print(i,j)</div>
+    </div>
+
+  </div>
+
+  <div class="grid g2">
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <h3>Question</h3>
+          <p>Which performs more work? Click here to see the answer</p>
+        </div>
+
+        <div class="back">
+          <p><b>Answer: </b>Algorithm B.</p>
+          <p> The outer loop runs n times and the inner loop also runs n times.</p>
+          <div class="code"> n × n = n² -> f(n) = n² 
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3>Why do we count?</h3>
+      <p> Counting operations helps us predict performance before running the code.
+      </p><p> It also allows us to compare algorithms independently of the computer being used.
+      </p>
+    </div>
+
+  </div>
+
+
+</section>
+
+
+<section class="slide" data-title="Operation counting demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Estimate cost</span></div>
+  <h2>A loop usually multiplies the cost inside it.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> total(L):
+    s = <span class="num">0</span><span class="cm"> # 1 operation</span>
+    <span class="kw">for</span> x <span class="kw">in</span> L: <span class="cm"> # n operations</span>
+        s = s + x <span class="cm"> # 2 operations</span>
+        print(x) <span class="cm"> # 1 operation</span>
+    <span class="kw">return</span> s <span class="cm"> # 1 operation</span>
+    <span class="cm"> # f(n) = 1 + n * (2 + 1) + 1</span>
+    <span class="cm"> # f(n) = 3n + 2</span>
+    </div></div> 
+    <div class="playbox"><h3>Choose n</h3><div class="sliderrow"><label>n <input id="countN" type="range" min="1" max="30" value="5"></label><span id="countNVal">5</span></div><button class="actionbtn" onclick="countOpsDemo()">Estimate operations</button><div class="output" id="countOpsOut">Use the slider.</div></div>
+  </div>
+  
+  <div class="callout">
+    Next step: Once we have a running-time function, we simplify it using asymptotic notation (Big O).
+  </div>
+</section>
+
+<!-- Big O notations -->
+<!-- ===================================================== -->
+<!-- SLIDE 1 -->
+<!-- ===================================================== -->
+
+<section class="slide" data-title="Why Do We Need Another Notation?">
+
+  <div class="topline">
+    <span class="badge">Running-Time Functions</span>
+    <span>Motivation</span>
+  </div>
+
+  <h2>We can count operations and build a running-time function. So why aren't we done?</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="card blue">
+      <h3>Algorithm A</h3>
+
+      <div class="code">
+T(n) = 2n + 2
+      </div>
+    </div>
+
+    <div class="card green">
+      <h3>Algorithm B</h3>
+
+      <div class="code">
+T(n) = 5n + 10
+      </div>
+    </div>
+
+    <div class="card yellow">
+      <h3>Think</h3>
+
+      <p>
+        Which one is better when n becomes very large?
+      </p>
+
+      <p>
+        Does the difference between 2 and 5 really matter forever?
+      </p>
+    </div>
+
+  </div>
+
+  <div class="callout">
+   We need a way to compare growth instead of comparing exact operation counts.
+  </div>
+
+</section>
+
+
+<!-- ===================================================== -->
+<!-- SLIDE 3 -->
+<!-- ===================================================== -->
+
+<section class="slide" data-title="Asymptotic Analysis">
+
+  <div class="topline">
+    <span class="badge">New Vocabulary</span>
+    <span>Asymptotic Analysis</span>
+  </div>
+
+  <h2>Asymptotic analysis studies how a running-time function behaves as n becomes very large.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+
+      <h3>What does "Asymptotic" mean?</h3>
+
+      <p>
+        We focus on what happens when the input size keeps growing.
+      </p>
+
+      <div class="visual-list">
+        <span class="item">n = 10</span>
+        <span class="item">n = 100</span>
+        <span class="item">n = 1,000</span>
+        <span class="item">n = 1,000,000</span>
+      </div>
+
+      <p>
+        The larger n becomes, the more important growth rate becomes.
+      </p>
+
+    </div>
+
+    <div class="card green">
+
+      <h3>Three Asymptotic Notations</h3>
+
+      <ul>
+        <li><b>O(...)</b> → (Big Oh) Worst-case growth</li>
+        <li><b>Θ(...)</b> → (Big Theta) Average / Tight bound</li>
+        <li><b>Ω(...)</b> → (Big Omega) Best-case growth</li>
+      </ul>
+
+    
+
+    </div>
+
+  </div>
+
+</section>
+
+<section class="slide" data-title="Big O Omega Theta">
+  <div class="topline"><span class="badge">Vocabulary</span><span>O, Ω, Θ</span></div>
+  <h2>Three notations describe different kinds of bounds.</h2>
+  <div class="grid g3 grow">
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">⬆️</div><h3>Big O</h3><p>Click me.</p></div><div class="back"><h3>Upper bound</h3><p>It measures the <b>worst case</b> time complexity or the maximum amount of time an algorithm can possibly take to complete</p><code>
+f(n) = 32n² + 17n + 1
+<br>f(n) is O(n²) <br>
+f(n) is not O(n) or O(n log n), or O(1).
+</code></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">⬇️</div><h3>Big Omega</h3><p>Click me.</p></div><div class="back"><h3>Lower bound</h3><p>It measures the <b>best case</b> time complexity or the best amount of time an algorithm can possibly take to complete.</p>f(n) = 32n² + 17n + 1
+<br>f(n) is Ω(n²), Ω(n), Ω(1)<br>
+f(n) is not Ω(n³) 
+</code></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🎯</div><h3>Big Theta</h3><p>Click me.</p></div><div class="back"><h3>Tight bound</h3><p>Both upper and lower bound: the growth is exactly this order asymptotically <b>"on an average"</b>.</p>f(n) = 32n² + 17n + 1
+<br>f(n) is Θ(n²)<br>
+f(n) is not Θ(n³), or Θ(n), Θ(1)
+</code></div></div></div>
+  </div>
+  <div class="callout">In this course, we usually focus on <b>Big O worst-case</b> first.</div>
+</section>
+
+<!-- ===================================================== -->
+<!-- SLIDE 4 -->
+<!-- ===================================================== -->
+
+<section class="slide" data-title="Simplifying Big O">
+
+  <div class="topline">
+    <span class="badge">Big O Rules</span>
+    <span>Keep the dominant term</span>
+  </div>
+
+  <h2>To find Big O, we focus on the dominant growth term.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+
+      <h3>Rule 1: Ignore Constants</h3>
+
+      <div class="code">
+5n → O(n)
+
+100n → O(n)
+
+7 → O(1)
+      </div>
+
+    </div>
+
+    <div class="card yellow">
+
+      <h3>Rule 2: Keep the Largest Growth Term</h3>
+
+      <div class="code">
+2n + 3 → O(n)
+
+n² + 5n + 1 → O(n²)
+
+n³ + n² → O(n³)
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="callout">
+    As n becomes very large, the fastest-growing term dominates the others.
+  </div>
+
+</section>
+
+
+
+<section class="slide" data-title="Big O Simplification Rules">
+
+  <div class="topline">
+    <span class="badge">Big O</span>
+    <span>Two Simple Rules</span>
+  </div>
+
+  <h2>Finding Big O is usually easier than you expect.</h2>
+
+ 
+  <div class="activity">
+
+    <h3>Quick Check</h3>
+
+    <p>What is the Big O of:</p>
+
+    <div class="code">
+f(n) = 4n³ + 2n² + 10
+f(n) = 502
+f(n) = 5 + 100n
+    </div>
+
+    <button class="option"
+            onclick="toggleAnswer('bigORuleCheck')">
+      Reveal
+    </button>
+
+    <div class="answer" id="bigORuleCheck">
+      <div class="code">
+O(n³)
+O(1)
+O(n)
+      </div>
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- ===================================================== -->
+<!-- SLIDE 5 -->
+<!-- ===================================================== -->
+
+
+
+<section class="slide" data-title="Big O">
+
+  <div class="topline">
+    <span class="badge">Big O Notation</span>
+    <span>Worst-case growth</span>
+  </div>
+
+  <h2>Big O gives a simplified description of a running-time function.</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <h3>T(n)</h3>
+          <div class="code">
+2n + 2
+          </div>
+          <p>Click to simplify</p>
+        </div>
+
+        <div class="back">
+          <h3>Big O</h3>
+
+          <div class="code">
+O(n)
+          </div>
+
+          <p>
+            Linear growth
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <h3>T(n)</h3>
+
+          <div class="code">
+n² + 3n + 1
+          </div>
+
+          <p>Click to simplify</p>
+        </div>
+
+        <div class="back">
+          <h3>Big O</h3>
+
+          <div class="code">
+O(n²)
+          </div>
+
+          <p>
+            Quadratic growth
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="flipcard">
+      <div class="flipinner">
+
+        <div class="front">
+          <h3>T(n)</h3>
+
+          <div class="code">
+100
+          </div>
+
+          <p>Click to simplify</p>
+        </div>
+
+        <div class="back">
+          <h3>Big O</h3>
+
+          <div class="code">
+O(1)
+          </div>
+
+          <p>
+            Constant growth
+          </p>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    Big O keeps only the dominant growth behavior.
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="Simplify Big O">
+  <div class="topline"><span class="badge">Simplification rules</span><span>Dominant term</span></div>
+  <h2>Big O keeps the dominant growth term and drops constants.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Rules</h3><ul><li><code>O(10)</code> becomes <code>O(1)</code>.</li><li><code>O(3n)</code> becomes <code>O(n)</code>.</li><li><code>O(n² + 17n + 1)</code> becomes <code>O(n²)</code>.</li><li>Exponential growth dominates polynomial growth.</li></ul></div>
+    <div class="playbox"><h3>Practice</h3><button class="actionbtn" onclick="bigODemo('a')">5n + 20</button><button class="actionbtn" onclick="bigODemo('b')">2n² + 17n + 1</button><button class="actionbtn" onclick="bigODemo('c')">10</button><button class="actionbtn" onclick="bigODemo('d')">n³ + 2ⁿ</button><div class="output" id="bigOOut">Choose an expression.</div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Common Running Times">
+
+  <div class="topline">
+    <span class="badge">Big O</span>
+    <span>Complexity Ladder</span>
+  </div>
+
+  <h2>Common Running Times</h2>
+
+  <div class="grid g4 grow">
+
+    <div class="card green">
+      <h3>O(1)</h3>
+      <p><strong>Constant</strong></p>
+      <p>Same amount of work regardless of input size.</p>
+      <small>Example: Accessing an array element.</small>
+    </div>
+
+    <div class="card lime">
+      <h3>O(log n)</h3>
+      <p><strong>Logarithmic</strong></p>
+      <p>Problem size is repeatedly cut in half.</p>
+      <small>Example: Binary Search.</small>
+    </div>
+
+    <div class="card yellow">
+      <h3>O(n)</h3>
+      <p><strong>Linear</strong></p>
+      <p>Work grows directly with the number of items.</p>
+      <small>Example: Scanning a list.</small>
+    </div>
+
+    <div class="card amber">
+      <h3>O(n log n)</h3>
+      <p><strong>Linearithmic</strong></p>
+      <p>Efficient growth used by many sorting algorithms.</p>
+      <small>Example: Merge Sort.</small>
+    </div>
+
+    <div class="card orange">
+      <h3>O(n²)</h3>
+      <p><strong>Quadratic</strong></p>
+      <p>Often caused by nested loops.</p>
+      <small>Example: Comparing every pair.</small>
+    </div>
+
+    <div class="card darkorange">
+      <h3>O(n³)</h3>
+      <p><strong>Cubic</strong></p>
+      <p>Three nested loops; grows very quickly.</p>
+      <small>Example: Matrix multiplication (naive).</small>
+    </div>
+
+    <div class="card red">
+      <h3>O(2ⁿ)</h3>
+      <p><strong>Exponential</strong></p>
+      <p>Work doubles with every new input item.</p>
+      <small>Example: Generating all subsets.</small>
+    </div>
+
+    <div class="card darkred">
+      <h3>O(n!)</h3>
+      <p><strong>Factorial</strong></p>
+      <p>Tries every possible ordering.</p>
+      <small>Example: Generating permutations.</small>
+    </div>
+
+  </div>
+
+  <div class="callout">
+    <strong>Rule of Thumb:</strong>
+    O(1) → O(log n) → O(n) → O(n log n) → O(n²) → O(n³) → O(2ⁿ) → O(n!)
+    <br>
+    Better 🟢 →→→→→→→→→→ 🔴 Worse
+  </div>
+
+</section>
+
+
+<section class="slide" data-title="Common Running Times">
+  <div class="topline">
+    <span class="badge">Big O</span>
+    <span>Complexity Ladder</span>
+  </div>
+  <h3>Learn the common patterns — Click to explore</h3>
+  <h3>Better ⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶⟶ Worse </h3>
+
+  <div class="tabs">
+    <button class="active" data-complexity="constant">O(1)</button>
+    <button data-complexity="log">O(log n)</button>
+    <button data-complexity="linear">O(n)</button>
+    <button data-complexity="nlogn">O(n log n)</button>
+    <button data-complexity="quadratic">O(n²)</button>
+    <button data-complexity="exponential">O(2ⁿ)</button>
+    <button data-complexity="factorial">O(n!)</button>
+  </div>
+
+  <div class="main-card">
+    <h2 id="complexity-title">Constant Time — O(1)</h2>
+    <p id="complexity-description">
+      The amount of work stays the same no matter how large the input becomes.
+    </p>
+
+    <div class="visual-area">
+      <div>
+        <label for="inputSize">Input size n:</label>
+        <input type="range" id="inputSize" min="1" max="20" value="8">
+        <span id="nValue">8</span>
+      </div>
+
+      <div class="bars">
+        <div class="bar-row">
+          <span>Work</span>
+          <div class="bar-track">
+            <div id="workBar" class="bar-fill"></div>
+          </div>
+          <strong id="workValue">1 step</strong>
+        </div>
+      </div>
+
+      <div id="dots" class="dots"></div>
+    </div>
+
+    <pre id="complexity-code"><code>x = L[0]      # first element
+
+y = a + b     # arithmetic operation</code></pre>
+  </div>
+
+</section>
+
+<style>
+  .complexity-slide {
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 48px 72px;
+    color: #f7f4e8;
+    font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at 0% 20%, rgba(0, 188, 170, 0.25), transparent 35%),
+      radial-gradient(circle at 100% 20%, rgba(130, 31, 126, 0.25), transparent 35%),
+      linear-gradient(135deg, #061f26, #101827 45%, #24132f);
+  }
+
+  .complexity-slide .tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    color: #dce9ec;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    font-size: 14px;
+  }
+
+  .complexity-slide .tag span {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #ff6b6b;
+  }
+
+  .complexity-slide .topic {
+    float: right;
+    color: #aeb7c5;
+    font-size: 13px;
+    letter-spacing: 2px;
+    font-weight: 700;
+  }
+
+  .complexity-slide h1 {
+    margin: 28px 0 22px;
+    font-size: clamp(42px, 5vw, 76px);
+    line-height: 1;
+    letter-spacing: -2px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 24px;
+  }
+
+  .tabs button {
+    border: 0;
+    border-radius: 999px;
+    padding: 14px 24px;
+    background: rgba(255,255,255,0.12);
+    color: #e8f0f2;
+    font-weight: 900;
+    cursor: pointer;
+    transition: 0.2s ease;
+  }
+
+  .tabs button:hover,
+  .tabs button.active {
+    background: #ffd166;
+    color: #111827;
+    transform: translateY(-2px);
+  }
+
+  .main-card {
+    border: 2px solid rgba(58, 160, 180, 0.35);
+    background: rgba(10, 18, 30, 0.82);
+    border-radius: 28px;
+    padding: 28px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.25);
+  }
+
+  .main-card h2 {
+    margin: 0 0 18px;
+    font-size: 32px;
+  }
+
+  .main-card p {
+    color: #e6edf2;
+    font-size: 22px;
+    margin-bottom: 24px;
+  }
+
+  .visual-area {
+    background: rgba(255,255,255,0.04);
+    border-radius: 22px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+
+  .visual-area label {
+    font-weight: 800;
+    margin-right: 12px;
+  }
+
+  #inputSize {
+    width: 260px;
+    accent-color: #ffd166;
+  }
+
+  #nValue {
+    display: inline-block;
+    margin-left: 10px;
+    font-weight: 900;
+    color: #ffd166;
+  }
+
+  .bars {
+    margin-top: 22px;
+  }
+
+  .bar-row {
+    display: grid;
+    grid-template-columns: 80px 1fr 120px;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .bar-track {
+    height: 24px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.12);
+    overflow: hidden;
+  }
+
+  .bar-fill {
+    height: 100%;
+    width: 5%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #3ddbd9, #ff5caa, #ffd166);
+    transition: width 0.35s ease;
+  }
+
+  .dots {
+    margin-top: 24px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dot {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: #3ddbd9;
+    opacity: 0.9;
+  }
+  .lastdot {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: #e01414;
+    opacity: 0.9;
+  }
+
+  pre {
+    margin: 0;
+    padding: 28px;
+    border-radius: 22px;
+    background: #070d14;
+    color: #e5e7eb;
+    font-size: 22px;
+    line-height: 1.65;
+    overflow-x: auto;
+  }
+
+  .rule-card {
+    margin-top: 0;
+    padding: 28px 34px;
+    border-left: 8px solid #ffd166;
+    border-radius: 0 24px 24px 0;
+    background: rgba(255,255,255,0.08);
+    color: #dcecf2;
+    font-size: 24px;
+  }
+
+  .rule-card p {
+    margin: 8px 0;
+  }
+</style>
+
+<script>
+  const examples = {
+    constant: {
+      title: "Constant Time — O(1)",
+      description: "The amount of work stays the same no matter how large the input becomes.",
+      code: `x = L[0]      # first element
+y = a + b     # arithmetic operation`,
+      calc: n => 1
+    },
+    log: {
+      title: "Logarithmic Time — O(log n)",
+      description: "The work grows slowly because the input is cut down again and again.",
+      code: `while n > 1:
+    n = n // 2     # binary search pattern`,
+      calc: n => Math.ceil(Math.log2(n))
+    },
+    linear: {
+      title: "Linear Time — O(n)",
+      description: "The work grows directly with the size of the input.",
+      code: `for item in L:
+    print(item)   # visit each item once`,
+      calc: n => n
+    },
+    nlogn: {
+      title: "Linearithmic Time — O(n log n)",
+      description: "Common in efficient sorting algorithms that repeatedly split and combine data.",
+      code: `sorted(L)
+      # merge_sort(L) (split the list, sort each half, then merge results)`,
+      calc: n => Math.ceil(n * Math.log2(n))
+    },
+    quadratic: {
+      title: "Quadratic Time — O(n²)",
+      description: "The work grows quickly, often because of nested loops.",
+      code: `for i in L:
+    for j in L:
+        compare(i, j)`,
+      calc: n => n * n
+    },
+    exponential: {
+      title: "Exponential Time — O(2ⁿ)",
+      description: "The work doubles with each extra input item. This becomes expensive very fast.",
+      code: `# try every possible subset, Example {A, B} = {}, {A}, {B}, {A, B}`,
+      calc: n => Math.pow(2, n)
+    },
+    factorial: {
+      title: "Factorial Time — O(n!)",
+      description: "The work tries every possible ordering. This becomes unusable even for small n.",
+      code: `# try every possible arrangement, Example ABC = {ABC, ACB, BAC, BCA, CAB, CBA}`,
+      calc: n => factorial(n)
+    }
+  };
+
+  const title = document.getElementById("complexity-title");
+  const description = document.getElementById("complexity-description");
+  const code = document.getElementById("complexity-code");
+  const input = document.getElementById("inputSize");
+  const nValue = document.getElementById("nValue");
+  const workBar = document.getElementById("workBar");
+  const workValue = document.getElementById("workValue");
+  const dots = document.getElementById("dots");
+  const buttons = document.querySelectorAll(".tabs button");
+
+  let current = "constant";
+
+  function factorial(n) {
+    let result = 1;
+    for (let i = 2; i <= n; i++) result *= i;
+    return result;
+  }
+
+  function updateSlide() {
+    const n = Number(input.value);
+    const data = examples[current];
+    const work = data.calc(n);
+    const cappedWork = Math.min(work, 200);
+
+    title.textContent = data.title;
+    description.textContent = data.description;
+    code.textContent = data.code;
+    nValue.textContent = n;
+
+    workValue.textContent = work.toLocaleString() + " step" + (work === 1 ? "" : "s");
+    workBar.style.width = Math.min(100, Math.max(5, cappedWork / 2)) + "%";
+
+    dots.innerHTML = "";
+    for (let i = 0; i < Math.min(cappedWork, 336); i++) {
+      const dot = document.createElement("div");
+      dot.className = "dot";
+      dots.appendChild(dot);
+    }
+  }
+
+  buttons.forEach(button => {
+    button.addEventListener("click", () => {
+      buttons.forEach(b => b.classList.remove("active"));
+      button.classList.add("active");
+      current = button.dataset.complexity;
+      updateSlide();
+    });
+  });
+
+  input.addEventListener("input", updateSlide);
+  updateSlide();
+</script>
+
+
+<section class="slide" data-title="Compare Big-O growth">
+  <div class="topline">
+    <span class="badge">Visualization</span>
+    <span>Compare Big-O growth</span>
+  </div>
+
+  <h2>Compare running times as input grows</h2>
+
+  <div class="card interactive-plot-card grow">
+    <div class="plot-controls">
+      <div class="checkboxes">
+        <label><input type="checkbox" value="constant" checked> O(1)</label>
+        <label><input type="checkbox" value="log" checked> O(log n)</label>
+        <label><input type="checkbox" value="linear" checked> O(n)</label>
+        <label><input type="checkbox" value="nlogn" checked> O(n log n)</label>
+        <label><input type="checkbox" value="quadratic" checked> O(n²)</label>
+        <label><input type="checkbox" value="exponential"> O(2ⁿ)</label>
+        <label><input type="checkbox" value="factorial"> O(n!)</label>
+      </div>
+
+      <label class="slider-label">
+        Max n:
+        <input id="maxN" type="range" min="1" max="50" value="50">
+        <span id="maxNValue">50</span>
+      </label>
+    </div>
+
+    <svg id="growthPlot" viewBox="0 0 950 460" class="growth-plot">
+      <g id="gridLines"></g>
+      <g id="plotLines"></g>
+      <g id="legend"></g>
+
+      <line x1="95" y1="350" x2="780" y2="350" class="axis"></line>
+      <line x1="95" y1="350" x2="95" y2="55" class="axis"></line>
+
+      <text x="390" y="415" class="axis-title">input size n</text>
+      <text x="28" y="225" class="axis-title rotate">time / work</text>
+    </svg>
+
+    <div id="complexitySummary" class="complexity-summary"></div>
+  </div>
+
+  <style>
+    .interactive-plot-card {
+      background: #e6f7fb;
+      color: #0f172a;
+      border-radius: 28px;
+      padding: 26px;
+    }
+
+    .plot-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+    }
+
+    .checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-weight: 900;
+    }
+
+    .checkboxes label {
+      padding: 8px 12px;
+      background: white;
+      border: 2px solid #cbd5e1;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+
+    .checkboxes input {
+      margin-right: 6px;
+      transform: scale(1.15);
+    }
+
+    .slider-label {
+      font-weight: 900;
+      font-size: 1.1rem;
+      white-space: nowrap;
+    }
+
+    #maxN {
+      width: 180px;
+      accent-color: #0d6efd;
+      margin-left: 10px;
+    }
+
+    #maxNValue {
+      color: #f5b700;
+      font-weight: 900;
+      margin-left: 10px;
+      font-size: 1.3rem;
+    }
+
+    .growth-plot {
+      width: 100%;
+      height: 460px;
+      background: rgba(255,255,255,0.45);
+      border-radius: 22px;
+    }
+
+    .axis {
+      stroke: #0f172a;
+      stroke-width: 4;
+    }
+
+    .grid-line {
+      stroke: #94a3b8;
+      stroke-width: 1.2;
+      stroke-dasharray: 5 6;
+      opacity: 0.9;
+    }
+
+    .tick-label {
+      fill: #0f172a;
+      font-size: 16px;
+      font-weight: 800;
+    }
+
+    .axis-title {
+      fill: #0f172a;
+      font-size: 19px;
+      font-weight: 900;
+    }
+
+    .rotate {
+      transform: rotate(-90deg);
+      transform-origin: 28px 225px;
+    }
+
+    .growth-line {
+      fill: none;
+      stroke-width: 5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .growth-dot {
+      stroke: white;
+      stroke-width: 3;
+    }
+
+    .legend-label {
+      fill: #0f172a;
+      font-size: 15px;
+      font-weight: 900;
+    }
+
+    .complexity-summary {
+      margin-top: 14px;
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 8px;
+      background: rgba(255,255,255,0.7);
+      border-radius: 18px;
+      padding: 12px;
+      text-align: center;
+      font-weight: 800;
+      color: #0f172a;
+    }
+
+    .summary-item {
+      border-right: 1px dashed #94a3b8;
+      padding: 4px 6px;
+      font-size: 0.9rem;
+    }
+
+    .summary-item:last-child {
+      border-right: none;
+    }
+
+    .summary-item strong {
+      display: block;
+      font-size: 1rem;
+      margin-bottom: 4px;
+    }
+  </style>
+
+  <script>
+    const maxN = document.getElementById("maxN");
+    const maxNValue = document.getElementById("maxNValue");
+    const plotLines = document.getElementById("plotLines");
+    const gridLines = document.getElementById("gridLines");
+    const legend = document.getElementById("legend");
+    const checkboxes = document.querySelectorAll(".checkboxes input");
+    const complexitySummary = document.getElementById("complexitySummary");
+
+    function factorial(n) {
+      let result = 1;
+      for (let i = 2; i <= n; i++) result *= i;
+      return result;
+    }
+
+    const growthRules = {
+      constant: {
+        label: "O(1)",
+        color: "#16a34a",
+        note: "constant",
+        calc: n => 1
+      },
+      log: {
+        label: "O(log n)",
+        color: "#22c55e",
+        note: "very slow",
+        calc: n => Math.log2(n)
+      },
+      linear: {
+        label: "O(n)",
+        color: "#2563eb",
+        note: "linear",
+        calc: n => n
+      },
+      nlogn: {
+        label: "O(n log n)",
+        color: "#f97316",
+        note: "faster than linear",
+        calc: n => n * Math.log2(n)
+      },
+      quadratic: {
+        label: "O(n²)",
+        color: "#dc2626",
+        note: "grows quickly",
+        calc: n => n * n
+      },
+      exponential: {
+        label: "O(2ⁿ)",
+        color: "#9333ea",
+        note: "explodes",
+        calc: n => Math.pow(2, n)
+      },
+      factorial: {
+        label: "O(n!)",
+        color: "#7f1d1d",
+        note: "worst growth",
+        calc: n => factorial(n)
+      }
+    };
+
+    function updatePlot() {
+      const max = Number(maxN.value);
+      maxNValue.textContent = max;
+
+      const selected = [...checkboxes]
+        .filter(box => box.checked)
+        .map(box => box.value);
+
+      const left = 95;
+      const bottom = 350;
+      const width = 685;
+      const height = 295;
+
+      const xValues = [1, 5, 10, 20, 40, 60, 80, max]
+        .filter((value, index, arr) => value <= max && arr.indexOf(value) === index);
+
+      /*
+        Fixed visible scale: values above 500 are clipped at the top.
+        This makes O(n), O(n log n), and O(n²) easier to compare,
+        while showing that O(2^n) and O(n!) explode very quickly.
+      */
+      const yMax = 1000;
+
+      gridLines.innerHTML = "";
+      plotLines.innerHTML = "";
+      legend.innerHTML = "";
+
+      for (let i = 0; i <= 10; i++) {
+        const yValue = i * 100;
+        const y = bottom - (yValue / yMax) * height;
+
+        gridLines.innerHTML += `
+          <line x1="${left}" y1="${y}" x2="${left + width}" y2="${y}" class="grid-line"></line>
+          <text x="${left - 52}" y="${y + 5}" class="tick-label">${yValue}</text>
+        `;
+      }
+
+      for (let i = 0; i <= 5; i++) {
+        const xValue = Math.round((max / 5) * i);
+        const x = left + (xValue / max) * width;
+
+        gridLines.innerHTML += `
+          <line x1="${x}" y1="${bottom}" x2="${x}" y2="${bottom - height}" class="grid-line"></line>
+          <text x="${x - 8}" y="${bottom + 30}" class="tick-label">${xValue}</text>
+        `;
+      }
+
+      selected.forEach((key, index) => {
+        const rule = growthRules[key];
+
+        const points = xValues.map(n => {
+          const rawY = rule.calc(n);
+          const clippedY = Math.min(rawY, yMax);
+          const px = left + (n / max) * width;
+          const py = bottom - (clippedY / yMax) * height;
+          return { px, py };
+        });
+
+        const polyline = document.createElementNS("http://www.w3.org/2000/svg", "polyline");
+        polyline.setAttribute("points", points.map(p => `${p.px},${p.py}`).join(" "));
+        polyline.setAttribute("class", "growth-line");
+        polyline.setAttribute("stroke", rule.color);
+        plotLines.appendChild(polyline);
+
+        points.forEach(p => {
+          const dot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          dot.setAttribute("cx", p.px);
+          dot.setAttribute("cy", p.py);
+          dot.setAttribute("r", 5.5);
+          dot.setAttribute("fill", rule.color);
+          dot.setAttribute("class", "growth-dot");
+          plotLines.appendChild(dot);
+        });
+
+        const legendX = 805;
+        const legendY = 90 + index * 30;
+
+        legend.innerHTML += `
+          <circle cx="${legendX}" cy="${legendY - 5}" r="6.5" fill="${rule.color}"></circle>
+          <text x="${legendX + 16}" y="${legendY}" class="legend-label">${rule.label}</text>
+        `;
+      });
+
+      complexitySummary.innerHTML = Object.values(growthRules).map(rule => `
+        <div class="summary-item">
+          <strong style="color:${rule.color}">${rule.label}</strong>
+          ${rule.note}
+        </div>
+      `).join("");
+    }
+
+    checkboxes.forEach(box => box.addEventListener("change", updatePlot));
+    maxN.addEventListener("input", updatePlot);
+
+    updatePlot();
+  </script>
+</section>
+
+<section class="slide" data-title="Complexity quiz 1">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 3</span></div>
+  <h2>What is the Big O of this code?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> print_all(L):
+    <span class="kw">for</span> item <span class="kw">in</span> L:
+        print(item)</div></div>
+    <div class="card quiz" data-answer="B"><button class="option" data-choice="A">A) O(1)</button><button class="option" data-choice="B">B) O(n)</button><button class="option" data-choice="C">C) O(n²)</button><button class="option" data-choice="D">D) O(2ⁿ)</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Complexity quiz 2">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 4</span></div>
+  <h2>What is the Big O of this code?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> has_pair(L):
+    <span class="kw">for</span> i <span class="kw">in</span> range(len(L)):
+        <span class="kw">for</span> j <span class="kw">in</span> range(len(L)):
+            <span class="kw">if</span> L[i] == L[j]:
+                ...</div></div>
+    <div class="card quiz" data-answer="C"><button class="option" data-choice="A">A) O(1)</button><button class="option" data-choice="B">B) O(n)</button><button class="option" data-choice="C">C) O(n²)</button><button class="option" data-choice="D">D) O(log n)</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 3 Built-ins">
+  <div class="topline"><span class="badge">Part 3</span><span>Built-in collection costs</span></div>
+  <h1>Data structures change the cost.</h1>
+  <p class="lead">Lists, dictionaries, and sets support different operations with different running times.</p>
+</section>
+
+
+<section class="slide" data-title="List shifting demo">
+  <div class="topline"><span class="badge">Mini demo</span><span>Why middle operations are slow</span></div>
+  <h2>List operations (pop, insert, del)</h2>
+  <h3>Removing/Adding from the middle makes later items move.</h3>
+  <div class="grid g2 grow">
+    <div class="playbox"><h3>List before <code>L.pop(2)</code></h3><div class="visual-list" id="shiftList"><span class="item">A</span><span class="item">B</span><span class="item active">C</span><span class="item">D</span><span class="item">E</span><span class="item">F</span></div><button class="actionbtn" onclick="shiftDemo()">pop index 2</button><button class="actionbtn ghostbtn" onclick="resetShiftDemo()">Reset</button><div class="output" id="shiftOut">Items after index 2 will shift.</div></div>
+    <div class="card coral"><h3>Cost idea</h3><p><code> <br>L.pop(i), <br>L.insert(i, newitem), and <br> del L[i]</code> <br>costs about <code>n - i</code> because the list must close the gap.</p><p>Worst case: popping near the front costs O(n).</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="List membership">
+  <div class="topline"><span class="badge">Membership testing</span><span>List</span></div>
+  <h2>List operations - Checking <br>membership ( if x in L) </h2>
+  <div class="grid g2 grow">
+    <div class="card yellow">
+      <p>The <code>in</code> operator evaluates to <code>True</code> if the element exists in the list, and <code>False</code> otherwise.</p>
+      <p>Checking membership in a list has an <code>O(n)</code> time complexity because Python checks elements one by one from start to finish. </p>
+      <h3>Analogy</h3><p><b>List:</b> students standing in a line. You may need to check many names.</p>
+      <!--<p><b>Set/dict:</b> students have assigned seats based on a hash. Lookup is much faster on average.</p> --></div>
+    <div class="playbox"> 
+       <div class="code tiny-code">
+students = {<span class="str">"john", "alice", "adam", "cynthia"</span>} 
+print(if <span class="str">"cynthia"</span> in students) <span class="cm"># True O(n)</span> </div>
+      <h3>Estimate membership checks</h3><div class="sliderrow"><label>n <input id="memberN" type="range" min="10" max="1000" value="100"></label><span id="memberNVal">100</span></div><button class="actionbtn" onclick="membershipDemo()">Compare</button><div class="output" id="memberOut">Choose n.</div></div>
+    
+  </div>
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: “Why is set membership usually faster than list membership?” <span class="verify">Then explain hashing in your own words without copying.</span></div>
+</section>
+
+<section class="slide" data-title="List operations">
+  <div class="topline">
+    <span class="badge">List costs</span>
+    <span>n = len(L)</span>
+  </div>
+
+  <h2>List Operations</h2>
+
+  <div class="card grow">
+    <p>Click each operation to reveal its worst-case cost and reason.</p>
+
+    <table class="mini-table interactive-cost-table">
+      <tr>
+        <th>Operation</th>
+        <th>Syntax</th>
+        <th>Worst-case cost + reason</th>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Index access</td>
+        <td><code>L[i]</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(1)</strong> — Jump directly to position.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Index assignment</td>
+        <td><code>L[i] = x</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(1)</strong> — Replace one position.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Append</td>
+        <td><code>L.append(x)</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(1)</strong> — Add at end.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Pop end</td>
+        <td><code>L.pop()</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(1)</strong> — Remove last item.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Pop / insert / delete middle</td>
+        <td><code>L.pop(i)</code>, <code>insert</code>, <code>del</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(n)</strong> — Items may shift.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Membership</td>
+        <td><code>x in L</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(n)</strong> — May scan all items.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Slice</td>
+        <td><code>L[a:b]</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(b-a)</strong>, worst <strong>O(n)</strong> — Copies items.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Concatenate</td>
+        <td><code>L1 + L2</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(n1+n2)</strong> — Copies both lists.</td>
+      </tr>
+
+      <tr onclick="revealCost(this)">
+        <td>Sort</td>
+        <td><code>L.sort()</code></td>
+        <td class="hidden-cost reveal-cell"><strong>O(n log n)</strong> — Efficient comparison sorting.</td>
+      </tr>
+    </table>
+  </div>
+
+  <style>
+    .interactive-cost-table {
+      table-layout: fixed;
+      width: 100%;
+    }
+
+    .interactive-cost-table th:nth-child(1),
+    .interactive-cost-table td:nth-child(1) {
+      width: 28%;
+    }
+
+    .interactive-cost-table th:nth-child(2),
+    .interactive-cost-table td:nth-child(2) {
+      width: 25%;
+    }
+
+    .interactive-cost-table th:nth-child(3),
+    .interactive-cost-table td:nth-child(3) {
+      width: 47%;
+      text-align: center;
+    }
+
+    .interactive-cost-table tr:not(:first-child) {
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .interactive-cost-table tr:not(:first-child):hover {
+      background: rgba(255,255,255,0.05);
+    }
+
+    .hidden-cost {
+      color: transparent;
+      user-select: none;
+      transition: all 0.25s ease;
+    }
+
+    .reveal-cell {
+      position: relative;
+      text-align: center;
+      min-width: 280px;
+    }
+
+    .reveal-cell::after {
+      content: "👁 Click to reveal";
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      white-space: nowrap;
+      color: #b91c1c;
+      font-weight: 800;
+      font-size: 0.95em;
+    }
+
+    tr.revealed .hidden-cost {
+      color: #166534;
+      font-weight: 700;
+    }
+
+    tr.revealed .reveal-cell::after {
+      content: "";
+    }
+
+    tr.revealed td:nth-child(3) {
+      background: rgba(34,197,94,0.18);
+      border-radius: 8px;
+    }
+
+    .interactive-cost-table td,
+    .interactive-cost-table th {
+      vertical-align: middle;
+    }
+  </style>
+
+  <script>
+    function revealCost(row) {
+      row.classList.toggle("revealed");
+    }
+  </script>
+</section>
+
+
+<section class="slide" data-title="Dict and set operations">
+  <div class="topline"><span class="badge">Dictionary + set costs</span><span>Hash-based lookup</span></div>
+  <h2>Set and Dict operations </h2>
+  <div class="grid g2 grow">
+    <div class="card yellow">
+      <p>Python dictionaries <code>dict</code> and sets <code>set</code> are implemented using hash tables, which allows them to perform lookup, insertion, and deletion operations in average <code>O(1)</code> constant time</p>
+      <h3>Analogy</h3><p><b>Set/dict:</b> students have assigned seats based on a hash. Lookup is much faster on average.</p></div>
+    <div class="card blue"> 
+      <h3>Dictionary</h3><p>Maps keys to values.</p><div class="code tiny-code">grade = {<span class="str">"Mia"</span>: <span class="num">95</span>, <span class="str">"Anna"</span>: <span class="num">98</span>}
+<span class="str">
+"Anna"</span> in grade <span class="cm"># average O(1)</span>
+grade[<span class="str">"Ada"</span>] = <span class = "num">98</span> <span class="cm"># average O(1)</span>
+del grade[<span class="str">"Anna"</span>] <span class="cm"># average O(1)</span>
+</div>
+    <h3>Set</h3><p>Stores unique keys only.</p><div class="code tiny-code">my_set = {<span class="str">"a"</span>, <span class="str">"b"</span>, <span class="str">"c"</span>}
+<span class="str">"c"</span> in seen       <span class="cm"># average O(1)</span>
+my_set.add(<span class="str">"d"</span>)     <span class="cm"># average O(1)</span>
+my_set.remove(<span class="str">"a"</span>)      <span class="cm"># average O(1)</span>
+</div>
+    </div> 
+  </div>
+</section>
+
+
+<section class="slide" data-title="any">
+  <div class="topline"><span class="badge">Built-in function</span><span>any()</span></div>
+  <h2><code>any()</code> returns True if at least one item is truthy.</h2>
+  <div class="grid g3 grow"> 
+    <div class="card blue">
+      <p>Falsy values include <code>0, None, False,</code> and empty sequences (e.g., <code>"", []</code>).Everything else is considered truthy</p></div>
+    
+    <div class="card dark"><div class="code">any([<span class="num">0</span>, <span class="kw">False</span>])       <span class="cm"># False</span>
+any([<span class="num">0</span>, <span class="kw">False</span>, <span class="num">5</span>])    <span class="cm"># True</span>
+any([])                 <span class="cm"># False</span></div></div>
+    <div class="playbox"><h3>Toggle values</h3><button class="actionbtn" onclick="toggleAny(0)">0</button><button class="actionbtn" onclick="toggleAny(1)">False</button><button class="actionbtn" onclick="toggleAny(2)">5</button><button class="actionbtn ghostbtn" onclick="resetAny()">Reset</button><div class="visual-list" id="anyList"></div><div class="output" id="anyOut">any([0, False]) → False</div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 4 Duplicates">
+  <div class="topline"><span class="badge">Part 4</span><span>Same behavior, different costs</span></div>
+  <h1>Different algorithms can solve the same problem.</h1>
+  <p class="lead">The duplicate-detection problem shows why testing and running time analysis belong together.</p>
+</section>
+
+<section class="slide" data-title="Duplicate problem">
+  <div class="topline"><span class="badge">Problem</span><span>contains duplicate?</span></div>
+  <h2>Goal: return True if a list contains any duplicate.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Behavior examples</h3><div class="code tiny-code">has_duplicate([<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>])  <span class="cm"># False</span>
+has_duplicate([<span class="num">1</span>, <span class="num">2</span>, <span class="num">1</span>])  <span class="cm"># True</span>
+has_duplicate([])         <span class="cm"># False</span></div></div>
+    <div class="activity"><h3>Partner prompt</h3><p class="lead">Before writing code, list five tests for this behavior. Include edge cases.</p><div class="chips"><span class="chip">empty</span><span class="chip">one item</span><span class="chip">duplicate at end</span><span class="chip">all same</span><span class="chip">mixed types?</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Duplicate algorithms">
+  <div class="topline"><span class="badge">Algorithms</span><span>Four designs</span></div>
+  <h2>Same behavior, different running times.</h2>
+  <div class="tabs" data-tabgroup="dups"><button class="active" data-tab="pairs">All pairs</button><button data-tab="half">Avoid repeats</button><button data-tab="sort">Sort first</button><button data-tab="set">Use set</button></div>
+  <div class="grid g2 grow">
+  <div class="card dark grow">
+    <div class="tabpane active" data-pane="pairs"><h3>Compare every pair</h3><div class="code tiny-code"><span class="kw">for</span> i <span class="kw">in</span> range(n):
+    <span class="kw">for</span> j <span class="kw">in</span> range(n):
+        <span class="kw">if</span> i != j <span class="kw">and</span> L[i] == L[j]:
+            <span class="kw">return</span> <span class="kw">True</span></div><p>O(n²), with duplicate comparisons.</p></div>
+    <div class="tabpane" data-pane="half"><h3>Avoid comparing pairs twice</h3><div class="code tiny-code"><span class="kw">for</span> i <span class="kw">in</span> range(n):
+    <span class="kw">for</span> j <span class="kw">in</span> range(i):
+        <span class="kw">if</span> L[i] == L[j]:
+            <span class="kw">return</span> <span class="kw">True</span></div><p>Still O(n²), but less redundant work.</p></div>
+    <div class="tabpane" data-pane="sort"><h3>Sort, then check neighbors</h3><div class="code tiny-code">S = sorted(L)
+<span class="kw">for</span> i <span class="kw">in</span> range(<span class="num">1</span>, len(S)):
+    <span class="kw">if</span> S[i] == S[i-<span class="num">1</span>]:
+        <span class="kw">return</span> <span class="kw">True</span></div><p>O(n log n) because sorting dominates.</p></div>
+    <div class="tabpane" data-pane="set"><h3>Use set size</h3><div class="code tiny-code"><span class="kw">return</span> len(set(L)) != len(L)</div><p>Average O(n) because set construction visits each item once.</p></div>
+  </div>
+  <div class="card green"><h3>Takeaway</h3><p>Improving code often means eliminating unnecessary or redundant work.</p><p>Choosing the right data structure can change the whole growth rate.</p></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Duplicates quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 5</span></div>
+  <h2>Which duplicate approach is usually fastest for large lists?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Assume the list elements can be put in a set.</p></div>
+    <div class="card quiz" data-answer="D"><button class="option" data-choice="A">A) Compare every pair</button><button class="option" data-choice="B">B) Compare every pair twice</button><button class="option" data-choice="C">C) Sort first, then check adjacent items</button><button class="option" data-choice="D">D) Compare <code>len(set(L))</code> to <code>len(L)</code></button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Bring it together">
+  <div class="topline"><span class="badge">Bring it together</span><span>Professional workflow</span></div>
+  <h2>A professional workflow checks both behavior and growth.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>For correctness</h3><ul><li>Write tests before or while coding.</li><li>Include normal cases and edge cases.</li><li>Test public behavior.</li><li>Use failures as feedback.</li></ul></div>
+    <div class="card yellow"><h3>For efficiency</h3><ul><li>Identify input size <code>n</code>.</li><li>Count repeated atomic operations.</li><li>Simplify to Big O.</li><li>Use timing and plots to observe trends.</li></ul></div>
+  </div>
+</section>
+
+<section class="slide" data-title="AI checkpoint">
+  <div class="topline"><span class="badge">AI Checkpoint</span><span>Analysis habits</span></div>
+  <h2>Ask AI for practice and critique, then verify.</h2>
+  <div class="grid g2 grow">
+    <div class="card coral"><h3>❌ Less helpful prompt</h3><div class="code">What is the Big O for this code? Just give me the answer.</div><p>This can skip the reasoning you need to learn.</p></div>
+    <div class="card green"><h3>✅ More helpful prompt</h3><div class="code">Here is my Big O analysis.
+Can you check my reasoning step by step?
+Point out where my operation count is wrong,
+but do not rewrite the final answer first.</div></div>
+  </div>
+  <div class="callout">Verification question: Can you identify the input size, the repeated work, and the dominant term yourself?</div>
+</section>
+
+
+<section class="slide" data-title="Review quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 6</span></div>
+  <h2>Which statement is best?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Pick the most complete professional habit.</p></div>
+    <div class="card quiz" data-answer="D"><button class="option" data-choice="A">A) If the code runs, it is correct.</button><button class="option" data-choice="B">B) If the code is correct for small inputs, efficiency does not matter.</button><button class="option" data-choice="C">C) Big O replaces the need for tests.</button><button class="option" data-choice="D">D) Tests check behavior; Big O describes growth as input size increases.</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Wrap up">
+  <div class="topline"><span class="badge">Wrap-up</span><span>Exit ticket</span></div>
+  <h2>Three questions before you leave.</h2>
+  <div class="grid g3 grow">
+    <div class="card yellow"><div class="emoji">1️⃣</div><h3>Testing</h3><p>What is one edge case you should test for a duplicate-detection function?</p></div>
+    <div class="card green"><div class="emoji">2️⃣</div><h3>Big O</h3><p>Why do we drop constants and smaller terms?</p></div>
+    <div class="card coral"><div class="emoji">3️⃣</div><h3>Data structures</h3><p>Why can a set improve membership testing compared with a list?</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px"><b>AI Reflection:</b> What is one way AI can help you create better tests without giving away the implementation?</div>
+</section>
+
+</div>
+<div class="nav"><button id="prev">← Prev</button><button id="next">Next →</button><div class="bar"><div class="fill" id="fill"></div></div><div class="counter" id="counter"></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let idx=0;
+const fill=document.getElementById('fill'), counter=document.getElementById('counter');
+function show(i){idx=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,n)=>s.classList.toggle('active',n===idx));fill.style.width=((idx+1)/slides.length*100)+'%';counter.textContent=(idx+1)+' / '+slides.length;document.title=(slides[idx].dataset.title||'Testing & Running Time')+' — Interactive Week 3';}
+document.getElementById('next').onclick=()=>show(idx+1);document.getElementById('prev').onclick=()=>show(idx-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(idx+1)} if(e.key==='ArrowLeft'||e.key==='PageUp'){show(idx-1)} if(e.key.toLowerCase()==='f'){document.documentElement.requestFullscreen?.()} if(e.key.toLowerCase()==='r'){resetAll()}});
+function resetAll(){document.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong'));document.querySelectorAll('.feedback').forEach(f=>f.textContent='');document.querySelectorAll('.answer').forEach(a=>a.classList.remove('visible'));resetBinary();resetShiftDemo();resetAny();}
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.option').forEach(btn=>{btn.addEventListener('click',()=>{const ans=q.dataset.answer; q.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong')); if(btn.dataset.choice===ans){btn.classList.add('correct'); q.querySelector('.feedback').textContent='Correct! Nice reasoning.';} else {btn.classList.add('wrong'); const c=[...q.querySelectorAll('.option')].find(b=>b.dataset.choice===ans); if(c)c.classList.add('correct'); q.querySelector('.feedback').textContent='Not quite — trace the behavior and growth carefully.';}})})});
+document.querySelectorAll('.flipcard').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flipped')));
+document.querySelectorAll('.tabs').forEach(t=>{t.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{t.querySelectorAll('button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');const container=t.nextElementSibling;container.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.dataset.pane===btn.dataset.tab));}))});
+function toggleAnswer(id){document.getElementById(id)?.classList.toggle('visible')}
+function assertDemo(n){const out=document.getElementById('assertOut'); if(n===1)out.innerHTML='assert add(2,3) == 5<br><span class="green">Passes. Program continues.</span>'; if(n===2)out.innerHTML='assert add(-1,1) == 0<br><span class="green">Passes. Program continues.</span>'; if(n===3)out.innerHTML='assert add(2,2) == 5<br><span class="hot">Fails: AssertionError.</span>';}
+function tddDemo(step){const out=document.getElementById('tddOut'), code=document.getElementById('tddCode'); if(step==='red'){out.innerHTML='<span class="hot">Red:</span> the test fails because the function does not exist yet.'; code.innerHTML='<span class="kw">def</span> test_even():\n    assert is_even(<span class="num">4</span>) == <span class="kw">True</span>\n    assert is_even(<span class="num">5</span>) == <span class="kw">False</span>';} if(step==='green'){out.innerHTML='<span class="green">Green:</span> write just enough code to pass.'; code.innerHTML='<span class="kw">def</span> is_even(n):\n    <span class="kw">return</span> n % <span class="num">2</span> == <span class="num">0</span>';} if(step==='refactor'){out.innerHTML='<span class="purple">Refactor:</span> clean names, remove duplication, keep tests passing.'; code.innerHTML='<span class="kw">def</span> is_even(number):\n    <span class="str">"""Return True when number is divisible by 2."""</span>\n    <span class="kw">return</span> number % <span class="num">2</span> == <span class="num">0</span>';}}
+function countOpsDemo(){const n=+document.getElementById('countN').value;document.getElementById('countNVal').textContent=n;const estimate=1+n*3+1;document.getElementById('countOpsOut').innerHTML='Approximate cost: 1 setup + n·3 loop work + 1 return = <span class="sun">'+estimate+'</span><br>Growth: <span class="green">O(n)</span>';}
+document.getElementById('countN')?.addEventListener('input',()=>{document.getElementById('countNVal').textContent=document.getElementById('countN').value});
+function bigODemo(x){const out=document.getElementById('bigOOut');const map={a:'5n + 20 → <span class="sun">O(n)</span><br>Drop constant multiplier and lower constant term.',b:'2n² + 17n + 1 → <span class="sun">O(n²)</span><br>n² dominates n and 1.',c:'10 → <span class="sun">O(1)</span><br>Constant work does not grow with n.',d:'n³ + 2ⁿ → <span class="sun">O(2ⁿ)</span><br>Exponential growth dominates polynomial growth.'};out.innerHTML=map[x];}
+function updateGrowth(){const n=+document.getElementById('growthN').value;document.getElementById('growthNVal').textContent=n;const rows=[['O(1)',1,'constant'],['O(log n)',Math.log2(n),'log₂ n'],['O(n)',n,'n'],['O(n log n)',n*Math.log2(n),'n log n'],['O(n²)',n*n,'n²'],['O(2ⁿ)',Math.pow(2,Math.min(n,16)),'2ⁿ']];const max=Math.max(...rows.map(r=>r[1]));document.getElementById('growthBars').innerHTML=rows.map(r=>{let w=Math.max(3,Math.min(100,(r[1]/max)*100));let val=r[1]>100000?'huge':Math.round(r[1]).toLocaleString();return '<div class="growthrow"><div>'+r[0]+'</div><div class="growthbar"><span style="width:'+w+'%"></span></div><div>'+val+'</div></div>'}).join('');}
+document.getElementById('growthN')?.addEventListener('input',updateGrowth);
+let bLow=0,bHigh=15,bStep=0;const bVals=[1,2,3,5,7,8,9,10,11,12,13,14,15,16,17,18], target=13;
+function renderBinary(){const box=document.getElementById('binaryList'); if(!box)return; box.innerHTML=bVals.map((v,i)=>'<span class="item '+(i<bLow||i>bHigh?'':'active')+'">'+v+'</span>').join('');}
+function resetBinary(){bLow=0;bHigh=15;bStep=0;renderBinary();const out=document.getElementById('binaryOut');if(out)out.textContent='Target = 13. Click next.';}
+function binaryStep(){if(bLow>bHigh){document.getElementById('binaryOut').textContent='Not found.';return;}const mid=Math.floor((bLow+bHigh)/2), val=bVals[mid];bStep++;if(val===target){document.getElementById('binaryOut').innerHTML='Step '+bStep+': mid value '+val+' equals target. Found at index '+mid+'!';bLow=mid;bHigh=mid;} else if(val<target){document.getElementById('binaryOut').innerHTML='Step '+bStep+': '+val+' is too small. Search right half.';bLow=mid+1;} else {document.getElementById('binaryOut').innerHTML='Step '+bStep+': '+val+' is too large. Search left half.';bHigh=mid-1;}renderBinary();}
+function nestedDemo(){const n=+document.getElementById('nestedN').value;document.getElementById('nestedNVal').textContent=n;document.getElementById('nestedOut').innerHTML='n × n = '+n+' × '+n+' = <span class="sun">'+(n*n)+'</span> pairs<br>Growth: <span class="green">O(n²)</span>';}
+document.getElementById('nestedN')?.addEventListener('input',()=>{document.getElementById('nestedNVal').textContent=document.getElementById('nestedN').value});
+function shiftDemo(){const box=document.getElementById('shiftList');box.innerHTML='<span class="item">A</span><span class="item">B</span><span class="item active">D</span><span class="item active">E</span><span class="item active">F</span>';document.getElementById('shiftOut').innerHTML='Removed C. D, E, and F shifted left: about n-i moves.';}
+function resetShiftDemo(){const box=document.getElementById('shiftList');if(box)box.innerHTML='<span class="item">A</span><span class="item">B</span><span class="item active">C</span><span class="item">D</span><span class="item">E</span><span class="item">F</span>';const out=document.getElementById('shiftOut');if(out)out.textContent='Items after index 2 will shift.';}
+function membershipDemo(){const n=+document.getElementById('memberN').value;document.getElementById('memberNVal').textContent=n;document.getElementById('memberOut').innerHTML='Worst-case list membership: about <span class="sun">'+n+'</span> checks = O(n)';}
+document.getElementById('memberN')?.addEventListener('input',()=>{document.getElementById('memberNVal').textContent=document.getElementById('memberN').value});
+let anyVals=[0,false];function renderAny(){const list=document.getElementById('anyList');if(!list)return;list.innerHTML=anyVals.map(v=>'<span class="item '+(v?'active':'')+'">'+v+'</span>').join('');document.getElementById('anyOut').innerHTML='any(['+anyVals.join(', ')+']) → <span class="sun">'+(anyVals.some(Boolean)?'True':'False')+'</span>';}
+function toggleAny(i){const options=[0,false,5];if(i<anyVals.length){anyVals.splice(i,1)}else{anyVals.push(options[i])}renderAny();}
+function resetAny(){anyVals=[0,false];renderAny();}
+function dupDemo(kind){const n=+document.getElementById('dupN').value;document.getElementById('dupNVal').textContent=n;let msg='';if(kind==='pairs')msg='All pairs: about n² = <span class="sun">'+(n*n).toLocaleString()+'</span> comparisons → O(n²)';if(kind==='sort')msg='Sort first: about n log₂n = <span class="sun">'+Math.round(n*Math.log2(n)).toLocaleString()+'</span> major work → O(n log n)';if(kind==='set')msg='Use set: about n = <span class="sun">'+n.toLocaleString()+'</span> insertions → average O(n)';document.getElementById('dupOut').innerHTML=msg;}
+document.getElementById('dupN')?.addEventListener('input',()=>{document.getElementById('dupNVal').textContent=document.getElementById('dupN').value});
+function timingDemo(){const vals=[0.011,0.014,0.010,0.017,0.012].map(x=>x+(Math.random()-.5)*0.004);const avg=vals.reduce((a,b)=>a+b,0)/vals.length;document.getElementById('timingOut').innerHTML='Trials: '+vals.map(v=>v.toFixed(4)+'s').join(', ')+'<br>Average: <span class="sun">'+avg.toFixed(4)+'s</span>';}
+resetBinary();resetAny();updateGrowth();show(0);
+</script>
+</body>
+</html>

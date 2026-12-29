@@ -1,0 +1,2930 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Week 6 · Search and Sort — Interactive HTML Slides</title>
+<style>
+
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,104px);line-height:.92;margin:0 0 18px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{font-size:clamp(32px,3.8vw,56px);line-height:1.02;margin:0 0 16px;font-weight:950;letter-spacing:-.04em;text-wrap:balance}
+h3{font-size:26px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}
+p, li{font-size:19px;line-height:1.42}
+.lead{font-size:25px;line-height:1.35;color:#d7edf3;max-width:980px}
+.small{font-size:15px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}.cyan{color:var(--cyan)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}
+.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:18px;line-height:1.4}.card ul,.card ol{margin:12px 0 0;padding-left:1.2em}.card .emoji{font-size:52px;margin-bottom:10px}
+.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:14px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:18px;font-size:17px;line-height:1.45;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}
+.tiny-code{font-size:15px;line-height:1.35}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:14px;padding:0 24px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}
+.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}
+.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:76px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option,.option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:15px 16px;font-size:18px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover,.option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:18px;font-weight:900}
+.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}
+.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:24px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}
+.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}
+.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:20px 22px;border-radius:0 22px 22px 0;font-size:22px;color:#e8fbff}
+.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.ai-note{position:absolute;top:96px;right:64px;width:350px;background:#eefcff;color:#0f2230;border-left:8px solid var(--teal);border-radius:18px;padding:15px 16px;box-shadow:var(--shadow);font-size:15px;line-height:1.35;z-index:6}.ai-note b{display:block;font-size:17px;margin-bottom:6px;color:#082b35}.ai-note code{background:#d9f8ff;color:#071421;border-radius:6px;padding:1px 4px}.ai-note .verify{display:block;margin-top:8px;font-weight:900;color:#0f5d66}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:900px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.playbox{border-radius:24px;padding:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow)}.playbox h3{color:#fff}
+.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(9, 114, 116, 0.441);color:#ef0808;border:1px solid rgba(255,255,255,.18)}.output{font-size:22px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:72px}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}
+.compact-card{padding:22px 24px;border-radius:24px}
+.mini-table{width:100%;border-collapse:collapse;font-size:17px;border-radius:18px;overflow:hidden}.mini-table th,.mini-table td{padding:12px 14px;border-bottom:1px solid rgba(16,35,50,.13);text-align:left}.mini-table th{background:#102436;color:#dffaff}.card.dark .mini-table th{background:#24364a}.card.dark .mini-table td{color:#f8fbff;border-bottom:1px solid rgba(255,255,255,.1)}
+.stackviz{display:flex;flex-direction:column-reverse;gap:10px;align-items:center;justify-content:flex-end;min-height:270px;padding:14px 0}.stackbox{width:min(320px,100%);border-radius:18px;padding:13px 16px;font-weight:900;text-align:center;box-shadow:0 12px 22px rgba(0,0,0,.18)}.qviz{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:end}.qbox{border-radius:18px;padding:13px 14px;background:#fff;color:#102332;font-weight:900;text-align:center;box-shadow:0 12px 22px rgba(0,0,0,.14)}
+.listnode{display:inline-flex;align-items:center;background:#fff;color:#112331;border-radius:16px;overflow:hidden;box-shadow:0 12px 22px rgba(0,0,0,.12);font-weight:900}.listnode span{padding:12px 16px}.listnode .data{background:#dfffe9}.listnode .link{background:#e9fbff;border-left:1px solid rgba(0,0,0,.08)}
+.dlist{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.dblnode{display:grid;grid-template-columns:1fr 1fr 1fr;border-radius:16px;overflow:hidden;box-shadow:0 12px 22px rgba(0,0,0,.12);font-weight:900;background:#fff;color:#112331}.dblnode span{padding:12px 14px}.dblnode .prev,.dblnode .next{background:#e9fbff}.dblnode .data{background:#dfffe9}
+.compare{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.compare .card{min-height:100%}
+@media(max-width:900px){
+  .slide{padding:56px 24px 80px;overflow:auto}
+  .g2,.g3,.g4,.compare{grid-template-columns:1fr}
+  .row{display:grid}
+  h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}
+  .nav{height:58px;padding:0 12px}.counter{min-width:52px}.ai-note{position:static;width:auto;margin-top:14px}
+}
+
+
+.range-visual{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  align-items:center;
+  justify-content:center;
+  min-height:210px;
+  padding:14px;
+  border-radius:18px;
+  background:rgba(255,255,255,.06);
+}
+.range-seg{
+  min-width:72px;
+  height:64px;
+  border-radius:14px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  background:#24364a;
+  color:#fff;
+  font-weight:900;
+  box-shadow:0 12px 18px rgba(0,0,0,.16);
+  position:relative;
+}
+.range-seg .sub{font-size:12px;color:#a8c5d0;font-weight:800}
+.range-seg.active{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421}
+.range-seg.active .sub{color:#16323c}
+.range-seg.dim{opacity:.28;filter:grayscale(1)}
+.range-seg.mid{outline:3px solid var(--yellow);transform:scale(1.03)}
+.range-seg.low{box-shadow:0 0 0 3px rgba(115,226,167,.35)}
+.range-seg.high{box-shadow:0 0 0 3px rgba(255,111,97,.35)}
+
+.guess-controls,.ordered-controls{
+  display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px;
+}
+
+.bin-window,.ordered-list{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:center;
+  min-height:110px;
+  padding:14px;
+  border-radius:18px;
+  background:rgba(255,255,255,.06);
+}
+
+.array-cell{
+  min-width:58px;
+  height:52px;
+  border-radius:12px;
+  background:#fff;
+  color:#112331;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  font-weight:950;
+  box-shadow:0 10px 18px rgba(0,0,0,.14);
+  position:relative;
+  padding:0 8px;
+}
+.array-cell small{
+  position:absolute;
+  top:-16px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:11px;
+  color:var(--green);
+  font-weight:900;
+  white-space:nowrap;
+}
+.array-cell.dim{opacity:.22;filter:grayscale(1)}
+.array-cell.low{outline:3px solid rgba(115,226,167,.75)}
+.array-cell.high{outline:3px solid rgba(255,111,97,.75)}
+.array-cell.mid{outline:3px solid var(--yellow);transform:scale(1.03)}
+.array-cell.sorted-prefix{background:#e7ffe9}
+.array-cell.sorted-suffix{background:#dfffe9}
+.array-cell.active{background:linear-gradient(90deg,var(--teal),var(--yellow));color:#071421}
+
+.stackviz{
+  display:flex;
+  flex-direction:column-reverse;
+  gap:10px;
+  align-items:stretch;
+  min-height:260px;
+}
+.frame{
+  border-radius:16px;
+  background:#24364a;
+  color:#fff;
+  padding:12px 14px;
+  font-weight:900;
+  box-shadow:0 10px 18px rgba(0,0,0,.16);
+}
+.frame.current{background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421}
+.frame.done{background:#e7ffe9;color:#112331}
+.frame small{display:block;font-size:12px;color:inherit;opacity:.75;font-weight:800}
+
+.sort-viz{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  justify-content:center;
+  min-height:150px;
+  padding:14px;
+  border-radius:18px;
+  background:rgba(255,255,255,.06);
+}
+.sort-box{
+  min-width:50px;
+  height:54px;
+  border-radius:12px;
+  background:#fff;
+  color:#112331;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:950;
+  box-shadow:0 10px 18px rgba(0,0,0,.14);
+  position:relative;
+}
+.sort-box .tag{
+  position:absolute;
+  top:-16px;
+  left:50%;
+  transform:translateX(-50%);
+  font-size:11px;
+  font-weight:900;
+  color:var(--green);
+  white-space:nowrap;
+}
+.sort-box.sorted{
+  background:#dfffe9;
+}
+.sort-box.active{
+  outline:3px solid var(--yellow);
+  transform:scale(1.03);
+}
+.sort-box.max{
+  outline:3px solid var(--coral);
+}
+.sort-box.min{
+  outline:3px solid var(--teal);
+}
+.sort-box.pivot{
+  outline:3px solid var(--yellow);
+}
+.sort-box.done{
+  background:linear-gradient(90deg,var(--teal),var(--yellow));
+  color:#071421;
+}
+
+.tabbtn{
+  border:0;
+  border-radius:999px;
+  padding:11px 16px;
+  background:rgba(5, 179, 218, 0.66);
+  color:#055263;
+  font-weight:900;
+  cursor:pointer;
+}
+.tabbtn.active{
+  background:var(--yellow);
+  color:#111;
+}
+.tabpane{display:none}
+.tabpane.active{display:block}
+
+.ordered-list .array-cell{min-width:54px}
+.coin-complexity-note{
+  margin-top:12px;
+  padding:14px 16px;
+  border-left:6px solid var(--yellow);
+  border-radius:14px;
+  background:rgba(255,255,255,.08);
+  font-size:15px;
+  line-height:1.28;
+}
+.footnote{
+  font-size:13px;color:var(--muted);margin-top:10px;line-height:1.3
+}
+
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 6</span><span>Search and Sort</span></div>
+  <div class="spark">🔎</div>
+  <h1>Search and Sort</h1>
+  <p class="lead">Binary search, invariants, and the quadratic sorting algorithms.</p>
+  <div class="chips"><span class="chip">binary search</span><span class="chip">ordered list</span><span class="chip">bubble sort</span><span class="chip">selection sort</span><span class="chip">insertion sort</span><span class="chip">cocktail sort</span></div>
+</section>
+
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Overview</span><span>Week 6 roadmap</span></div>
+  <h2>By the end of this module, you should be able to search faster and sort more carefully.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><h3>Vocabulary</h3><p><b>binary search</b>, <b>prune-and-search</b>, and <b>invariant</b>.</p></div>
+    <div class="card yellow"><h3>Search</h3><p>Analyze and implement binary search, including tail recursion and iteration.</p></div>
+    <div class="card blue"><h3>Ordered list ADT</h3><p>Keep data sorted while still supporting insertion and lookup.</p></div>
+    <div class="card coral"><h3>Bubble / Selection / Insertion</h3><p>Explain the three basic quadratic sorting algorithms.</p></div>
+    <div class="card purple"><h3>Adaptive ideas</h3><p>See how some sorting algorithms can improve on specific inputs.</p></div>
+    <div class="card"><h3>Python sorting</h3><p>Understand why <code>sort()</code> and <code>sorted()</code> are more powerful than a quadratic sort.</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px">The big theme is the same throughout: use structure to reduce unnecessary work.</div>
+</section>
+
+
+<section class="slide" data-title="Guessing game">
+  <div class="topline"><span class="badge">Chapter 11</span><span>Binary search intuition</span></div>
+  <h2>Imagine guessing a number in the range 1 to 100.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>The game</h3>
+      <p>One person picks a secret number. The other person guesses and hears:</p>
+      <ul>
+        <li><b>Too high!</b></li>
+        <li><b>Too low!</b></li>
+        <li><b>You got it!</b></li>
+      </ul>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Binary search uses the same idea: each answer removes half of the remaining possibilities.
+      </div>
+      <div class="chips" style="margin-top:14px;">
+        <span class="chip">guess</span>
+        <span class="chip">halve the range</span>
+        <span class="chip">repeat</span>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>What does the search space look like?</h3>
+      <div class="range-visual" id="guessRange"></div>
+      <div class="guess-controls">
+        <button class="actionbtn" onclick="guessRangeStep('low')">Too Low</button>
+        <button class="actionbtn" onclick="guessRangeStep('high')">Too High</button>
+        <button class="actionbtn ghostbtn" onclick="guessRangeReset()">Reset</button>
+      </div>
+      <div id="guessOutput" class="output">Start in the middle and keep cutting the range in half.</div>
+    </div>
+  </div>
+</section>
+
+<!-- binary search-->
+ <!-- ===================================================== -->
+<!-- BINARY SEARCH SLIDE 1: WHAT IT IS + INTERACTIVE DEMO -->
+<!-- ===================================================== -->
+
+<section class="slide bs-slide" data-title="Binary Search Intro">
+  <div class="topline">
+    <span class="badge">Chapter 11</span>
+    <span>BINARY SEARCH</span>
+  </div>
+
+  <h2 class="bs-title">Binary search cuts the search space in half each time.</h2>
+
+  <div class="grid g2 bs-grid">
+    <div class="card blue bs-left">
+      <h3>What is binary search?</h3>
+      <p>
+        Binary search works on a <b>sorted</b> list. It compares the target with the middle
+        item, then keeps only the half that could still contain the target.
+      </p>
+      <p>
+        This is a <b>prune-and-search</b> idea: throw away the impossible half, then repeat.
+      </p>
+
+      <div class="callout bs-callout">
+        The key invariant is simple: if the target exists, it must stay inside the current search interval.
+      </div>
+
+      <h3 class="compact-heading">Why it is fast</h3>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Step</th>
+          <th>Search space</th>
+        </tr>
+        <tr><td>Start</td><td>n</td></tr>
+        <tr><td>After 1 step</td><td>n/2</td></tr>
+        <tr><td>After 2 steps</td><td>n/4</td></tr>
+        <tr><td>After 3 steps</td><td>n/8</td></tr>
+      </table>
+
+      <p style="margin-top:12px;">
+        After enough halving, the search space becomes size 1. That is why binary search runs in
+        <b>O(log n)</b>.
+      </p>
+    </div>
+
+    <div class="card dark bs-right">
+      <h3>Interactive binary search</h3>
+      <p class="sim-subtitle">Choose a target and step through the search.</p>
+
+      <div class="bs-controls">
+        <select id="bsTarget" class="queue-input" onchange="bsReset()">
+          <option value="7">7</option>
+          <option value="18">18</option>
+          <option value="34" selected>34</option>
+          <option value="37">37</option>
+          <option value="53">53</option>
+          <option value="99">99</option>
+        </select>
+        <button class="actionbtn" onclick="bsNext()">Next step</button>
+        <button class="actionbtn ghostbtn" onclick="bsReset()">Reset</button>
+      </div>
+
+      <div class="bs-visual-wrap">
+        <div class="bs-track-labels">
+          <span>LOW</span>
+          <span>MID</span>
+          <span>HIGH</span>
+        </div>
+        <div id="bsTrack" class="bs-track"></div>
+      </div>
+
+      <div id="bsOut" class="output bs-output">
+        Press <b>Next step</b> to start searching.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bs-slide{overflow:hidden;}
+    .bs-title{
+      font-size: clamp(28px, 4.6vw, 48px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+    .bs-grid{gap:16px; align-items:stretch;}
+    .bs-left,.bs-right{padding:16px 18px;}
+    .bs-left p,.bs-right p{font-size:16px; line-height:1.3; margin:8px 0;}
+    .compact-heading{margin-top:14px; margin-bottom:8px; font-size:18px;}
+    .compact-table{font-size:14px; line-height:1.15;}
+    .compact-table th,.compact-table td{padding:9px 10px;}
+    .bs-idea{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      margin:16px 0 10px; padding:12px 14px; border-radius:18px;
+      background:rgba(255,255,255,.10);
+    }
+    .bs-pill{
+      border-radius:999px; padding:10px 16px;
+      background:linear-gradient(90deg,#24d4c7,#ffd166);
+      color:#071421; font-weight:950; font-size:18px;
+      box-shadow:0 12px 20px rgba(0,0,0,.18);
+    }
+    .bs-pill.small{
+      font-size:14px; background:rgba(255,255,255,.10);
+      color:#dffaff; border:1px solid rgba(255,255,255,.14);
+    }
+    .bs-arrow{color:#ffd166; font-weight:900; font-size:16px; letter-spacing:.05em;}
+    .bs-callout{
+      margin-top:12px; color:#102332; background:#fff7d0;
+      font-size:15px; line-height:1.28;
+    }
+    .sim-subtitle{margin-bottom:10px; font-size:16px; color:#08bfed;}
+    .bs-controls{
+      display:flex; flex-wrap:wrap; gap:10px; align-items:center; margin-bottom:10px;
+    }
+    .bs-visual-wrap{
+      padding:10px 10px 6px; border-radius:18px; background:rgba(255,255,255,.06);
+    }
+    .bs-track-labels{
+      display:flex; justify-content:space-between; margin:0 8px 8px;
+      font-size:12px; font-weight:900; letter-spacing:.08em; color:#71e4c2;
+    }
+    .bs-track{
+      display:flex; align-items:flex-end; gap:8px; overflow-x:auto;
+      padding:6px 6px 10px; min-height:140px; scrollbar-width:thin;
+    }
+    .bs-box{
+      min-width:56px; height:46px; border-radius:12px;
+      display:flex; align-items:center; justify-content:center;
+      color:#071421; font-size:18px; font-weight:900;
+      flex:0 0 auto; position:relative; transition:.2s;
+    }
+    .bs-box .tag{
+      position:absolute; top:-18px; left:50%; transform:translateX(-50%);
+      font-size:11px; font-weight:900; white-space:nowrap; color:#71e4c2;
+    }
+    .bs-box.dim{opacity:.22; transform:translateY(8px); filter:grayscale(1);}
+    .bs-box.mid{
+      outline:3px solid #ffd166; transform:scale(1.04);
+      box-shadow:0 0 0 3px rgba(255,209,102,.15);
+    }
+    .bs-box.low{box-shadow:0 0 0 3px rgba(113,228,194,.28);}
+    .bs-box.high{box-shadow:0 0 0 3px rgba(113,228,194,.18) inset;}
+    .bs-output{margin-top:10px; min-height:64px; font-size:17px; padding:14px 16px;}
+    @media (max-width:1100px){
+      .bs-slide{overflow:auto;}
+      .bs-grid{grid-template-columns:1fr;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const values = [3, 6, 7, 11, 18, 25, 30, 34, 40, 53];
+      let low = 0;
+      let high = values.length - 1;
+      let target = 34;
+      let done = false;
+
+      function getTarget() {
+        const el = document.getElementById("bsTarget");
+        return el ? Number(el.value) : 34;
+      }
+
+      function render() {
+        const track = document.getElementById("bsTrack");
+        const out = document.getElementById("bsOut");
+        if (!track || !out) return;
+
+        track.innerHTML = "";
+        const mid = low <= high ? Math.floor((low + high) / 2) : -1;
+
+        values.forEach((v, i) => {
+          const box = document.createElement("div");
+          box.className = "bs-box";
+          box.style.background = ["#22d3ee","#8bc34a","#ffd54f","#ff8a65","#ba68c8","#4db6ac","#f06292","#90caf9","#ffd166","#73e2a7"][i % 10];
+          box.textContent = v;
+
+          if (i < low || i > high) box.classList.add("dim");
+          if (i === low) box.classList.add("low");
+          if (i === high) box.classList.add("high");
+          if (i === mid) {
+            box.classList.add("mid");
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "MID";
+            box.appendChild(tag);
+          }
+          if (i === low) {
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "LOW";
+            box.appendChild(tag);
+          }
+          if (i === high) {
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "HIGH";
+            box.appendChild(tag);
+          }
+
+          track.appendChild(box);
+        });
+
+        if (done) return;
+
+        if (low > high) {
+          out.innerHTML = `<b>Target not found.</b><br>The search interval became empty.`;
+          done = true;
+          return;
+        }
+
+        const midVal = values[mid];
+        out.innerHTML = `<b>Current interval:</b> [${low}, ${high}]<br>
+                         Middle value is <span class="yellow">${midVal}</span>.`;
+      }
+
+      window.bsReset = function () {
+        target = getTarget();
+        low = 0;
+        high = values.length - 1;
+        done = false;
+        render();
+        const out = document.getElementById("bsOut");
+        if (out) {
+          out.innerHTML = `Searching for <b>${target}</b>.<br>Press <b>Next step</b> to begin.`;
+        }
+      };
+
+      window.bsNext = function () {
+        if (done) return;
+
+        target = getTarget();
+
+        if (low > high) {
+          done = true;
+          render();
+          return;
+        }
+
+        const mid = Math.floor((low + high) / 2);
+        const midVal = values[mid];
+        const out = document.getElementById("bsOut");
+        if (!out) return;
+
+        if (midVal === target) {
+          out.innerHTML = `<b>Found it!</b><br>${target} is at index ${mid}.`;
+          done = true;
+          render();
+          return;
+        }
+
+        if (target < midVal) {
+          out.innerHTML = `<b>${target} &lt; ${midVal}</b><br>Discard the RIGHT half and search left.`;
+          high = mid - 1;
+        } else {
+          out.innerHTML = `<b>${target} &gt; ${midVal}</b><br>Discard the LEFT half and search right.`;
+          low = mid + 1;
+        }
+
+        render();
+
+        if (low > high) {
+          const out2 = document.getElementById("bsOut");
+          if (out2) out2.innerHTML += `<br><br><b>Target not found.</b>`;
+          done = true;
+        }
+      };
+
+      render();
+      window.bsReset();
+    })();
+  </script>
+</section>
+
+<!-- ===================================================== -->
+<!-- BINARY SEARCH SLIDE 2: RECURSIVE CODE + CALL STACK -->
+<!-- ===================================================== -->
+
+<section class="slide bs-rec-slide" data-title="Binary Search Recursive">
+  <div class="topline">
+    <span class="badge">Chapter 11</span>
+    <span>RECURSIVE BINARY SEARCH</span>
+  </div>
+
+  <h2 class="bs-rec-title">Recursive binary search keeps one smaller problem.</h2>
+
+  <div class="grid g2 bs-rec-grid">
+    <div class="card dark bs-rec-left">
+      <h3>Recursive code</h3>
+      <div class="code tiny-code bs-code">
+def binary_search(arr, target, low, high):
+    if low &gt; high:
+        return -1
+
+    mid = (low + high) // 2
+
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] &gt; target:
+        return binary_search(arr, target, low, mid - 1)
+    else:
+        return binary_search(arr, target, mid + 1, high)
+      </div>
+
+      <div class="chips" style="margin-top:12px;">
+        <span class="chip">base case</span>
+        <span class="chip">recursive case</span>
+        <span class="chip">O(log n)</span>
+      </div>
+
+      <div class="callout bs-rec-callout" style="margin-top:12px;color:#102332;background:#fff7d0;">
+        The recursive call is the last thing the function does, so binary search is also a good example of <b>tail recursion</b>.
+      </div>
+    </div>
+
+    <div class="card blue bs-rec-right">
+      <h3>Step through the call stack</h3>
+      <p class="sim-subtitle">See the list, then watch the recursive calls build.</p>
+
+      <div class="bs-controls">
+        <select id="bsRecTarget" class="queue-input" onchange="bsRecReset()">
+          <option value="7">7</option>
+          <option value="18">18</option>
+          <option value="34" selected>34</option>
+          <option value="37">37</option>
+          <option value="53">53</option>
+          <option value="99">99</option>
+        </select>
+        <button class="actionbtn" onclick="bsRecNext()">Next frame</button>
+        <button class="actionbtn ghostbtn" onclick="bsRecReset()">Reset</button>
+      </div>
+
+      <div class="bs-list-wrap">
+        <div class="bs-stack-title">List reference</div>
+        <div id="bsList" class="bs-list"></div>
+      </div>
+
+      <div class="bs-stack-wrap" style="margin-top:12px;">
+        <div class="bs-stack-title">Current recursive frames</div>
+        <div id="bsStack" class="bs-stack"></div>
+      </div>
+
+      <div id="bsRecOut" class="output bs-output">
+        Press <b>Next frame</b> to show the first call.
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bs-rec-slide{overflow:hidden;}
+    .bs-rec-title{
+      font-size: clamp(38px, 4.6vw, 46px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+    .bs-rec-grid{gap:16px; align-items:stretch;}
+    .bs-rec-left,.bs-rec-right{padding:16px 18px;}
+    .bs-rec-left p,.bs-rec-right p{font-size:16px; line-height:1.3; margin:8px 0;}
+    .bs-code{
+      font-size:14px;
+      line-height:1.35;
+      max-height:330px;
+      overflow:auto;
+    }
+    .bs-rec-callout{
+      font-size:15px;
+      line-height:1.28;
+    }
+    .sim-subtitle{
+      margin-bottom:10px;
+      font-size:16px;
+      color:#102332;
+    }
+    .bs-controls{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      align-items:center;
+      margin-bottom:10px;
+    }
+
+    .bs-list-wrap,
+    .bs-stack-wrap{
+      padding:12px;
+      border-radius:18px;
+      background:rgba(255,255,255,.06);
+    }
+
+    .bs-stack-title{
+      font-size:12px;
+      font-weight:900;
+      letter-spacing:.08em;
+      color:#071421;
+      margin-bottom:8px;
+      text-transform:uppercase;
+    }
+
+    .bs-list{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:flex-start;
+      min-height:64px;
+    }
+
+    .bs-cell{
+      min-width:48px;
+      height:44px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#071421;
+      font-size:18px;
+      font-weight:900;
+      position:relative;
+      flex:0 0 auto;
+      transition:.2s;
+    }
+
+    .bs-cell .idx{
+      position:absolute;
+      bottom:-18px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+      font-weight:900;
+      color:#102332;
+      opacity:.9;
+    }
+
+    .bs-cell.dim{
+      opacity:.22;
+      transform:translateY(6px);
+      filter:grayscale(1);
+    }
+
+    .bs-cell.low{
+      box-shadow:0 0 0 3px rgba(113,228,194,.35);
+    }
+
+    .bs-cell.high{
+      box-shadow:0 0 0 3px rgba(113,228,194,.20) inset;
+    }
+
+    .bs-cell.mid{
+      outline:3px solid #ffd166;
+      transform:scale(1.04);
+      box-shadow:0 0 0 3px rgba(255,209,102,.15);
+    }
+
+    .bs-marker{
+      position:absolute;
+      top:-20px;
+      left:50%;
+      transform:translateX(-50%);
+      font-size:11px;
+      font-weight:900;
+      color:#071421;
+      white-space:nowrap;
+    }
+
+    .bs-stack{
+      display:grid;
+      gap:10px;
+      min-height:200px;
+    }
+
+    .bs-frame{
+      border-radius:16px;
+      padding:12px 14px;
+      background:#24364a;
+      border:1px solid rgba(255,255,255,.10);
+      color:#fff;
+      transition:.2s;
+    }
+
+    .bs-frame.active{
+      background:linear-gradient(90deg,#24d4c7,#ffd166);
+      color:#071421;
+      transform:translateX(6px);
+      box-shadow:0 12px 18px rgba(0,0,0,.16);
+    }
+
+    .bs-frame b{display:block; font-size:17px; margin-bottom:3px;}
+    .bs-frame small{display:block; opacity:.9; font-size:13px; line-height:1.25;}
+
+    .bs-output{
+      margin-top:10px;
+      min-height:64px;
+      font-size:17px;
+      padding:14px 16px;
+    }
+
+    @media (max-width:1100px){
+      .bs-rec-slide{overflow:auto;}
+      .bs-rec-grid{grid-template-columns:1fr;}
+    }
+  </style>
+
+  <script>
+    (function () {
+      const values = [3, 6, 7, 11, 18, 25, 30, 34, 40, 53];
+      let frames = [];
+      let idx = 0;
+      let done = false;
+
+      function buildFrames(target) {
+        const out = [];
+        let low = 0, high = values.length - 1, depth = 0;
+
+        while (true) {
+          if (low > high) {
+            out.push({
+              depth,
+              low, high, mid: null, value: null,
+              msg: `low > high, so the target is not in the list.`
+            });
+            break;
+          }
+
+          const mid = Math.floor((low + high) / 2);
+          const midVal = values[mid];
+          out.push({
+            depth,
+            low, high, mid, value: midVal,
+            msg: `Call ${depth + 1}: search [${low}, ${high}]`
+          });
+
+          if (midVal === target) break;
+          if (target < midVal) high = mid - 1;
+          else low = mid + 1;
+          depth++;
+        }
+
+        return out;
+      }
+
+      function render() {
+        const stack = document.getElementById("bsStack");
+        const list = document.getElementById("bsList");
+        const out = document.getElementById("bsRecOut");
+        if (!stack || !list || !out) return;
+
+        const target = Number(document.getElementById("bsRecTarget").value);
+        const f = frames[Math.min(idx, frames.length - 1)];
+        const low = f ? f.low : 0;
+        const high = f ? f.high : values.length - 1;
+        const mid = f && f.mid !== null ? f.mid : Math.floor((low + high) / 2);
+
+        // Render the list reference
+        list.innerHTML = "";
+        values.forEach((v, i) => {
+          const cell = document.createElement("div");
+          cell.className = "bs-cell";
+          cell.style.background = ["#22d3ee","#8bc34a","#ffd54f","#ff8a65","#ba68c8","#4db6ac","#f06292","#90caf9","#ffd166","#73e2a7"][i % 10];
+          cell.textContent = v;
+
+          const idxTag = document.createElement("div");
+          idxTag.className = "idx";
+          idxTag.textContent = i;
+          cell.appendChild(idxTag);
+
+          if (i < low || i > high) cell.classList.add("dim");
+          if (i === low) {
+            cell.classList.add("low");
+            const marker = document.createElement("div");
+            marker.className = "bs-marker";
+            marker.textContent = "LOW";
+            cell.appendChild(marker);
+          }
+          if (i === high) {
+            cell.classList.add("high");
+            const marker = document.createElement("div");
+            marker.className = "bs-marker";
+            marker.textContent = "HIGH";
+            cell.appendChild(marker);
+          }
+          if (i === mid && low <= high) {
+            cell.classList.add("mid");
+            const marker = document.createElement("div");
+            marker.className = "bs-marker";
+            marker.textContent = "MID";
+            cell.appendChild(marker);
+          }
+
+          list.appendChild(cell);
+        });
+
+        // Render the recursive frames
+        stack.innerHTML = "";
+        frames.forEach((fr, i) => {
+          const div = document.createElement("div");
+          div.className = "bs-frame" + (i === idx ? " active" : "");
+          if (fr.mid === null) {
+            div.innerHTML = `<b>Base case</b><small>${fr.msg}</small>`;
+          } else {
+            div.innerHTML = `<b>binary_search(low=${fr.low}, high=${fr.high})</b>
+                             <small>mid = ${fr.mid}, value = ${fr.value}</small>`;
+          }
+          stack.appendChild(div);
+        });
+
+        if (!f) {
+          out.innerHTML = `Press <b>Next frame</b> to show the first call.`;
+          return;
+        }
+
+        if (f.mid === null) {
+          out.innerHTML = `<b>Base case reached.</b><br>The interval is empty, so return -1.`;
+        } else if (f.value === target) {
+          out.innerHTML = `<b>Found it.</b><br>The current middle value matches the target.`;
+        } else if (target < f.value) {
+          out.innerHTML = `<b>Go left.</b><br>The target is smaller, so the next call uses the left half.`;
+        } else {
+          out.innerHTML = `<b>Go right.</b><br>The target is larger, so the next call uses the right half.`;
+        }
+      }
+
+      window.bsRecReset = function () {
+        const target = Number(document.getElementById("bsRecTarget").value);
+        frames = buildFrames(target);
+        idx = 0;
+        done = false;
+        render();
+        const out = document.getElementById("bsRecOut");
+        if (out) out.innerHTML = `Searching for <b>${target}</b>.<br>Press <b>Next frame</b> to start.`;
+      };
+
+      window.bsRecNext = function () {
+        if (done) return;
+        if (idx < frames.length - 1) idx++;
+        else done = true;
+        render();
+      };
+
+      bsRecReset();
+    })();
+  </script>
+</section>
+<!-- ===================================================== -->
+<!-- BINARY SEARCH SLIDE 3: TAIL RECURSION + ITERATIVE -->
+<!-- ===================================================== -->
+
+<section class="slide bs-tail-slide" data-title="Binary Search Iterative">
+  <div class="topline">
+    <span class="badge">Chapter 11</span>
+    <span>TAIL RECURSION AND LOOP VERSION</span>
+  </div>
+
+  <h2 class="bs-tail-title">Tail recursion can be replaced by a loop.</h2>
+
+  <div class="grid g2 bs-tail-grid">
+    <div class="card dark bs-tail-left">
+      <h3>Tail-recursive version</h3>
+      <div class="code tiny-code bs-code">
+def binary_search_rec(arr, target, low, high):
+    if low &gt; high:
+        return -1
+
+    mid = (low + high) // 2
+
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] &gt; target:
+        return binary_search_rec(arr, target, low, mid - 1)
+    else:
+        return binary_search_rec(arr, target, mid + 1, high)
+      </div>
+
+      <h3 style="margin-top:14px;">Iterative version</h3>
+      <div class="code tiny-code bs-code">
+def binary_search_iter(arr, target):
+    low = 0
+    high = len(arr) - 1
+
+    while low &lt;= high:
+        mid = (low + high) // 2
+
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] &gt; target:
+            high = mid - 1
+        else:
+            low = mid + 1
+
+    return -1
+      </div>
+    </div>
+
+    <div class="card blue bs-tail-right">
+      <h3>Why they are equivalent</h3>
+
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Recursive</th>
+          <th>Iterative</th>
+        </tr>
+        <tr>
+          <td>Uses the call stack</td>
+          <td>Uses a loop</td>
+        </tr>
+        <tr>
+          <td>Recursive call is last</td>
+          <td>Updates low/high directly</td>
+        </tr>
+        <tr>
+          <td>O(log n) time</td>
+          <td>O(log n) time</td>
+        </tr>
+        <tr>
+          <td>O(log n) extra space</td>
+          <td>O(1) extra space</td>
+        </tr>
+      </table>
+
+      <div class="callout bs-tail-callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Since the recursive call is the last thing that happens, we do not need to keep returning to the old function frame. That is why the logic can be written as a loop.
+      </div>
+
+      
+    </div>
+  </div>
+
+  <style>
+    .bs-tail-slide{overflow:hidden;}
+    .bs-tail-title{
+      font-size: clamp(38px, 4.6vw, 66px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+    .bs-tail-grid{gap:16px; align-items:stretch;}
+    .bs-tail-left,.bs-tail-right{padding:16px 18px;}
+    .bs-tail-left p,.bs-tail-right p{font-size:16px; line-height:1.3; margin:8px 0;}
+    .bs-tail-callout{
+      font-size:15px; line-height:1.28;
+    }
+    .bs-tail-left .bs-code{font-size:14px; line-height:1.35; max-height:230px;}
+    .bs-tail-right .mini-table th,.bs-tail-right .mini-table td{padding:9px 10px;}
+    @media (max-width:1100px){
+      .bs-tail-slide{overflow:auto;}
+      .bs-tail-grid{grid-template-columns:1fr;}
+    }
+  </style>
+</section>
+<!-- end binary search -->
+
+<section class="slide" data-title="Linear vs Binary">
+  <div class="topline"><span class="badge">Compare</span><span>Linear search vs. binary search</span></div>
+  <h2>Binary search is faster because it refuses to inspect everything.</h2>
+  <div class="compare grow">
+    <div class="card coral">
+      <h3>Linear search</h3>
+      <p>Walk through the list one item at a time.</p>
+      <p><b>Cost:</b> O(n)</p>
+      <div class="visual-list" id="linearList"></div>
+    </div>
+    <div class="card green">
+      <h3>Binary search</h3>
+      <p>Check the middle, then search only the side that can still contain the answer.</p>
+      <p><b>Cost:</b> O(log n)</p>
+      <div class="visual-list" id="binaryList"></div>
+    </div>
+    <div class="card blue">
+      <h3>Why it works</h3>
+      <p>The list must already be ordered.</p>
+      <p>Each comparison <b>prunes</b> half the remaining work.</p>
+      <div class="callout" style="margin-top:12px;color:#102332;background:#fff7d0;">That repeated halving is why the search tree has height O(log n).</div>
+    </div>
+  </div>
+</section>
+
+<section class="slide sort-intro-slide" data-title="Sorting intro">
+  <div class="topline">
+    <span class="badge">Chapter 12</span>
+    <span>QUADRATIC SORTING</span>
+  </div>
+
+  <h2 class="sort-intro-title">Before sorting, ask a simpler question: is the list already sorted?</h2>
+
+  <div class="grid g2 sort-intro-grid">
+    <div class="card blue sort-left">
+      <h3>Two ways to check</h3>
+      <p>
+        We can test whether a list is sorted by checking either:
+        <b>all pairs</b> of items, or only <b>neighboring</b> items.
+      </p>
+
+      <div class="sort-code-grid">
+          <div class="code tiny-code">
+<code style="color: #14df02;"># Slow check: O(n²) time complexity</code>
+def is_sorted_2(L):
+    for i in range(len(L)-1):
+        for j in range(i+1, len(L)):
+            if L[i] > L[j]:
+                return False
+    return True
+        </div>
+          <div class="code tiny-code">
+<code style="color: #14df02;"># faster check: O(n) time complexity</code>
+def is_sorted_1(L):
+    for i in range(len(L)-1):
+        if L[i] > L[i+1]:
+            return False
+    return True
+          </div>
+      </div>
+
+      
+      <div class="callout sort-callout">
+        The faster test works because ordering is <b>transitive</b>: if all neighboring pairs are in order, then the whole list is sorted.
+      </div>
+    </div>
+
+    <div class="card dark sort-right">
+      <h3>Why this matters: an invariant</h3>
+      <p class="sim-subtitle">
+        An invariant in coding is a condition, property, or relation that must always be true during the execution of a program.
+      </p>
+
+      <div class="sort-invariant-box">
+        <h3>A loop invariant</h3>
+        A condition that is true before and after each iteration of a loop. It helps developers mathematically reason about why an algorithm works.
+        <b>Example:</b> In binary search, the invariant is that the target element (if it exists) is always within the current low and high bounds.
+      </div>
+
+      
+    </div>
+  </div>
+
+  <style>
+    .sort-intro-slide{
+      overflow:hidden;
+    }
+
+    .sort-intro-title{
+      font-size: clamp(38px, 4.6vw, 46px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .sort-intro-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .sort-left,
+    .sort-right{
+      padding: 16px 18px;
+    }
+
+    .sort-left p,
+    .sort-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .sort-code-grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+
+    .sort-code-block{
+      border-radius: 18px;
+      padding: 12px;
+      background: rgba(255,255,255,.08);
+    }
+
+    .sort-label{
+      display: inline-block;
+      margin-bottom: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+
+    .sort-label.slow{
+      background: rgba(255, 111, 97, .18);
+      color: #ffb2ab;
+      border: 1px solid rgba(255, 111, 97, .35);
+    }
+
+    .sort-label.fast{
+      background: rgba(115, 226, 167, .16);
+      color: #bff5d3;
+      border: 1px solid rgba(115, 226, 167, .28);
+    }
+
+    .compact-heading{
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .compact-table{
+      font-size: 14px;
+      line-height: 1.15;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 9px 10px;
+    }
+
+    .sort-callout{
+      margin-top: 12px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .sim-subtitle{
+      margin-bottom: 10px;
+      font-size: 16px;
+      color: #d8edf2;
+    }
+
+    .sort-invariant-box{
+      margin-top: 8px;
+      padding: 12px 14px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .sort-controls{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 12px;
+      margin-bottom: 10px;
+    }
+
+    .sort-visual-wrap{
+      padding: 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .sort-visual-label{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .sort-visual{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      min-height: 110px;
+    }
+
+    .sort-box{
+      min-width: 56px;
+      height: 46px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #071421;
+      font-size: 18px;
+      font-weight: 900;
+      position: relative;
+      transition: .2s;
+      flex: 0 0 auto;
+    }
+
+    .sort-box .tag{
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 11px;
+      font-weight: 900;
+      color: #71e4c2;
+      white-space: nowrap;
+    }
+
+    .sort-box.fixed{
+      background: linear-gradient(90deg, #24d4c7, #ffd166) !important;
+      outline: 3px solid rgba(255, 209, 102, .35);
+    }
+
+    .sort-box.active{
+      outline: 3px solid #ffd166;
+      transform: scale(1.04);
+    }
+
+    .sort-box.dim{
+      opacity: .25;
+      filter: grayscale(1);
+    }
+
+    .sort-output{
+      margin-top: 10px;
+      min-height: 64px;
+      font-size: 17px;
+      padding: 14px 16px;
+    }
+
+    @media (max-width: 1100px){
+      .sort-intro-slide{
+        overflow: auto;
+      }
+
+      .sort-intro-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+
+  <script>
+    (function () {
+      let arr = [5, 4, 3, 2, 1];
+      let pass = 0;
+
+      const colors = [
+        "#22d3ee",
+        "#8bc34a",
+        "#ffd54f",
+        "#ff8a65",
+        "#ba68c8",
+        "#4db6ac",
+        "#f06292",
+        "#90caf9"
+      ];
+
+      function render() {
+        const visual = document.getElementById("sortVisual");
+        const out = document.getElementById("sortOutput");
+        if (!visual || !out) return;
+
+        visual.innerHTML = "";
+
+        const fixedStart = arr.length - pass;
+
+        arr.forEach((value, index) => {
+          const box = document.createElement("div");
+          box.className = "sort-box";
+          box.style.background = colors[index % colors.length];
+          box.textContent = value;
+
+          if (index >= fixedStart) {
+            box.classList.add("fixed");
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "FINAL";
+            box.appendChild(tag);
+          } else if (index === fixedStart - 1 && pass < arr.length - 1) {
+            box.classList.add("active");
+            const tag = document.createElement("div");
+            tag.className = "tag";
+            tag.textContent = "NEXT";
+            box.appendChild(tag);
+          }
+
+          visual.appendChild(box);
+        });
+
+        if (pass === 0) {
+          out.innerHTML = "<b>Start:</b> no items are fixed yet.";
+        } else {
+          out.innerHTML =
+            `<b>After pass ${pass}:</b> the last ${pass} item${pass === 1 ? "" : "s"} are now in final position.`;
+        }
+      }
+
+      window.sortStep = function () {
+        if (pass >= arr.length - 1) {
+          render();
+          return;
+        }
+
+        const limit = arr.length - 1 - pass;
+        for (let i = 0; i < limit; i++) {
+          if (arr[i] > arr[i + 1]) {
+            const tmp = arr[i];
+            arr[i] = arr[i + 1];
+            arr[i + 1] = tmp;
+          }
+        }
+
+        pass += 1;
+        render();
+      };
+
+      window.sortReset = function () {
+        arr = [5, 4, 3, 2, 1];
+        pass = 0;
+        render();
+        const out = document.getElementById("sortOutput");
+        if (out) {
+          out.innerHTML = "Click <b>Next pass</b> to see how bubble sort moves the largest item to the end.";
+        }
+      };
+
+      render();
+    })();
+  </script>
+</section>
+
+<!-- in place and stable -->
+ <section class="slide sort-def-slide" data-title="Sorting Definitions">
+  <div class="topline">
+    <span class="badge">Chapter 12</span>
+    <span>SORTING TERMS</span>
+  </div>
+
+  <h2 class="sort-def-title">Before sorting, define two important properties: in-place and stable.</h2>
+
+  <div class="grid g2 sort-def-grid">
+    <div class="card blue sort-def-left">
+      <h3>In-place sorting</h3>
+      <p>
+        A sorting algorithm is <b>in-place</b> if it sorts the list using only a small
+        constant amount of extra memory.
+      </p>
+
+      <div class="sort-def-box">
+        <div class="sort-def-label">Idea</div>
+        <p style="margin:0;">
+          The algorithm rearranges the items inside the original list instead of creating a big new list.
+        </p>
+      </div>
+
+      <div class="sort-def-mini">
+        <div class="sort-def-mini-title">Examples</div>
+        <p style="margin:0;">
+          Bubble sort, selection sort, and insertion sort are all in-place sorting algorithms.
+        </p>
+      </div>
+
+      <div class="callout sort-def-callout">
+        <b>Space complexity:</b> in-place sorting usually means <b>O(1)</b> extra space.
+      </div>
+    </div>
+
+    <div class="card dark sort-def-right">
+      <h3>Stable sorting</h3>
+      <p>
+        A sorting algorithm is <b>stable</b> if items with equal keys stay in the
+        <b>same relative order</b> after sorting.
+      </p>
+
+      <div class="sort-stable-demo">
+        <div class="stable-block">
+          <div class="sort-stable-row">
+            <div class="stable-title">Original list</div>
+            <span class="stable-item blue">3A</span>
+            <span class="stable-item green">4</span>
+            <span class="stable-item orange">3B</span>
+            <span class="stable-item purple">1</span>
+          </div>
+        </div>
+        <div class="stable-block">
+          <div class="sort-stable-row">
+            <div class="stable-title" style="color:#73e2a7;">Stable sort ✓</div>
+            <span class="stable-item purple">1</span>
+            <span class="stable-item blue">3A</span>
+            <span class="stable-item orange">3B</span>
+            <span class="stable-item green">4</span>
+          </div>
+        </div>
+        <div class="stable-block">
+          <div class="sort-stable-row">
+            <div class="stable-title" style="color:#ff7a7a;">Unstable sort ✗</div>
+            <span class="stable-item purple">1</span>
+            <span class="stable-item orange">3B</span>
+            <span class="stable-item blue">3A</span>
+            <span class="stable-item green">4</span>
+          </div>
+        </div>
+      </div>
+      <div class="sort-def-mini">
+        <p style="margin:0;">
+          Stable sorting is useful when we sort by one field and want to keep the order from a previous sort.
+        </p>
+      </div>
+
+      <div class="callout sort-def-callout" style="margin-top:12px;">
+        <b>Stable:</b> equal items keep their order. <b>Unstable:</b> equal items may change order.
+      </div>
+    </div>
+  </div>
+
+  <div class="card green" style="margin-top:18px;">
+    <h3>Quick summary</h3>
+    <table class="mini-table compact-table">
+      <tr>
+        <th>Property</th>
+        <th>Meaning</th>
+        <th>What to remember</th>
+      </tr>
+      <tr>
+        <td><b>In-place</b></td>
+        <td>Uses little extra memory</td>
+        <td>Usually <b>O(1)</b> extra space</td>
+      </tr>
+      <tr>
+        <td><b>Stable</b></td>
+        <td>Equal items keep their order</td>
+        <td>Important when keys tie</td>
+      </tr>
+    </table>
+  </div>
+
+  <style>
+    .sort-def-slide{
+      overflow:hidden;
+    }
+
+    .sort-def-title{
+      font-size: clamp(38px, 4.6vw, 58px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .sort-def-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .sort-def-left,
+    .sort-def-right{
+      padding: 16px 18px;
+    }
+
+    .sort-def-left p,
+    .sort-def-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .sort-def-box{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .sort-def-label{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+
+    .sort-def-mini{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .sort-def-mini-title{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .sort-def-callout{
+      margin-top: 12px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .sort-stable-demo{
+      margin-top: 14px;
+      padding: 14px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .stable-block{
+      margin: 8px 0 2px;
+    }
+
+    .stable-title{
+      text-align:center;
+      font-weight:900;
+      margin-bottom:12px;
+      font-size:18px;
+      color:#fff;
+    }
+
+    .sort-stable-row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .stable-item{
+      width:68px;
+      height:48px;
+      border-radius:12px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-weight:900;
+      color:#071421;
+      font-size:20px;
+      position:relative;
+      padding:0 10px;
+      box-shadow: 0 10px 18px rgba(0,0,0,.16);
+    }
+
+    .stable-item.blue{ background:#52d6ff; }
+    .stable-item.orange{ background:#ffb84d; }
+    .stable-item.green{ background:#7be495; }
+    .stable-item.purple{ background:#d18cff; }
+
+    .sort-stable-arrow{
+      text-align:center;
+      margin: 8px 0;
+      font-size: 28px;
+      font-weight: 900;
+      color: #ffd166;
+    }
+
+    .compact-table{
+      font-size: 14px;
+      line-height: 1.15;
+      margin-top: 6px;
+    }
+
+    .compact-table th,
+    .compact-table td{
+      padding: 9px 10px;
+    }
+
+    @media (max-width: 1100px){
+      .sort-def-slide{
+        overflow:auto;
+      }
+
+      .sort-def-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+<!-- end -->
+
+
+<!-- Bubble sort -->
+<!-- ===================================================== -->
+<!-- BUBBLE SORT SLIDE 1: IDEA + INVARIANT + ADAPTIVE -->
+<!-- ===================================================== -->
+
+<section class="slide bubble-intro-slide" data-title="Bubble Sort Intro">
+  <div class="topline">
+    <span class="badge">Chapter 12</span>
+    <span>BUBBLE SORT</span>
+  </div>
+
+  <h2 class="bubble-intro-title">Bubble sort</h2>
+
+  <div class="grid g2 bubble-intro-grid">
+    <div class="card blue bubble-left">
+      <h3>How it works</h3>
+      <p>
+        Bubble sort makes repeated passes through the list.
+        On each pass, it compares <b>neighboring items</b> and swaps them if they are out of order.
+      </p>
+      <p>
+        After each pass, the <b>largest unsorted item</b> moves to its final position at the end.
+      </p>
+
+      <div class="bubble-idea">
+        <div class="bubble-pill">Compare neighbors</div>
+        <div class="bubble-arrow">→ swap if needed</div>
+        <div class="bubble-pill small">largest item moves right</div>
+      </div>
+
+
+      <h3 class="compact-heading">Adaptive version</h3>
+      <p>
+        The adaptive version stops early if a full pass makes <b>no swaps</b>.
+        That makes the best case faster.
+      </p>
+
+      <div class="sort-invariant-box">
+        <b>Invariant:</b> After x calls, the last x items are sorted and are in their final positions.
+      </div>
+      <div class="sort-invariant-box">
+        Bubble sort is in-place and stable. O(n) when the list is already sorted.
+ </div>
+    </div>
+
+
+    <div class="card dark bubble-right">
+      <h3>What the invariant means</h3>
+
+      <div class="bubble-explain">
+        <div class="bubble-explain-card">
+          <b>Pass 1</b><br>
+          The largest item moves to the end.
+        </div>
+        <div class="bubble-explain-card">
+          <b>Pass 2</b><br>
+          The second-largest item moves into place.
+        </div>
+        <div class="bubble-explain-card">
+          <b>Pass i</b><br>
+          The last i items are already fixed.
+        </div>
+      </div>
+
+      <div class="bubble-note">
+        That invariant is what lets us turn the repeated checking idea into a correct sorting algorithm.
+      </div>
+
+      <div class="bubble-mini">
+        <div class="bubble-mini-title">Why adaptive matters</div>
+        <p>
+          If a pass makes no swaps, then the list is already sorted and we can stop immediately.
+          So the best case becomes <b>O(n)</b> instead of always doing every pass.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .bubble-intro-slide{
+      overflow:hidden;
+    }
+
+    .bubble-intro-title{
+      font-size: clamp(38px, 4.6vw, 46px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .bubble-intro-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .bubble-left,
+    .bubble-right{
+      padding: 16px 18px;
+    }
+
+    .bubble-left p,
+    .bubble-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .bubble-idea{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin: 16px 0 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+    }
+
+    .bubble-pill{
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      font-weight: 950;
+      font-size: 18px;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+    }
+
+    .bubble-pill.small{
+      font-size: 14px;
+      background: rgba(255,255,255,.10);
+      color: #b00ce2;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .bubble-arrow{
+      color:#ffd166;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.05em;
+    }
+
+    .bubble-callout{
+      margin-top: 12px;
+      color: #102332;
+      background: #fff7d0;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .compact-heading{
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .sort-invariant-box{
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(110, 213, 239, 0.363);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .bubble-explain{
+      display:grid;
+      gap:10px;
+      margin-top: 8px;
+    }
+
+    .bubble-explain-card{
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .bubble-note{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      color: #dfeef4;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .bubble-mini{
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .bubble-mini-title{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1100px){
+      .bubble-intro-slide{
+        overflow:auto;
+      }
+
+      .bubble-intro-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+
+
+<!-- ===================================================== -->
+<!-- BUBBLE SORT SLIDE 2: CODE + INTERACTIVE PASSES -->
+<!-- ===================================================== -->
+
+<!-- End Bubble sort -->
+
+<section class="slide" data-title="Bubble sort">
+  <div class="topline"><span class="badge">Bubble sort</span><span>Push the biggest item to the end</span></div>
+  <h2>Bubble sort</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Interactive bubble sort</h3>
+      <p>Click one pass at a time. The last items become sorted and stay there.</p>
+      <div id="bubbleViz" class="sort-viz"></div>
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" onclick="bubblePass()">Next pass</button>
+        <button class="actionbtn ghostbtn" onclick="bubbleReset()">Reset</button>
+      </div>
+      <div class="small" style="margin-top:10px;"><p style="color: #062332;">The <code>has_swapped</code> flag is what makes this version adaptive. If nothing changed in a pass, the algorithm stops immediately.</p></div>
+    </div>
+    <div class="card dark">
+      <h3>Code and running time</h3>
+      <div class="code tiny-code">def bubble_sort_adaptive(L):
+    for i in range(len(L) - 1):
+        has_swapped = False
+
+        for j in range(len(L) - 1 - i):
+            if L[j] &gt; L[j + 1]:
+                L[j], L[j + 1] = L[j + 1], L[j]
+                has_swapped = True
+
+        if not has_swapped: break
+    return L</div>
+      <table class="mini-table compact-table" style="margin-top:12px;">
+        <tr><th>Case</th><th>Time</th><th>Swaps</th></tr>
+        <tr><td>Best</td><td>O(n)</td><td>O(1) in adaptive version</td></tr>
+        <tr><td>Average</td><td>O(n²)</td><td>O(n²)</td></tr>
+        <tr><td>Worst</td><td>O(n²)</td><td>O(n²)</td></tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- selection sort -->
+<!-- Selection sort -->
+<!-- ===================================================== -->
+<!-- SELECTION SORT SLIDE 1: IDEA + INVARIANT + SELECT -->
+<!-- ===================================================== -->
+
+<section class="slide selection-intro-slide" data-title="Selection Sort Intro">
+  <div class="topline">
+    <span class="badge">Chapter 12</span>
+    <span>SELECTION SORT</span>
+  </div>
+
+  <h2 class="selection-intro-title">Selection sort</h2>
+
+  <div class="grid g2 selection-intro-grid">
+    <div class="card blue selection-left">
+      <h3>How it works</h3>
+      <p>
+        Selection sort makes repeated passes through the list.
+        On each pass, it looks through the <b>unsorted part</b>, finds the
+        <b>largest item</b>, and places it at the end.
+      </p>
+      <p>
+        Unlike bubble sort, selection sort does <b>not</b> keep swapping neighbors.
+        It scans first, then does one swap at the end of the pass.
+      </p>
+
+      <div class="selection-idea">
+        <div class="selection-pill">Scan unsorted part</div>
+        <div class="selection-arrow">→ select largest</div>
+        <div class="selection-pill small">put it in final position</div>
+      </div>
+
+      <h3 class="compact-heading">Adaptive idea</h3>
+      <p>
+        Selection sort can skip an unnecessary swap when the largest item is already
+        sitting in the correct place.
+      </p>
+
+      <div class="sort-invariant-box">
+        <b>Invariant:</b> After x calls, the last x items are sorted and are in their final positions.
+      </div>
+      <div class="sort-invariant-box">
+        Selection sort is in-place and is <b>not</b> stable. Always performs at most O(n) swaps, no matter how the input list is arranged.
+ </div>
+    </div>
+
+    <div class="card dark selection-right">
+      <h3>What the invariant means</h3>
+
+      <div class="selection-explain">
+        <div class="selection-explain-card">
+          <b>Pass 1</b><br>
+          The largest item is moved to the end.
+        </div>
+        <div class="selection-explain-card">
+          <b>Pass 2</b><br>
+          The second-largest item is moved into place.
+        </div>
+        <div class="selection-explain-card">
+          <b>Pass i</b><br>
+          The last i items are already fixed.
+        </div>
+      </div>
+
+      <div class="selection-note">
+        This invariant is what lets us build a correct sorting algorithm from the simple idea of “find the biggest item and place it.”
+      </div>
+
+      <div class="selection-mini">
+        <div class="selection-mini-title">Why selection is different</div>
+        <p>
+          Bubble sort moves items by repeated local swaps. Selection sort instead
+          makes one full scan to <b>select</b> the next biggest item, then places it at the end.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .selection-intro-slide{
+      overflow:hidden;
+    }
+
+    .selection-intro-title{
+      font-size: clamp(38px, 4.6vw, 46px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .selection-intro-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .selection-left,
+    .selection-right{
+      padding: 16px 18px;
+    }
+
+    .selection-left p,
+    .selection-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .selection-idea{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin: 16px 0 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+    }
+
+    .selection-pill{
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      font-weight: 950;
+      font-size: 18px;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+    }
+
+    .selection-pill.small{
+      font-size: 14px;
+      background: rgba(255,255,255,.10);
+      color: #b00ce2;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .selection-arrow{
+      color:#ffd166;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.05em;
+    }
+
+    .sort-invariant-box{
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(110, 213, 239, 0.363);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .compact-heading{
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .selection-explain{
+      display:grid;
+      gap:10px;
+      margin-top: 8px;
+    }
+
+    .selection-explain-card{
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .selection-note{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      color: #dfeef4;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .selection-mini{
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .selection-mini-title{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1100px){
+      .selection-intro-slide{
+        overflow:auto;
+      }
+
+      .selection-intro-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+
+
+<!-- ===================================================== -->
+<!-- SELECTION SORT SLIDE 2: CODE + INTERACTIVE PASSES -->
+<!-- ===================================================== -->
+<!-- end selection sort -->
+
+<section class="slide" data-title="Selection sort">
+  <div class="topline"><span class="badge">Selection sort</span><span>Select the next biggest</span></div>
+  <h2>Selection sort</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>Interactive selection sort</h3>
+      <p>Each pass chooses the maximum from the unsorted part and moves it to the end.</p>
+      <div id="selectionViz" class="sort-viz"></div>
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" onclick="selectionPass()">Next pass</button>
+        <button class="actionbtn ghostbtn" onclick="selectionReset()">Reset</button>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>Code and running time</h3>
+      <div class="code tiny-code">def selection_sort(L):
+    n = len(L)
+    for i in range(n - 1):
+        max_j = 0
+        for j in range(n - i):
+            if L[j] &gt; L[max_j]:
+                max_j = j
+        if (n - i - 1) != max_j:
+            L[n - i - 1], L[max_j] = L[max_j], L[n - i - 1]</div>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Case</th>
+          <th>Time</th>
+          <th>Swaps</th>
+        </tr>
+        <tr>
+          <td>Best case</td>
+          <td><b>O(n²)</b></td>
+          <td><b>O(1)</b></td>
+        </tr>
+        <tr>
+          <td>Average case</td>
+          <td><b>O(n²)</b></td>
+          <td><b>O(n)</b></td>
+        </tr>
+        <tr>
+          <td>Worst case</td>
+          <td><b>O(n²)</b></td>
+          <td><b>O(n)</b></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- insertion -->
+<!-- Insertion sort -->
+<!-- ===================================================== -->
+<!-- INSERTION SORT SLIDE 1: IDEA + INVARIANT + ADAPTIVE -->
+<!-- ===================================================== -->
+
+<section class="slide insertion-intro-slide" data-title="Insertion Sort Intro">
+  <div class="topline">
+    <span class="badge">Chapter 12</span>
+    <span>INSERTION SORT</span>
+  </div>
+
+  <h2 class="insertion-intro-title">Insertion sort</h2>
+
+  <div class="grid g2 insertion-intro-grid">
+    <div class="card blue insertion-left">
+      <h3>How it works</h3>
+      <p>
+        Insertion sort builds a sorted part of the list <b>one item at a time</b>.
+        On each pass, it takes the next item and inserts it into the correct place
+        among the items that are already sorted.
+      </p>
+      <p>
+        Unlike selection sort, insertion sort does <b>not</b> scan the whole unsorted part to find the biggest item.
+        Instead, it moves the new item left until it fits.
+      </p>
+
+      <div class="insertion-idea">
+        <div class="insertion-pill">Take next item</div>
+        <div class="insertion-arrow">→ insert it</div>
+        <div class="insertion-pill small">sorted part grows left to right</div>
+      </div>
+
+      <h3 class="compact-heading">Adaptive idea</h3>
+      <p>
+        Insertion sort is adaptive because it is fast O(n) when the list is already sorted
+        or <b>only a few items are out of place.</b>
+      </p>
+
+      <div class="sort-invariant-box">
+        <b>Invariant:</b> After x calls, the last x items are sorted relative to each other.
+      </div>
+      <div class="sort-invariant-box">
+        Insertion sort is in-place and stable. O(n) If the array is sorted or small number of items out of place
+ </div>
+    </div>
+
+    <div class="card dark insertion-right">
+      <h3>What the invariant means</h3>
+
+      <div class="insertion-explain">
+        <div class="insertion-explain-card">
+          <b>Pass 1</b><br>
+          Insert the second item into the sorted prefix.
+        </div>
+        <div class="insertion-explain-card">
+          <b>Pass 2</b><br>
+          Insert the third item into the sorted prefix.
+        </div>
+        <div class="insertion-explain-card">
+          <b>Pass i</b><br>
+          The first i items are already fixed.
+        </div>
+      </div>
+
+      <div class="insertion-note">
+        This invariant is what lets us build a correct sorting algorithm from the simple idea of
+        “take the next item and place it where it belongs.”
+      </div>
+
+      <div class="insertion-mini">
+        <div class="insertion-mini-title">Why insertion is different</div>
+        <p>
+          Bubble sort swaps neighboring items repeatedly. Selection sort scans to find the biggest item.
+          Insertion sort instead <b>inserts</b> the next item into the already sorted prefix.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <style>
+    .insertion-intro-slide{
+      overflow:hidden;
+    }
+
+    .insertion-intro-title{
+      font-size: clamp(38px, 4.6vw, 46px);
+      line-height: .95;
+      margin: 10px 0 16px;
+    }
+
+    .insertion-intro-grid{
+      gap: 16px;
+      align-items: stretch;
+    }
+
+    .insertion-left,
+    .insertion-right{
+      padding: 16px 18px;
+    }
+
+    .insertion-left p,
+    .insertion-right p{
+      font-size: 16px;
+      line-height: 1.3;
+      margin: 8px 0;
+    }
+
+    .insertion-idea{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      flex-wrap:wrap;
+      margin: 16px 0 10px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.10);
+    }
+
+    .insertion-pill{
+      border-radius: 999px;
+      padding: 10px 16px;
+      background: linear-gradient(90deg, #24d4c7, #ffd166);
+      color: #071421;
+      font-weight: 950;
+      font-size: 18px;
+      box-shadow: 0 12px 20px rgba(0,0,0,.18);
+    }
+
+    .insertion-pill.small{
+      font-size: 14px;
+      background: rgba(255,255,255,.10);
+      color: #b00ce2;
+      border: 1px solid rgba(255,255,255,.14);
+    }
+
+    .insertion-arrow{
+      color:#ffd166;
+      font-weight:900;
+      font-size:16px;
+      letter-spacing:.05em;
+    }
+
+    .sort-invariant-box{
+      margin-top: 10px;
+      padding: 12px 14px;
+      border-left: 6px solid #ffd166;
+      border-radius: 14px;
+      background: rgba(110, 213, 239, 0.363);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .compact-heading{
+      margin-top: 14px;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+
+    .insertion-explain{
+      display:grid;
+      gap:10px;
+      margin-top: 8px;
+    }
+
+    .insertion-explain-card{
+      padding: 12px 14px;
+      border-left: 6px solid #24d4c7;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .insertion-note{
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      color: #dfeef4;
+      font-size: 15px;
+      line-height: 1.28;
+    }
+
+    .insertion-mini{
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.06);
+    }
+
+    .insertion-mini-title{
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: .08em;
+      color: #71e4c2;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    @media (max-width: 1100px){
+      .insertion-intro-slide{
+        overflow:auto;
+      }
+
+      .insertion-intro-grid{
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</section>
+
+
+<!-- ===================================================== -->
+<!-- INSERTION SORT SLIDE 2: CODE + INTERACTIVE PASSES -->
+<!-- ===================================================== -->
+<!-- End insertion -->
+<section class="slide" data-title="Insertion sort">
+  <div class="topline"><span class="badge">Insertion sort</span><span>Sort as you go</span></div>
+  <h2>Insertion sort</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>Interactive insertion sort</h3>
+      <p>Watch the sorted section grow from left to right.</p>
+      <div id="insertionViz" class="sort-viz"></div>
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" onclick="insertionStep()">Next insert</button>
+        <button class="actionbtn ghostbtn" onclick="insertionReset()">Reset</button>
+      </div>
+      <div class="small" style="margin-top:10px;">Best case is O(n) when the list is already sorted or nearly sorted.</div>
+    </div>
+    <div class="card dark">
+      <h3>Code and running time</h3>
+      <div class="code tiny-code">def insertion_sort(L):
+    for i in range(1, len(L)):
+        j = i
+        while j &gt; 0 and L[j-1] &gt; L[j]:
+            L[j], L[j-1] = L[j-1], L[j]
+            j -= 1</div>
+      <table class="mini-table compact-table">
+        <tr>
+          <th>Case</th>
+          <th>Time</th>
+          <th>Swaps / moves</th>
+        </tr>
+        <tr>
+          <td>Best case</td>
+          <td><b>O(n)</b></td>
+          <td><b>O(n)</b></td>
+        </tr>
+        <tr>
+          <td>Average case</td>
+          <td><b>O(n²)</b></td>
+          <td><b>O(n²)</b></td>
+        </tr>
+        <tr>
+          <td>Worst case</td>
+          <td><b>O(n²)</b></td>
+          <td><b>O(n²)</b></td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Cocktail sort">
+  <div class="topline"><span class="badge">Cocktail sort</span><span>Bubble sort in both directions</span></div>
+  <h2>Cocktail sort bubbles small items left and large items right on each pass.</h2>
+  <div class="grid g2 grow">
+    <div class="card coral">
+      <h3>Interactive cocktail sort</h3>
+      <p>One click performs a left-to-right pass and a right-to-left pass.</p>
+      <div id="cocktailViz" class="sort-viz"></div>
+      <div class="chips" style="margin-top:12px;">
+        <button class="actionbtn" onclick="cocktailPass()">Next pass</button>
+        <button class="actionbtn ghostbtn" onclick="cocktailReset()">Reset</button>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>What changes?</h3>
+      <p>Cocktail sort is still a quadratic algorithm, but it can move both rabbits and turtles in the same iteration.</p>
+      <table class="mini-table compact-table" style="margin-top:12px;">
+        <tr><th>Case</th><th>Time</th></tr>
+        <tr><td>Best</td><td>O(n)</td></tr>
+        <tr><td>Average</td><td>O(n²)</td></tr>
+        <tr><td>Worst</td><td>O(n²)</td></tr>
+      </table>
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">The idea is simple: alternate forward and backward passes until the list is sorted.</div>
+    </div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="Python sort">
+  <div class="topline"><span class="badge">Python sorting</span><span>sort() and sorted()</span></div>
+  <h2>Python uses Timsort, which combines ideas from insertion sort and merge sort.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>sort() vs. sorted()</h3>
+      <div class="tabs" style="margin-bottom:12px;">
+        <button class="tabbtn active" data-tab="sort1" onclick="showTab(event, 'sort1')" style="color: #020c1f;">sort()</button>
+        <button class="tabbtn" data-tab="sort2" onclick="showTab(event, 'sort2')" style="color: #0952da;">sorted()</button>
+      </div>
+      <div class="tabpane active" id="sort1">
+        <p><code>sort()</code> modifies the original list.</p>
+        <div class="code tiny-code">X = [3, 1, 5]
+X.sort()
+print(X)   # [1, 3, 5]</div>
+      </div>
+      <div class="tabpane" id="sort2">
+        <p><code>sorted()</code> returns a new list and leaves the original alone.</p>
+        <div class="code tiny-code">X = [3, 1, 5]
+Y = sorted(X)
+print(X)   # [3, 1, 5]
+print(Y)   # [1, 3, 5]</div>
+      </div>
+      <div class="tabpane" id="stable">
+        <p>A stable sort keeps equal keys in the same order they appeared before.</p>
+        <div class="visual-list"><div class="item">3'</div><div class="item">4</div><div class="item">3</div><div class="item">1</div></div>
+        <div class="small">Bubble sort and insertion sort are stable; selection sort is not.</div>
+      </div>
+    </div>
+    <div class="card dark">
+      <h3>Why this matters</h3>
+      <ul>
+        <li>Best and average case are much better than quadratic sorts.</li>
+        <li>Best case: O(n)</li>
+        <li>Worst/average: O(n log n)</li>
+      </ul>
+      
+    </div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-title="Summary">
+  <div class="topline"><span class="badge">Wrap-up</span><span>Week 6 summary</span></div>
+  <h2>Binary search and quadratic sorting are both about using structure to reduce work.</h2>
+  <div class="grid g3 grow">
+    <div class="card green"><div class="emoji">🔎</div><h3>Binary search</h3><p>Search an ordered list by halving the remaining space.</p><p><b>Time:</b> O(log n)</p></div>
+    <div class="card blue"><div class="emoji">🫧</div><h3>Bubble / Selection / Insertion</h3><p>Three classic quadratic sorts with different invariants and swap behavior.</p><p><b>Time:</b> O(n²)</p></div>
+    <div class="card yellow"><div class="emoji">🐍</div><h3>Python sort()</h3><p>Use the built-in sort when possible. It is much faster than quadratic sorting.</p><p><b>Time:</b> O(n log n)</p></div>
+  </div>
+  <div class="grid g2" style="margin-top:18px;">
+    <div class="card dark">
+      <h3>What to remember</h3>
+      <ul>
+        <li>Binary search needs an ordered list.</li>
+        <li>Invariants help prove sorting algorithms correct.</li>
+        <li>Adaptive algorithms can do better on nearly sorted data.</li>
+      </ul>
+    </div>
+    <div class="card coral">
+      <h3>Big takeaway</h3>
+      <p>Choose the algorithm that fits the structure of the input. Sorting is not just about making data ordered; it is about doing it efficiently.</p>
+    </div>
+  </div>
+</section>
+
+</div>
+<div class="nav">
+  <button onclick="prevSlide()">Prev</button>
+  <button onclick="nextSlide()">Next</button>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+  <div class="counter" id="counter">1 / 14</div>
+</div>
+
+<script>
+const slides = Array.from(document.querySelectorAll('.slide'));
+let idx = 0;
+
+function show(i){
+  idx = Math.max(0, Math.min(slides.length - 1, i));
+  slides.forEach((s,n)=>s.classList.toggle('active', n===idx));
+  const counter = document.getElementById('counter');
+  const progress = document.getElementById('progress');
+  if(counter) counter.textContent = `${idx+1} / ${slides.length}`;
+  if(progress) progress.style.width = `${((idx+1)/slides.length)*100}%`;
+  window.scrollTo(0,0);
+  if (typeof onSlideChange === 'function') onSlideChange(idx);
+}
+function nextSlide(){ show(idx+1); }
+function prevSlide(){ show(idx-1); }
+
+document.addEventListener('keydown', e=>{
+  if(e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' '){ e.preventDefault(); nextSlide(); }
+  if(e.key === 'ArrowLeft' || e.key === 'PageUp'){ e.preventDefault(); prevSlide(); }
+  if(e.key === 'Home'){ show(0); }
+  if(e.key === 'End'){ show(slides.length-1); }
+});
+
+document.querySelectorAll('.flipcard').forEach(card=>{
+  card.addEventListener('click', ()=>card.classList.toggle('flipped'));
+});
+
+function showTab(evt, id){
+  const tab = evt.currentTarget.getAttribute('data-tab');
+  const panes = evt.currentTarget.closest('.card, section').querySelectorAll('.tabpane');
+  const buttons = evt.currentTarget.closest('.tabs').querySelectorAll('.tabbtn');
+  panes.forEach(p=>p.classList.remove('active'));
+  buttons.forEach(b=>b.classList.remove('active'));
+  const pane = document.getElementById(id);
+  if (pane) pane.classList.add('active');
+  evt.currentTarget.classList.add('active');
+}
+
+// ---------- small generic render helpers ----------
+function renderBoxes(containerId, arr, options = {}) {
+  const el = document.getElementById(containerId);
+  if (!el) return;
+  el.innerHTML = '';
+  const { low = null, high = null, mid = null, prefix = null, suffix = null, activeIndex = null, maxIndex = null, minIndex = null, sortedAll = false, labels = {} } = options;
+  arr.forEach((v, i) => {
+    const box = document.createElement('div');
+    box.className = 'array-cell';
+    box.textContent = v;
+    if (sortedAll) box.classList.add('sorted-suffix');
+    if (prefix !== null && i < prefix) box.classList.add('sorted-prefix');
+    if (suffix !== null && i >= arr.length - suffix) box.classList.add('sorted-suffix');
+    if (i === low) box.classList.add('low');
+    if (i === high) box.classList.add('high');
+    if (i === mid) box.classList.add('mid');
+    if (i === activeIndex) box.classList.add('active');
+    if (i === maxIndex) box.classList.add('max');
+    if (i === minIndex) box.classList.add('min');
+    if (labels[i]) {
+      const tag = document.createElement('small');
+      tag.textContent = labels[i];
+      box.appendChild(tag);
+    }
+    el.appendChild(box);
+  });
+}
+
+// ---------- Guessing range ----------
+let guessLow = 1, guessHigh = 100;
+function guessRangeRender() {
+  const arr = Array.from({length:10}, (_,i)=>`${i*10+1}-${Math.min((i+1)*10,100)}`);
+  const el = document.getElementById('guessRange');
+  if (!el) return;
+  el.innerHTML = '';
+  for (let i=0; i<10; i++) {
+    const start = i*10+1, end = (i+1)*10;
+    const active = !(end < guessLow || start > guessHigh);
+    const mid = Math.floor((guessLow + guessHigh)/2);
+    const seg = document.createElement('div');
+    seg.className = 'range-seg' + (active ? ' active' : ' dim') + (mid >= start && mid <= end ? ' mid' : '');
+    seg.innerHTML = `<div>${start}-${end}</div><div class="sub">${active ? 'in play' : 'pruned'}</div>`;
+    el.appendChild(seg);
+  }
+  const out = document.getElementById('guessOutput');
+  if (out) out.innerHTML = `Current range: <b>${guessLow}</b> to <b>${guessHigh}</b>.`;
+}
+function guessRangeStep(dir){
+  const mid = Math.floor((guessLow + guessHigh)/2);
+  if (dir === 'low') guessLow = mid + 1;
+  if (dir === 'high') guessHigh = mid - 1;
+  if (guessLow > guessHigh) {
+    guessLow = guessHigh = mid;
+  }
+  guessRangeRender();
+}
+function guessRangeReset(){
+  guessLow = 1; guessHigh = 100;
+  guessRangeRender();
+}
+
+// ---------- Binary search explorer ----------
+let bin = {
+  arr: [3,6,7,11,32,33,53],
+  target: 7,
+  low: 0,
+  high: 6,
+  mid: 3,
+  history: [],
+  done: false,
+  message: 'Target is 7 in [3, 6, 7, 11, 32, 33, 53].'
+};
+function binRender(){
+  renderBoxes('binWindow', bin.arr, {
+    low: bin.low,
+    high: bin.high,
+    mid: bin.mid,
+    activeIndex: bin.mid
+  });
+  const stack = document.getElementById('binStack');
+  if (stack) {
+    stack.innerHTML = '';
+    if (bin.history.length === 0) {
+      const empty = document.createElement('div');
+      empty.className = 'frame';
+      empty.innerHTML = '<small>call stack</small>binary_search(0, 6)';
+      stack.appendChild(empty);
+    } else {
+      bin.history.slice().reverse().forEach((frame, idx) => {
+        const div = document.createElement('div');
+        div.className = 'frame' + (idx===0 && !bin.done ? ' current' : '');
+        if (bin.done && idx===0) div.className = 'frame done';
+        div.innerHTML = `<small>${frame.note || 'search'}</small>${frame.low}, ${frame.high}`;
+        stack.appendChild(div);
+      });
+    }
+  }
+  const out = document.getElementById('binOutput');
+  if (out) out.innerHTML = bin.message;
+}
+function binReset(){
+  bin = {
+    arr: [3,6,7,11,32,33,53],
+    target: 7,
+    low: 0,
+    high: 6,
+    history: [],
+    done: false,
+    message: 'Target is 7 in [3, 6, 7, 11, 32, 33, 53].'
+  };
+  bin.mid = Math.floor((bin.low+bin.high)/2);
+  binRender();
+}
+function binStep(){
+  if (bin.done) return;
+  if (bin.low > bin.high) {
+    bin.done = true;
+    bin.message = 'Base case reached: the range is invalid, so the target is not found.';
+    binRender();
+    return;
+  }
+  const mid = Math.floor((bin.low + bin.high)/2);
+  bin.mid = mid;
+  bin.history.push({low: bin.low, high: bin.high, note: `search(${bin.low}, ${bin.high})`});
+  const val = bin.arr[mid];
+  if (val === bin.target) {
+    bin.done = true;
+    bin.message = `<b>Found it!</b> ${bin.target} is at index ${mid}.`;
+  } else if (bin.target < val) {
+    bin.high = mid - 1;
+    bin.message = `Compare ${bin.target} with middle ${val}. ${bin.target} is smaller, so search the left half.`;
+  } else {
+    bin.low = mid + 1;
+    bin.message = `Compare ${bin.target} with middle ${val}. ${bin.target} is larger, so search the right half.`;
+  }
+  binRender();
+}
+
+// ---------- Ordered list ----------
+let ordered = [3,6,7,11,32,33,53];
+function orderedRender(){
+  renderBoxes('orderedList', ordered);
+}
+function orderedReset(){
+  ordered = [3,6,7,11,32,33,53];
+  orderedRender();
+  const out = document.getElementById('orderedOutput');
+  if (out) out.innerHTML = 'Insert a value and it will land in the correct sorted position.';
+}
+function orderedInsert(){
+  const input = document.getElementById('ordInput');
+  const out = document.getElementById('orderedOutput');
+  if (!input || !out) return;
+  const v = Number(input.value);
+  if (Number.isNaN(v)) return;
+  let i = 0;
+  while (i < ordered.length && ordered[i] < v) i++;
+  ordered.splice(i, 0, v);
+  orderedRender();
+  out.innerHTML = `<b>Inserted ${v}.</b><br>It belongs at position ${i}.`;
+  input.value = '';
+}
+
+// ---------- Invariant / sorted check demo ----------
+let invIndex = 0;
+const invList = [3,6,7,11,32,33,53];
+function invRender(){
+  const el = document.getElementById('invDemo');
+  if (!el) return;
+  el.innerHTML = '';
+  invList.forEach((v, i) => {
+    const box = document.createElement('div');
+    box.className = 'array-cell';
+    box.textContent = v;
+    if (i === invIndex) box.classList.add('active');
+    if (i === invIndex + 1) box.classList.add('mid');
+    el.appendChild(box);
+    if (i < invList.length-1) {
+      const ar = document.createElement('div');
+      ar.className = 'chip';
+      ar.style.padding='7px 10px';
+      ar.textContent='→';
+      el.appendChild(ar);
+    }
+  });
+  const out = document.getElementById('invOutput');
+  if (out) out.textContent = invIndex < invList.length-1 ? `Checking pair ${invList[invIndex]} and ${invList[invIndex+1]}.` : 'Every adjacent pair is in order, so the list is sorted.';
+}
+function invCheck(){
+  if (invIndex < invList.length - 2) invIndex++;
+  else invIndex = invList.length - 1;
+  invRender();
+}
+function invReset(){ invIndex = 0; invRender(); }
+
+// ---------- Bubble sort ----------
+let bubble = {arr:[5,4,3,2,1], pass:0, lastSwapped: false};
+function bubbleRender(){
+  renderBoxes('bubbleViz', bubble.arr, {suffix: bubble.pass});
+  const out = document.getElementById('bubbleViz').nextElementSibling?.nextElementSibling?.nextElementSibling;
+}
+function bubblePass(){
+  if (bubble.pass >= bubble.arr.length - 1) return;
+  const n = bubble.arr.length;
+  let swapped = false;
+  for (let i=0; i<n-1-bubble.pass; i++) {
+    if (bubble.arr[i] > bubble.arr[i+1]) {
+      [bubble.arr[i], bubble.arr[i+1]] = [bubble.arr[i+1], bubble.arr[i]];
+      swapped = true;
+    }
+  }
+  bubble.pass += 1;
+  bubble.lastSwapped = swapped;
+  bubbleRender();
+  const out = document.getElementById('bubbleViz').parentElement.querySelector('.small');
+  if (out) out.textContent = swapped ? 'A pass moved the largest remaining item to the end.' : 'No swaps means adaptive bubble sort can stop early.';
+}
+function bubbleReset(){ bubble = {arr:[5,4,3,2,1], pass:0, lastSwapped: false}; bubbleRender(); }
+
+// ---------- Selection sort ----------
+let selection = {arr:[5,4,3,2,1], pass:0};
+function selectionRender(){
+  renderBoxes('selectionViz', selection.arr, {suffix: selection.pass});
+}
+function selectionPass(){
+  const n = selection.arr.length;
+  if (selection.pass >= n-1) return;
+  const end = n - selection.pass;
+  let max_j = 0;
+  for (let j=1; j<end; j++) {
+    if (selection.arr[j] > selection.arr[max_j]) max_j = j;
+  }
+  const target = end - 1;
+  if (target !== max_j) {
+    [selection.arr[target], selection.arr[max_j]] = [selection.arr[max_j], selection.arr[target]];
+  }
+  selection.pass += 1;
+  selectionRender();
+}
+function selectionReset(){ selection = {arr:[5,4,3,2,1], pass:0}; selectionRender(); }
+
+// ---------- Insertion sort ----------
+let insertion = {arr:[5,4,3,2,1], i:1};
+function insertionRender(){
+  renderBoxes('insertionViz', insertion.arr, {prefix: insertion.i});
+}
+function insertionStep(){
+  const n = insertion.arr.length;
+  if (insertion.i >= n) return;
+  let j = insertion.i;
+  while (j > 0 && insertion.arr[j-1] > insertion.arr[j]) {
+    [insertion.arr[j-1], insertion.arr[j]] = [insertion.arr[j], insertion.arr[j-1]];
+    j -= 1;
+  }
+  insertion.i += 1;
+  insertionRender();
+}
+function insertionReset(){ insertion = {arr:[5,4,3,2,1], i:1}; insertionRender(); }
+
+// ---------- Cocktail sort ----------
+let cocktail = {arr:[9,8,7,6,5,4,3,2,1,0], left:0, right:9};
+function cocktailRender(){
+  renderBoxes('cocktailViz', cocktail.arr, {prefix: cocktail.left, suffix: cocktail.arr.length - 1 - cocktail.right});
+}
+function cocktailPass(){
+  let swapped = false;
+  for (let i=cocktail.left; i<cocktail.right; i++) {
+    if (cocktail.arr[i] > cocktail.arr[i+1]) {
+      [cocktail.arr[i], cocktail.arr[i+1]] = [cocktail.arr[i+1], cocktail.arr[i]];
+      swapped = true;
+    }
+  }
+  cocktail.right -= 1;
+  for (let i=cocktail.right; i>cocktail.left; i--) {
+    if (cocktail.arr[i] < cocktail.arr[i-1]) {
+      [cocktail.arr[i], cocktail.arr[i-1]] = [cocktail.arr[i-1], cocktail.arr[i]];
+      swapped = true;
+    }
+  }
+  cocktail.left += 1;
+  cocktailRender();
+}
+function cocktailReset(){ cocktail = {arr:[9,8,7,6,5,4,3,2,1,0], left:0, right:9}; cocktailRender(); }
+
+// ---------- Tabs ---------- 
+function onSlideChange(i){
+  // nothing required, but can reset or resize if needed
+}
+
+// ---------- initial render ----------
+function initDeck(){
+  guessRangeRender();
+  binReset();
+  orderedRender();
+  invRender();
+  bubbleRender();
+  selectionRender();
+  insertionRender();
+  cocktailRender();
+  show(0);
+}
+document.addEventListener('DOMContentLoaded', initDeck);
+</script>
+
+</body>
+</html>

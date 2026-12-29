@@ -1,0 +1,1151 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Python Fundamentals — Interactive Week 1 · Responsible AI</title>
+<style>
+:root{
+  --bg:#071421; --bg2:#0d2433; --ink:#f7f4ea; --muted:#a8c5d0;
+  --card:#fff7e8; --card2:#e9fbff; --teal:#26d9c7; --cyan:#65d8ff;
+  --coral:#ff6f61; --pink:#ff4f9a; --yellow:#ffd166; --green:#73e2a7;
+  --purple:#9b7cff; --shadow:0 22px 55px rgba(0,0,0,.32);
+  --radius:28px;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;font-family:Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;background:linear-gradient(135deg,var(--bg),#0b1022 55%,#1b102b);color:var(--ink);overflow:hidden}
+body:before{content:"";position:fixed;inset:-25%;background:radial-gradient(circle at 20% 15%,rgba(38,217,199,.22),transparent 28%),radial-gradient(circle at 85% 20%,rgba(255,79,154,.16),transparent 25%),radial-gradient(circle at 50% 100%,rgba(255,209,102,.13),transparent 28%);pointer-events:none;filter:blur(1px)}
+.deck{height:100vh;width:100vw;position:relative;z-index:1}
+
+
+.slide{display:none;height:100vh;width:100vw;padding:24px 64px 48px 64px;position:absolute;inset:0;overflow:hidden}
+.slide.active{display:flex;flex-direction:column;animation:slideIn .35s ease-out}
+@keyframes slideIn{from{opacity:0;transform:translateY(18px) scale(.99)}to{opacity:1;transform:none}}
+.topline{display:flex;justify-content:space-between;align-items:center;color:var(--muted);font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.badge{display:inline-flex;align-items:center;gap:8px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);border-radius:999px;padding:8px 14px;color:#d8fbff;font-weight:800}
+.badge:before{content:"";width:9px;height:9px;border-radius:99px;background:var(--coral);box-shadow:0 0 18px var(--coral)}
+h1{font-size:clamp(54px,7vw,106px);line-height:.92;margin:0 0 22px;font-weight:950;letter-spacing:-.06em;text-wrap:balance}
+h2{
+  font-size:clamp(32px,3.8vw,58px);
+  line-height:1;
+  margin:0 0 18px;
+  font-weight:950;
+  letter-spacing:-.04em;
+  text-wrap:balance;
+}
+h3{font-size:28px;margin:0 0 12px;font-weight:900;letter-spacing:-.02em}.lead{font-size:26px;line-height:1.35;color:#d7edf3;max-width:900px}.small{font-size:16px;color:var(--muted)}
+.accent{color:var(--teal)}.hot{color:var(--coral)}.sun{color:var(--yellow)}.pink{color:var(--pink)}.green{color:var(--green)}.purple{color:var(--purple)}
+.grid{display:grid;gap:18px}.g2{grid-template-columns:1fr 1fr}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}.grow{flex:1;align-content:center}.center{display:grid;place-items:center;text-align:center}.row{display:flex;gap:24px;align-items:stretch}.stack{display:flex;flex-direction:column;gap:18px}
+.card{background:var(--card);color:#112331;border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);border:2px solid rgba(255,255,255,.28);position:relative;overflow:hidden}.card.blue{background:var(--card2)}.card.dark{background:#121b28;color:#f8fbff;border-color:rgba(101,216,255,.24)}.card.coral{background:#ffe6df}.card.green{background:#e7ffe9}.card.purple{background:#eee8ff}.card.yellow{background:#fff1c7}.card h3{color:#0e2330}.card.dark h3{color:#fff}.card p,.card li{font-size:20px;line-height:1.35}.card ul{margin:12px 0 0;padding-left:1.1em}.card .emoji{font-size:54px;margin-bottom:10px}.pill{display:inline-flex;border-radius:999px;padding:8px 12px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.12);font-size:15px;font-weight:850;color:#dcfaff}.card .pill{background:#0b2633;color:#dffaff}
+.code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;background:#0d1117;color:#f3f8ff;border-radius:18px;padding:22px;font-size:21px;line-height:1.55;box-shadow:0 18px 40px rgba(0,0,0,.25);white-space:pre-wrap}.code .cm{color:#8b949e}.code .kw{color:#ff7b72}.code .str{color:#a5d6ff}.code .num{color:#ffd166}.code .good{color:#73e2a7}.code .bad{color:#ff6f61}
+.bigicon{font-size:110px;filter:drop-shadow(0 12px 22px rgba(0,0,0,.3))}.mini-title{font-size:18px;text-transform:uppercase;letter-spacing:.12em;color:var(--yellow);font-weight:900;margin-bottom:8px}.divider{height:3px;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:99px;margin:12px 0 24px}
+.nav{position:fixed;left:0;right:0;bottom:0;height:62px;z-index:99;display:flex;align-items:center;gap:18px;padding:0 28px;background:rgba(4,11,18,.75);backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.08)}.nav button{border:0;border-radius:999px;padding:12px 18px;background:#f7f4ea;color:#071421;font-weight:900;cursor:pointer}.nav button:hover{transform:translateY(-1px)}.bar{height:12px;flex:1;background:rgba(255,255,255,.12);border-radius:999px;overflow:hidden}.fill{height:100%;width:0;background:linear-gradient(90deg,var(--teal),var(--pink),var(--yellow));border-radius:999px;transition:.25s}.counter{font-weight:900;color:#d8fbff;min-width:70px;text-align:right}.kbd{border:1px solid rgba(255,255,255,.25);border-bottom-width:3px;border-radius:8px;padding:2px 7px;color:#fff;font-weight:900;background:rgba(255,255,255,.08)}
+.quiz .option{width:100%;text-align:left;margin:10px 0;border:2px solid rgba(7,20,33,.18);background:#fffaf0;color:#102332;border-radius:18px;padding:18px 20px;font-size:20px;font-weight:850;cursor:pointer;transition:.18s}.quiz .option:hover{transform:translateX(5px);border-color:var(--teal)}.quiz .option.correct{background:#dfffe9;border-color:#1fcf86}.quiz .option.wrong{background:#ffe1df;border-color:#ff6f61}.feedback{min-height:42px;margin-top:12px;font-size:20px;font-weight:900}.reveal{opacity:0;transform:translateY(12px);transition:.3s}.show .reveal,.reveal.visible{opacity:1;transform:none}.tap{cursor:pointer}.answer{display:none;margin-top:14px}.answer.visible{display:block;animation:slideIn .25s ease-out}.tabs{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px}.tabs button{border:0;border-radius:999px;padding:12px 16px;background:rgba(255,255,255,.13);color:#effcff;font-weight:900;cursor:pointer}.tabs button.active{background:var(--yellow);color:#111}.tabpane{display:none}.tabpane.active{display:block}.flipcard{min-height:230px;perspective:1000px;cursor:pointer}.flipinner{position:relative;width:100%;height:100%;min-height:230px;transition:transform .55s;transform-style:preserve-3d}.flipcard.flipped .flipinner{transform:rotateY(180deg)}.front,.back{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:28px;display:flex;flex-direction:column;justify-content:center}.front{background:#fff7e8;color:#112331}.back{background:#d9fff8;color:#062b2b;transform:rotateY(180deg)}
+.memory{display:grid;grid-template-columns:1fr .18fr 1.2fr;align-items:center;gap:18px}.varbox,.objbox{border-radius:22px;padding:22px;background:#fff7e8;color:#0f2230;box-shadow:var(--shadow);font-size:24px;font-weight:900}.arrow{font-size:70px;color:var(--yellow);text-align:center}.objbox{background:#e9fbff}.chips{display:flex;gap:12px;flex-wrap:wrap}.chip{border-radius:999px;background:#152536;color:#dffaff;border:1px solid rgba(255,255,255,.14);padding:10px 14px;font-weight:900}.card .chip{background:#102436;color:#dffaff}.sliderrow{display:flex;align-items:center;gap:18px;margin:12px 0}.sliderrow input{accent-color:var(--pink);width:180px}.output{font-size:28px;font-weight:950;background:#0e1825;color:#fff;border-radius:18px;padding:18px;margin-top:14px;min-height:74px}.visual-list{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}.item{border-radius:14px;background:#fff;color:#112331;padding:13px 17px;font-weight:950;box-shadow:0 8px 16px rgba(0,0,0,.14)}.item.active{background:var(--yellow)}.timeline{display:flex;gap:14px;align-items:center}.dotstep{flex:1;text-align:center;border-radius:22px;padding:18px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.13);font-weight:900}.dotstep b{display:block;font-size:42px;color:var(--teal)}.callout{border-left:8px solid var(--yellow);background:rgba(255,255,255,.1);padding:22px;border-radius:0 22px 22px 0;font-size:23px;color:#e8fbff}.spark{position:absolute;right:70px;top:92px;font-size:120px;opacity:.16;transform:rotate(10deg)}
+.note{position:absolute;right:80px;bottom:94px;max-width:420px;background:#fff0bd;color:#112331;border-radius:22px;padding:18px 22px;box-shadow:var(--shadow);font-weight:800}.note:before{content:"💡";font-size:24px;margin-right:8px}
+.ai-note{
+  position:absolute;
+  top:96px;
+  right:64px;
+  width:330px;
+  background:#eefcff;
+  color:#0f2230;
+  border-left:8px solid var(--teal);
+  border-radius:18px;
+  padding:15px 16px;
+  box-shadow:var(--shadow);
+  font-size:15px;
+  line-height:1.35;
+  z-index:6;
+}
+.ai-note b{display:block;font-size:17px;margin-bottom:6px;color:#082b35}
+.ai-note code{background:#d9f8ff;color:#071421;border-radius:6px;padding:1px 4px}
+.ai-note .verify{display:block;margin-top:8px;font-weight:900;color:#0f5d66}
+.ai-safe{font-size:34px;font-weight:950;color:#0e2330;margin:0 0 10px}.ai-rule{font-size:24px;line-height:1.35;font-weight:900}.ai-small{font-size:18px;line-height:1.35}
+.section{justify-content:center}.section h1{font-size:clamp(72px,8vw,120px)}.section .lead{max-width:820px}.activity{border:2px dashed rgba(255,255,255,.35);border-radius:32px;padding:28px;background:rgba(255,255,255,.07)}
+
+
+.compact-slide h2{
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  margin-bottom: 18px;
+}
+
+.compact-card{
+  padding: 22px 24px;
+  border-radius: 24px;
+}
+
+.compact-card h3{
+  margin-bottom: 10px;
+}
+
+.tiny-code{
+  font-size: 0.78rem;
+  line-height: 1.35;
+}
+
+.visual-list.compact{
+  gap: 10px;
+  margin: 12px 0 16px;
+}
+
+.visual-list.compact .item{
+  padding: 8px 12px;
+  font-size: 0.95rem;
+}
+
+.small-text{
+  font-size: 0.95rem;
+  line-height: 1.35;
+}
+.slide::after{content:"© Lina Kloub";position:absolute;right:34px;bottom:72px;font-size:11px;letter-spacing:.04em;color:rgba(255,255,255,.48);z-index:3}
+.typehero{display:grid;grid-template-columns:1.05fr .95fr;gap:28px;align-items:stretch;flex:1}.typebadge{display:inline-flex;align-items:center;gap:10px;border-radius:999px;padding:9px 14px;background:#101c2a;color:#eaffff;font-weight:950;width:max-content}.typebadge b{font-size:20px}.type-card{min-height:470px;display:flex;flex-direction:column;justify-content:space-between}.analogy{font-size:25px;line-height:1.25;font-weight:850;margin:14px 0}.usecase{font-size:19px;line-height:1.35;color:#243845}.playbox{border-radius:24px;padding:24px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.12);box-shadow:var(--shadow)}.playbox h3{color:#fff}.actionbtn{border:0;border-radius:999px;background:linear-gradient(90deg,var(--teal),var(--cyan));color:#071421;font-weight:950;font-size:18px;padding:13px 18px;margin:8px 8px 8px 0;cursor:pointer;box-shadow:0 12px 22px rgba(0,0,0,.22)}.actionbtn:hover{transform:translateY(-2px)}.ghostbtn{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.18)}.switch{width:92px;height:48px;border-radius:99px;background:#2a3140;position:relative;display:inline-flex;align-items:center;padding:5px;cursor:pointer;vertical-align:middle}.switch span{width:38px;height:38px;border-radius:99px;background:#ff6f61;display:block;transition:.25s}.switch.on span{transform:translateX(44px);background:#73e2a7}.meter{height:16px;border-radius:99px;background:rgba(255,255,255,.13);overflow:hidden;margin:16px 0}.meter div{height:100%;background:linear-gradient(90deg,var(--pink),var(--yellow));width:0;transition:.3s}.tuple-lock{font-size:84px;text-align:center;filter:drop-shadow(0 10px 18px rgba(0,0,0,.3))}.keyrow{display:flex;gap:12px;flex-wrap:wrap;margin:16px 0}.keybtn{border:2px solid rgba(255,255,255,.18);border-radius:16px;background:#fff7e8;color:#102332;font-weight:950;padding:16px 18px;cursor:pointer}.keybtn:hover{border-color:var(--yellow);transform:translateY(-2px)}.valuebox{min-height:76px;border-radius:18px;background:#0d1117;color:#fff;padding:20px;font-size:24px;font-weight:950}.setdrop{min-height:78px;border-radius:18px;background:#0d1117;padding:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}.mini-note{font-size:15px;color:rgba(255,255,255,.7);margin-top:8px}
+
+@media(max-width:900px){.slide{padding:56px 24px 80px;overflow:auto}.g2,.g3,.g4{grid-template-columns:1fr}.row,.memory{grid-template-columns:1fr;display:grid}.arrow{transform:rotate(90deg)}h1{font-size:52px}h2{font-size:40px}.lead{font-size:21px}.nav{height:58px;padding:0 12px}.counter{min-width:52px}}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<section class="slide active section" data-title="Title">
+  <div class="topline"><span class="badge">CSE 2050 · Week 1</span><span>Interactive HTML deck</span></div>
+  <div class="spark">🐍</div>
+  <h1>Python Fundamentals<br></h1>
+  <p class="lead">A friendly launch into variables, data types, collections, control flow, functions, modules, files, and debugging.</p>
+  <div class="chips"><span class="chip">click quizzes</span><span class="chip">mini demos</span><span class="chip">partner prompts</span><span class="chip">keyboard friendly</span></div>
+</section>
+
+
+<section class="slide" data-title="Objectives">
+  <div class="topline"><span class="badge">Learning goals</span><span>Module 1 map</span></div>
+  <h2>By the end, students can build a small Python program <span class="accent">from scratch.</span></h2>
+  <div class="grid g3 grow">
+    <div class="card"><h3>Vocabulary</h3><p>variables, values, functions, parameters, arguments, return values, mutable, immutable, modules</p></div>
+    <div class="card blue"><h3>Building blocks</h3><p>sequence, selection, iteration using statements, <code>if</code>, <code>for</code>, and <code>while</code>.</p></div>
+    <div class="card yellow"><h3>Data types</h3><p>ints, floats, bools, strings, lists, tuples, sets, dictionaries, and <code>None</code>.</p></div>
+    <div class="card green"><h3>Collections</h3><p>slice, update, loop over, and choose the right sequence and collection.</p></div>
+    <div class="card coral"><h3>Functions + modules</h3><p>write functions, import modules, and organize code.</p></div>
+    <div class="card purple"><h3>Real programs</h3><p>read files, handle errors, debug, and combine ideas.</p></div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="AI as a Learning Partner">
+  <div class="topline"><span class="badge">Responsible AI</span><span>Learning Partner</span></div>
+  <h2>AI can help you learn — but it cannot learn for you.</h2>
+  <div class="grid g2 grow">
+    <div class="card green">
+      <h3>✅ Good AI Use</h3>
+      <ul>
+        <li>Explain a concept in a different way.</li>
+        <li>Generate extra practice questions.</li>
+        <li>Help interpret an error message.</li>
+        <li>Review code you already wrote.</li>
+        <li>Compare two approaches after you try first.</li>
+      </ul>
+    </div>
+    <div class="card coral">
+      <h3>⚠️ Risky AI Use</h3>
+      <ul>
+        <li>Submitting code you cannot explain.</li>
+        <li>Copying a full assignment solution.</li>
+        <li>Skipping tracing, testing, and debugging.</li>
+        <li>Trusting AI output without checking it.</li>
+        <li>Letting AI replace your own thinking.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="callout"><b>Course mantra:</b> If you cannot explain every line of code, you do not own the solution.</div>
+</section>
+
+<section class="slide" data-title="AI in Professional Practice">
+  <div class="topline"><span class="badge">Responsible AI</span><span>Professional Practice</span></div>
+  <h2>If AI is allowed in industry, why not here?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue">
+      <h3>How professionals use AI</h3>
+      <ul>
+        <li>Review AI-generated code carefully.</li>
+        <li>Write and run tests.</li>
+        <li>Debug mistakes instead of hiding them.</li>
+        <li>Evaluate tradeoffs: speed, memory, readability.</li>
+        <li>Verify correctness before sharing code.</li>
+      </ul>
+    </div>
+    <div class="card yellow">
+      <h3>Why this matters in CSE 2050</h3>
+      <p>The goal of this course is not simply to produce code.</p>
+      <p>The goal is to understand data structures, object-oriented design, and problem solving.</p>
+      <p class="ai-rule">AI can assist programming. Understanding remains your responsibility.</p>
+    </div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Big picture">
+  <div class="topline"><span class="badge">Part 0</span><span>Why data structures?</span></div>
+  <h1>Data is everywhere.<br><span class="hot">Structure</span> makes it useful.</h1>
+  <p class="lead">Genomes, photos, maps, videos, playlists, grades, and game states all need a way to be found, updated, added, and deleted efficiently.</p>
+</section>
+
+<section class="slide" data-title="What data looks like">
+  <div class="topline"><span class="badge">Warm-up</span><span>Ask: what data did you use today?</span></div>
+  <h2>Not all data looks like numbers.</h2>
+  <div class="grid g4 grow">
+    <div class="card blue"><div class="emoji">🧬</div><h3>Genome</h3><p>Very long strings of biological information.</p></div>
+    <div class="card coral"><div class="emoji">📸</div><h3>Pictures</h3><p>Millions of pixels, each storing color.</p></div>
+    <div class="card green"><div class="emoji">🗺️</div><h3>Maps</h3><p>Locations, roads, routes, and distances.</p></div>
+    <div class="card yellow"><div class="emoji">🎬</div><h3>Videos</h3><p>Images + sound + timing.</p></div>
+  </div>
+  <div class="note">Question: What would make searching this data fast?</div>
+</section>
+
+<section class="slide" data-title="Data structures">
+  <div class="topline"><span class="badge">Core idea</span><span>ADT vs Data structure</span></div>
+  <h2>A data structure is a <span class="accent">smart organization</span> of information.</h2>
+  <div class="grid g2 grow">
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🧩</div><h3>Abstract Data Type</h3><p>Click me.</p></div><div class="back"><h3>ADT = rules of behavior</h3><p>What values exist? What operations are allowed? No implementation details yet.</p><p><b>Examples:</b> stack & queue</p></div></div></div>
+    <div class="flipcard"><div class="flipinner"><div class="front"><div class="emoji">🏗️</div><h3>Data structure</h3><p>Click me.</p></div><div class="back"><h3>Data structure = how it is built</h3><p>The concrete representation and code that make the ADT work.</p><p><b>Examples:</b> list, set, linkedlist, and heap </p></div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Why Python">
+  <div class="topline"><span class="badge">Why Python?</span><span>Language choice</span></div>
+  <h2>Python is popular because it lets beginners focus on <span class="sun">ideas</span>.</h2>
+  <div class="grid g3 grow">
+    <div class="card"><div class="emoji">🌱</div><h3>Easy to read</h3><p>Less syntax noise; more attention on problem solving.</p></div>
+    <div class="card blue"><div class="emoji">🧰</div><h3>General purpose</h3><p>Used in data science, AI, web, automation, scripts, and teaching.</p></div>
+    <div class="card coral"><div class="emoji">🧱</div><h3>Supports OOP</h3><p>Great bridge to data structures and object-oriented design.</p></div>
+  </div>
+  <div class="callout">Fun origin: Python was named after <em>Monty Python</em>, not the snake.</div>
+</section>
+
+<section class="slide section" data-title="Part 1">
+  <div class="topline"><span class="badge">Part 1</span><span>Language basics</span></div>
+  <h1>Statements, values, variables.</h1>
+  <p class="lead">Python runs statements from top to bottom, and names point to objects.</p>
+</section>
+
+<section class="slide" data-title="Statements">
+  <div class="topline"><span class="badge">Statement</span><span>Smallest executable unit</span></div>
+  <h2>A statement is one instruction Python can run.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><h3>Examples</h3><div class="code">print(<span class="str">"hello, world"</span>)
+x = <span class="num">1</span>
+y = x + <span class="num">4</span></div></div>
+    <div class="card blue"><h3>Teaching move</h3><p>Read the program like a recipe. The interpreter executes statements one after another.</p><div class="timeline"><div class="dotstep"><b>1</b>read</div><div class="dotstep"><b>2</b>run</div><div class="dotstep"><b>3</b>move on</div></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Values and types">
+  <div class="topline"><span class="badge">Values</span><span>Data objects</span></div>
+  <h2>A value is a piece of information. Every object has <span class="accent">identity, type, value.</span></h2>
+  <div class="grid g3 grow">
+    <div class="card"><h3>Identity</h3><p>A unique id for the object during the run.</p><div class="code">x = <span class="str">"hi"</span> <br>id(x) <span class="cm">#6756678</span></div></div>
+    <div class="card blue"><h3>Type</h3><p>What operations make sense for this object.</p><div class="code">x = <span class="str">"hi"</span> <br>type(<span class="str">x</span>) <span class="cm"># class "str"</class></span></class></div></div>
+    <div class="card coral"><h3>Value</h3><p>The actual data stored by the object.</p><div class="code">x = <span class="str">"hi"</span> <br>print(x) <span class="cm">#hi</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Variables">
+  <div class="topline"><span class="badge">Variables</span><span>Names refer to values</span></div>
+  <h2>A variable is a <span class="sun">name tag</span>, not a magic box.</h2>
+  <div class="memory grow">
+    <div class="varbox">student_count<br><span class="small">variable name</span></div>
+    <div class="arrow">➡</div>
+    <div class="objbox">28<br><span class="small">object: id + type int + value 28</span></div>
+    <div class="code">window_size_x = <span class="num">500</span>
+employee_name = <span class="str">"john"</span>
+print(x)  <span class="cm"># NameError if x was never assigned</span></div>
+  </div>
+  
+</section>
+
+<section class="slide" data-title="Variable names">
+  <div class="topline"><span class="badge">Naming rules</span><span>Python will reject some names</span></div>
+  <h2>Name variables like you are writing for a future teammate.</h2>
+  <div class="grid g2 grow">
+    <div class="card coral"><h3>Python rejects</h3><ul><li>starts with digit: <code>3rd_place</code></li><li>contains spaces: <code>my var</code></li><li>punctuation: <code>x-y</code></li><li>keywords: <code>class</code>, <code>def</code>, <code>if</code></li></ul></div>
+    <div class="card green"><h3>Community style</h3><ul><li>lowercase start: <code>user_name</code></li><li>Use underscore to separate multiple words: <code>total_score</code></li><li>constants (fixed and never be changed) in CAPS: <code>MAX_TRIES</code></li><li>descriptive: <code>price</code> beats <code>x</code></li></ul></div>
+    <div class="callout"><b>Micro habit:</b> good names reduce debugging time.</div>
+
+  </div>
+</section>
+
+
+<section class="slide" data-title="Object model">
+  <div class="topline"><span class="badge">Mental model</span><span>Names → objects</span></div>
+  <h2>Python variables point to objects.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Object facts</h3><ul><li>Identity never changes.</li><li>Type never changes.</li><li>Value may or may not change.</li></ul></div>
+    <div class="card dark"><h3>Quick check</h3><div class="code">x = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+y = x
+print(x is y)  <span class="cm"># True</span></div></div>
+  </div>
+  <div class="note">Use <code>is</code> for identity. Use <code>==</code> for equality.</div>
+</section>
+
+<section class="slide" data-title="Mutable immutable">
+  <div class="topline"><span class="badge">Objects</span><span>Mutable vs immutable</span></div>
+  <h2><span class="green">Mutable</span> can change. <span class="hot">Immutable</span> makes a new object.</h2>
+  <div class="grid g2 grow">
+    <div class="card green"><h3>Mutable</h3><p>Lists, dictionaries, and sets can be changed in place.</p><div class="code">scores = [<span class="num">10</span>, <span class="num">20</span>]
+scores.append(<span class="num">30</span>)
+<span class="cm"># same list object, changed contents</span></div></div>
+    <div class="card coral"><h3>Immutable</h3><p>Ints, floats, bools, strings, and tuples cannot be changed in place.</p><div class="code">name = <span class="str">"lina"</span>
+name = name.upper()
+<span class="cm"># new string object</span></div></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Explain mutability to a beginner using a real-life analogy." <span class="verify">Then verify: Which Python types are mutable in our slide?</span></div>
+</section>
+
+
+
+<section class="slide" data-title="Quiz assignment">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 1</span></div>
+  <h2>What does this print?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="mini-title">Trace this code</div><div class="code">x = <span class="num">10</span>
+y = x
+x = <span class="num">20</span>
+
+print(y)</div></div>
+    <div class="card quiz" data-answer="B">
+      <button class="option" data-choice="A">A) 20 — because y follows whatever x is</button>
+      <button class="option" data-choice="B">B) 10 — y copied the value 10, and never changes</button>
+      <button class="option" data-choice="C">C) None — y was never explicitly set</button>
+      <button class="option" data-choice="D">D) Error — you cannot assign one variable to another</button>
+      <div class="feedback"></div>
+    </div>
+  </div>
+</section>
+
+<section class="slide" data-title="Comments docstrings">
+  <div class="topline"><span class="badge">Readable code</span><span>Comments + docstrings</span></div>
+  <h2>Comments explain <span class="sun">why</span>. Docstrings explain <span class="accent">what</span>.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><h3>Comment</h3><div class="code">percentage = (minute * <span class="num">100</span>) / <span class="num">60</span>
+<span class="cm"># percentage of an hour</span></div></div>
+    <div class="card dark"><h3>Docstring</h3><div class="code"><span class="kw">def</span> circle_area(radius):
+    <span class="str">"""Return area of a circle."""</span>
+    <span class="kw">return</span> math.pi * radius**<span class="num">2</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Why Docstrings Matter">
+  <div class="topline">
+    <span class="badge">Professional Python</span>
+    <span>Docstrings</span>
+  </div>
+
+  <h2>📖 Docstrings are built-in documentation for your code.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card">
+      <h3>🤔 Why should we use them?</h3>
+
+      <ul class="nice-list">
+        <li>✅ Explain what a function does</li>
+        <li>✅ Help other programmers understand your code</li>
+        <li>✅ Make your future self happy </li>
+        <li>✅ Expected in professional software projects</li>
+        <li>✅ To access it <code>print(calculate_gpa.__doc__) or help(calculate_gpa)</code></li>
+      </ul>
+
+      <div class="callout success" style="color:#14532d;">
+        Good code works.<br>
+        Great code is easy to understand.
+      </div>
+      <div class="footer-note">
+    💡 Think of a docstring as the instruction manual that comes with your function.
+  </div>
+    </div>
+
+    <div class="card dark">
+      <h3>🐍 Example</h3>
+
+      <div class="code">
+<span class="kw">def</span> calculate_gpa(grades):
+    <span class="str">"""
+    Calculate and return a student's GPA.
+    Parameters:
+        grades (list): list of numeric grades
+    Returns:
+        float: GPA value """</span>
+    <span class="kw">return</span> sum(grades) / len(grades)
+      </div>
+    </div>
+
+  </div>
+  </section>
+
+
+<section class="slide section" data-title="Part 2">
+  <div class="topline"><span class="badge">Part 2</span><span>Data types</span></div>
+  <h1>Choose the right container for the job.</h1>
+  <p class="lead">Types decide what operations are legal, what values are allowed, and how data behaves in memory.</p>
+</section>
+
+<section class="slide" data-title="Type map">
+  <div class="topline"><span class="badge">Python data types</span><span>Click a tab</span></div>
+  <h2>Python values come in families.</h2>
+  <div class="tabs" data-tabgroup="types"><button class="active" data-tab="atomic">Atomic</button><button data-tab="seq">Sequences</button><button data-tab="sets">Sets</button><button data-tab="dicts">Dictionaries</button><button data-tab="none">None</button></div>
+  <div class="grow card dark">
+    <div class="tabpane active" data-pane="atomic"><h3>Atomic types</h3><p><span class="pill">int</span> <span class="pill">float</span> <span class="pill">bool</span></p><div class="code">age = <span class="num">18</span>
+gpa = <span class="num">3.7</span>
+is_logged_in = <span class="kw">True</span></div></div>
+    <div class="tabpane" data-pane="seq"><h3>Sequences</h3><p><span class="pill">str</span> <span class="pill">list</span> <span class="pill">tuple</span></p><div class="code">name = <span class="str">"Ada"</span>
+scores = [<span class="num">92</span>, <span class="num">88</span>]
+point = (<span class="num">4</span>, <span class="num">7</span>)</div></div>
+    <div class="tabpane" data-pane="sets"><h3>Set</h3><p>Unordered collection with no duplicate elements.</p><div class="code">unique_ids = {<span class="num">101</span>, <span class="num">102</span>, <span class="num">101</span>}
+<span class="cm"># {101, 102}</span></div></div>
+    <div class="tabpane" data-pane="dicts"><h3>Dictionary</h3><p>Key → value mapping. Since Python 3.7, dictionaries preserve insertion order.</p><div class="code">grade = {<span class="str">"Ada"</span>: <span class="num">95</span>, <span class="str">"Lin"</span>: <span class="num">88</span>}</div></div>
+    <div class="tabpane" data-pane="none"><h3>None</h3><p>Represents the absence of a value.</p><div class="code">result = <span class="kw">None</span>
+print(type(result))</div></div>
+  </div>
+</section>
+
+
+
+<section class="slide datatype" data-title="None type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>NoneType</span></div>
+  <h2>🚫 <span class="purple">None</span> means “no value yet.”</h2>
+  <div class="typehero">
+    <div class="card purple type-card"><div><span class="typebadge"><b>NoneType</b> placeholder</span><p class="analogy">Think: an empty parking spot reserved for later.</p><p class="usecase">Use <code>None</code> when a value is missing, optional, or not computed yet. <br> None is immutable. </p></div><div class="code">advisor = <span class="kw">None</span>
+print(type(advisor))
+<span class="cm"># &lt;class 'NoneType'&gt;</span></div></div>
+    <div class="playbox"><h3>Quick check</h3><p class="lead">What does this print?</p><div class="code">result = <span class="kw">None</span>
+print(result == <span class="kw">None</span>)</div><button class="actionbtn" onclick="toggleAnswer('noneCheck')">Reveal</button><div class="answer valuebox" id="noneCheck">True — but the preferred style is <code>result is None</code>.</div></div>
+  </div>
+</section>
+
+<section class="slide datatype" data-title="Boolean type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>bool</span></div>
+  <h2>✅ <span class="green">Boolean</span> is a yes/no decision.</h2>
+  <div class="typehero">
+    <div class="card green type-card"><div><span class="typebadge"><b>bool</b> True / False</span><p class="analogy">Think: a light switch — on or off.</p><p class="usecase">Use booleans for conditions, flags, and decisions in <code>if</code> statements. <br> bool is immutable.</p></div><div class="code">is_passing = <span class="kw">True</span>
+if is_passing:
+    print(<span class="str">"Nice work!"</span>)</div></div>
+    <div class="playbox"><h3>Toggle the value</h3><div class="switch" id="boolSwitch" onclick="toggleBool()"><span></span></div><div class="output" id="boolOut">is_passing = False</div><div class="mini-note">A condition asks: is this True enough to run?</div></div>
+  </div>
+</section>
+
+<section class="slide datatype" data-title="String type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>str</span></div>
+  <h2>📝 <span class="cyan">String</span> stores text.</h2>
+  <div class="typehero">
+    <div class="card blue type-card"><div><span class="typebadge"><b>str</b> sequence of characters</span><p class="analogy">Think: a text message.</p><p class="usecase">Use strings for names, messages, file paths, and anything that should be treated as text. <br> String is immutable.</p></div><div class="code">name = <span class="str">"Ada"</span>
+course = <span class="str">"CSE 2050"</span>
+print(name.upper())</div></div>
+    <div class="playbox"><h3>Build a string</h3><div class="code"><span class="str">"Python"</span> * n</div><div class="meter"><div id="strMeter"></div></div><button class="actionbtn" onclick="growString()">Add one repeat</button><button class="actionbtn ghostbtn" onclick="resetString()">Reset</button><div class="output" id="strOut">Python</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Strings">
+  <div class="topline"><span class="badge">Sequence</span><span>String</span></div>
+  <h2>Strings are sequences of characters — and they are immutable.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">greeting = <span class="str">"Hello"</span> + <span class="str">" world!"</span>
+print(<span class="str">"Python"</span> * <span class="num">3</span>)
+
+name.upper()
+name.lower()
+name.replace(<span class="str">"a"</span>, <span class="str">"@"</span>)
+name.split()</div></div>
+    <div class="card blue"><h3>Prompt</h3><p>Why is <code>"cat" + 3</code> a TypeError?</p><div class="answer" id="stringAnswer"><p>Because Python does not know whether to add a number to text. Convert first: <code>"cat" + str(3)</code>.</p></div><button class="option" onclick="toggleAnswer('stringAnswer')">Reveal explanation</button></div>
+  </div>
+</section>
+
+<section class="slide datatype" data-title="Integer type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>int</span></div>
+  <h2>🔢 <span class="sun">Integer</span> stores whole numbers.</h2>
+  <div class="typehero">
+    <div class="card yellow type-card"><div><span class="typebadge"><b>int</b> whole number</span><p class="analogy">Think: number of students in a room.</p><p class="usecase">Use <code>int</code> for counts, indexes, scores, loop counters, and IDs. <br> int is immutable.</p></div><div class="code">students = <span class="num">28</span>
+week = <span class="num">1</span>
+print(students + <span class="num">2</span>)</div></div>
+    <div class="playbox"><h3>Counter demo</h3><button class="actionbtn" onclick="changeInt(1)">+1</button><button class="actionbtn ghostbtn" onclick="changeInt(-1)">−1</button><div class="output" id="intOut">students = 28</div><div class="mini-note">Whole number. No decimal part.</div></div>
+  </div>
+</section>
+
+
+<section class="slide datatype compact-slide" data-title="List type">
+  <div class="topline">
+    <span class="badge">Part 2 · Collections · Sequences</span>
+    <span>list</span>
+  </div>
+
+  <h2>List — ordered, mutable, uses brackets.</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card coral compact-card">
+      <h3>scores = [88, 95, 72, 90, 100]</h3>
+
+      <div class="visual-list compact">
+        <span class="item">88</span>
+        <span class="item">95</span>
+        <span class="item">72</span>
+        <span class="item">90</span>
+        <span class="item">100</span>
+      </div>
+
+      <p class="small-text">
+        Ordered means each item has a position:
+        <code>scores[0]</code> is <code>88</code>,
+        and <code>scores[-1]</code> is <code>100</code> <br>💡 Use a list when order matters and the collection needs to change.
+      </p>
+      <h3>Common operations</h3>
+
+      <div class="code tiny-code">
+scores.append(75)     <span class="cm"># add to end</span>
+scores.insert(0, 60)  <span class="cm"># add at index</span>
+scores.remove(72)     <span class="cm"># remove value</span>
+scores.pop()          <span class="cm"># remove last</span>
+scores.sort()         <span class="cm"># sort in place</span>
+len(scores)           <span class="cm"># size</span>
+100 in scores         <span class="cm"># True / False</span>
+      </div>
+   
+    </div>
+
+    <div class="card blue compact-card">
+      <h3>Mutable: lists can change</h3>
+
+      <div class="code tiny-code">
+scores = [90, 85]
+scores.append(100)
+print(scores)
+      </div>
+
+      <button class="reveal-btn"
+              onclick="this.nextElementSibling.classList.toggle('show')">
+        Show Output
+      </button>
+
+      <div class="reveal-box">
+        [90, 85, 100]
+      </div>
+
+      <h3>Mixed + nested lists</h3>
+
+      <div class="code tiny-code">
+mix = [1, 3.5, "hi", True, None]
+
+nested = [[1, 2], [3, 4]]
+nested[0][1]   <span class="cm"># 2</span>
+squares = [x*x for x in range(5)]
+      </div>
+    </div>
+
+  </div>
+
+
+  <div class="copyright">© Lina Kloub</div>
+</section>
+
+<section class="slide datatype" data-title="Tuple type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>tuple</span></div>
+  <h2>📍 <span class="purple">Tuple</span> is an ordered, fixed bundle.</h2>
+  <div class="typehero">
+    <div class="card purple type-card"><div><span class="typebadge"><b>tuple</b> ordered + immutable</span><p class="analogy">Think: GPS coordinates — keep the pair together.</p><p class="usecase">Use tuples for fixed groups, multiple assignment, coordinates, and returning multiple values. <br> tuple is immutable.</p></div><div class="code">location = (<span class="num">41.8</span>, <span class="num">-72.2</span>)
+x, y = <span class="num">10</span>, <span class="num">8</span>
+x, y = y, x</div></div>
+    <div class="playbox"><h3>Try to edit it</h3><div class="tuple-lock">🔒</div><button class="actionbtn" onclick="toggleAnswer('tupleLock')">location[0] = 99</button><div class="answer valuebox" id="tupleLock">TypeError — tuples do not support item assignment.</div></div>
+  </div>
+</section>
+
+<section class="slide datatype" data-title="Set type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>set</span></div>
+  <h2>🎲 <span class="green">Set</span> keeps unique items.</h2>
+  <div class="typehero">
+    <div class="card green type-card"><div><span class="typebadge"><b>set</b> unique + unordered</span><p class="analogy">Think: a guest list where duplicates disappear.</p><p class="usecase">Use sets when you care about membership, uniqueness, or comparing groups. <br> set is mutable.</p></div><div class="code">colors = {<span class="str">"red"</span>, <span class="str">"blue"</span>, <span class="str">"red"</span>}
+print(colors)
+<span class="cm"># red appears once</span></div></div>
+    <div class="playbox"><h3>Remove duplicates</h3><div class="setdrop" id="setBox"><span class="item">red</span><span class="item">blue</span><span class="item">red</span><span class="item">green</span></div><button class="actionbtn" onclick="cleanSet()">Convert to set</button><button class="actionbtn ghostbtn" onclick="resetSetBox()">Reset</button><div class="output" id="setOut">{'red', 'blue', 'red', 'green'}</div></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "What operations do Python sets support? Give one example for operation." <span class="verify">Then verify by running each example.</span></div>
+</section>
+
+<section class="slide datatype" data-title="Dictionary type">
+  <div class="topline"><span class="badge">Data type gallery</span><span>dict</span></div>
+  <h2>📚 <span class="hot">Dictionary</span> maps keys to values.</h2>
+  <div class="typehero">
+    <div class="card coral type-card"><div><span class="typebadge"><b>dict</b> key → value</span><p class="analogy">Think: a contact card or real dictionary lookup.</p><p class="usecase">Use dictionaries when you want to retrieve a value by name, ID, or label. <br> dictionary is mutable.</p></div><div class="code">student = {
+    <span class="str">"name"</span>: <span class="str">"Ada"</span>,
+    <span class="str">"major"</span>: <span class="str">"CS"</span>,
+    <span class="str">"year"</span>: <span class="num">1</span>
+}</div></div>
+    <div class="playbox"><h3>Click a key</h3><div class="keyrow"><button class="keybtn" onclick="dictReveal('name')">name</button><button class="keybtn" onclick="dictReveal('major')">major</button><button class="keybtn" onclick="dictReveal('year')">year</button></div><div class="valuebox" id="dictValue">student[?] → choose a key</div><div class="mini-note">A dictionary is fast lookup by key.</div></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Compare dictionaries and lists. When would you choose one over the other? Show a real-world example."</div>
+</section>
+
+<section class="slide" data-title="None numbers bools">
+  <div class="topline"><span class="badge">Atomic types</span><span>Mini tour</span></div>
+  <h2>Small values power big decisions.</h2>
+  <div class="grid g3 grow">
+    <div class="card yellow"><h3>Numbers</h3><p><code>int</code> for whole numbers, <code>float</code> for decimals.</p><div class="code">type(<span class="num">3</span>)
+type(<span class="num">3.14</span>)</div></div>
+    <div class="card blue"><h3>Boolean</h3><p><code>True</code> and <code>False</code> are not strings. They drive choices.</p><div class="code">x == y
+x != y
+x &gt;= y</div></div>
+    <div class="card coral"><h3>None</h3><p>Useful as a placeholder or default when there is no value yet.</p><div class="code">answer = <span class="kw">None</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Truthiness quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 2</span></div>
+  <h2>Which value is truthy?</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><p>Python treats many values as true when used in a condition. Empty values and zero are falsey.</p><div class="code">bool(?)</div></div>
+    <div class="card quiz" data-answer="D"><button class="option" data-choice="A">A) 0</button><button class="option" data-choice="B">B) ""</button><button class="option" data-choice="C">C) []</button><button class="option" data-choice="D">D) "abc"</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+
+<section class="slide" data-title="Operators">
+  <div class="topline"><span class="badge">Operators</span><span>Computations</span></div>
+  <h2>Operators are symbols that do work.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><h3>Math operators</h3><div class="code">+  -  *  /  //  %  **
+
+<span class="num">30</span> / <span class="num">60</span>   <span class="cm"># 0.5 -> division </span>
+<span class="num">30</span> // <span class="num">60</span>  <span class="cm"># 0 -> floor division</span>
+<span class="num">8</span> % <span class="num">5</span>     <span class="cm"># 3 -> modulo operator</span>
+<span class="num">5</span> ** <span class="num">2</span>    <span class="cm"># 25 -> exponentiation</span></div></div>
+    <div class="card quiz" data-answer="C"><h3>Check</h3><p>What is <code>17 % 5</code>?</p><button class="option" data-choice="A">A) 2.4</button><button class="option" data-choice="B">B) 3</button><button class="option" data-choice="C">C) 2</button><button class="option" data-choice="D">D) 15</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+
+
+
+<section class="slide" data-title="Collections chooser">
+  <div class="topline">
+    <span class="badge">Collections</span>
+    <span>Sequences vs Collections</span>
+  </div>
+
+  <h2>Collections store multiple values. Some collections are also <span class="accent">sequences</span>.</h2>
+
+  <div class="grid g3 grow">
+
+    <div class="card yellow">
+      <h3>String - sequence</h3>
+      <p>Sequence of characters.</p>
+      <code>"Python"</code>
+    </div>
+
+    <div class="card yellow">
+      <h3>List - sequence</h3>
+      <p>Ordered, mutable sequence.</p>
+      <code>[1, 2, 3]</code>
+    </div>
+
+    <div class="card yellow">
+      <h3>Tuple - sequence</h3>
+      <p>Ordered, immutable sequence.</p>
+      <code>(1, 2, 3)</code>
+    </div>
+
+  </div>
+
+  <div class="grid g2" style="margin-top:16px;">
+
+    <div class="card green">
+      <h3>Set</h3>
+      <p>Unique elements, no indexing.</p>
+      <code>{1, 2, 3}</code>
+    </div>
+
+    <div class="card green">
+      <h3>Dictionary</h3>
+      <p>Key-value mapping, unique keys, no indexing</p>
+      <code>{"id": 7}</code>
+    </div>
+
+  </div>
+
+  <div class="callout" style="margin-top:18px;">
+    <strong>Sequence Types:</strong> String, List, Tuple
+    &nbsp;•&nbsp;
+    <code>x[0]</code>
+    <code>x[1:3]</code>
+
+    <br>
+
+    <strong>Other Collections:</strong> Set and Dictionary store multiple values but are not sequence types.
+  </div>
+
+  <div class="copyright">© Lina Kloub</div>
+</section>
+
+
+<section class="slide section" data-title="Part 3">
+  <div class="topline"><span class="badge">Part 3</span><span>I/O and slicing</span></div>
+  <h1>Read, print, slice, loop.</h1>
+  <p class="lead">This is where students start treating collections as things they can inspect and transform.</p>
+</section>
+
+<section class="slide" data-title="Input output">
+  <div class="topline"><span class="badge">Console I/O</span><span>print + input</span></div>
+  <h2>Programs can talk to the console.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">print(<span class="str">"The answer is"</span>, <span class="num">2</span>*<span class="num">2</span>)
+
+player_name = input(<span class="str">"What is your name? "</span>)
+print(<span class="str">"Welcome,"</span>, player_name)</div></div>
+    <div class="card blue"><h3>Teaching note</h3><p><code>input()</code> always gives a string. Convert it when you need a number.</p><div class="code">age = int(input(<span class="str">"Age? "</span>))</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="len">
+  <div class="topline"><span class="badge">Collection operation</span><span>len</span></div>
+  <h2><code>len()</code> asks: “how many?”</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">a = <span class="str">"a string"</span>
+b = [<span class="str">"my"</span>, <span class="str">"second"</span>, <span class="str">"favorite"</span>, <span class="str">"list"</span>]
+c = (<span class="num">1</span>, <span class="str">"tuple"</span>)
+d = {<span class="str">"a"</span>: <span class="str">"b"</span>, <span class="str">"b"</span>: <span class="num">2</span>, <span class="str">"c"</span>: <span class="kw">False</span>}
+e = {<span class="num">1</span>,<span class="num">2</span>,<span class="num">3</span>,<span class="num">4</span>,<span class="num">4</span>}
+print(len(a), len(b), len(c), len(d), len(e))</div></div>
+    <div class="card quiz" data-answer="A"><h3>Output?</h3><button class="option" data-choice="A">A) 8 4 2 3 4</button><button class="option" data-choice="B">B) 8 4 2 6 5</button><button class="option" data-choice="C">C) 7 4 2 3 5</button><button class="option" data-choice="D">D) Error</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Slicing playground">
+  <div class="topline"><span class="badge">Slice</span><span>Interactive playground</span></div>
+  <h2>Slicing returns part of a sequence:</h2>
+  <h2><code>[start:stop]</code></h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>String: <code>Pythonista</code></h3><div class="sliderrow"><label>start <input id="sliceStart" type="range" min="0" max="10" value="1"></label><span id="sliceStartVal">1</span></div><div class="sliderrow"><label>stop <input id="sliceStop" type="range" min="0" max="10" value="4"></label><span id="sliceStopVal">4</span></div><div class="output" id="sliceOutput"></div><p class="small">Includes start, excludes stop.</p></div>
+    <div class="card dark"><h3>Examples</h3><div class="code">players = [<span class="str">"john"</span>, <span class="str">"alice"</span>, <span class="str">"adam"</span>, <span class="str">"cynthia"</span>]
+players[<span class="num">1</span>:<span class="num">3</span>] <span class="cm"># ['alice', 'adam']</span>
+players[:<span class="num">3</span>] <span class="cm"># ['john','alice', 'adam']</span>
+players[<span class="num">2</span>:] <span class="cm"># ['adam', 'cynthia']</span>
+players[::-<span class="num">1</span>]<span class="cm"> # reverse the list ['cynthia', 'adam', 'alice', 'john']</span></div></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Create five Python slicing practice questions and hide the answers." <span class="verify">Predict first, then reveal and test in Python.</span></div>
+</section>
+
+<section class="slide" data-title="Slicing warning">
+  <div class="topline"><span class="badge">Performance note</span><span>Copies matter</span></div>
+  <h2>Slicing creates a new object.</h2>
+  <div class="grid g2 grow">
+    <div class="card coral"><h3>Why care?</h3><p>A tiny slice is fine. A huge slice copies lots of data and can make code slow or memory-heavy.</p></div>
+    <div class="card dark"><div class="code">b = [<span class="str">"my"</span>, <span class="str">"second"</span>, <span class="str">"favorite"</span>, <span class="str">"list"</span>]
+copy = b[:]
+<span class="cm"># new list object with the same values</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Identity quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 3</span></div>
+  <h2>Identity or equality?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">x = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+y = x
+z = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+print(x is y)
+print(x is z)
+print(x == z)</div></div>
+    <div class="card quiz" data-answer="C"><button class="option" data-choice="A">A) True True True</button><button class="option" data-choice="B">B) False False True</button><button class="option" data-choice="C">C) True False True</button><button class="option" data-choice="D">D) True False False</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 4">
+  <div class="topline"><span class="badge">Part 4</span><span>Flow control</span></div>
+  <h1>Programs need choices and repetition.</h1>
+  <p class="lead">Sequence runs in order. Selection chooses a branch. Iteration repeats work.</p>
+</section>
+
+<section class="slide" data-title="Sequence selection iteration">
+  <div class="topline"><span class="badge">Flow control</span><span>3 patterns</span></div>
+  <h2>Most programs combine three patterns.</h2>
+  <div class="grid g3 grow">
+    <div class="card blue"><div class="emoji">➡️</div><h3>Sequence</h3><p>Run one statement after another.</p></div>
+    <div class="card yellow"><div class="emoji">🔀</div><h3>Selection</h3><p>Use a condition to choose a path.</p></div>
+    <div class="card green"><div class="emoji">🔁</div><h3>Iteration</h3><p>Repeat code with a loop.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="If statements">
+  <div class="topline"><span class="badge">Selection</span><span>if / elif / else</span></div>
+  <h2><code>if</code> lets a program make a decision.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">if</span> y % <span class="num">2</span> == <span class="num">0</span>:
+    print(<span class="str">"even"</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"odd"</span>)
+
+<span class="kw">if</span> x &lt; y:
+    print(<span class="str">"less"</span>)
+<span class="kw">elif</span> x &gt; y:
+    print(<span class="str">"greater"</span>)
+<span class="kw">else</span>:
+    print(<span class="str">"equal"</span>)</div></div>
+    <div class="card blue"><h3>Branch metaphor</h3><p>Only one branch of a chain runs. Python checks from top to bottom.</p><div class="bigicon center">🌳</div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Range visualizer">
+  <div class="topline"><span class="badge">Range</span><span>Interactive</span></div>
+  <h2><code>range(start, stop, step)</code> builds an integer sequence for loops.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>Try it</h3><div class="sliderrow"><label>start <input id="rStart" type="number" value="-5"></label></div><div class="sliderrow"><label>stop <input id="rStop" type="number" value="3"></label></div><div class="sliderrow"><label>step <input id="rStep" type="number" value="2"></label></div><button class="option" onclick="rangeDemo()">Generate range</button><div class="output" id="rangeOutput"></div></div>
+    <div class="card dark"><div class="code">range(<span class="num">4</span>)        <span class="cm"># 0,1,2,3</span>
+range(<span class="num">5</span>, <span class="num">1</span>, -<span class="num">1</span>) <span class="cm"># 5,4,3,2</span>
+range(-<span class="num">5</span>, <span class="num">3</span>, <span class="num">2</span>) <span class="cm"># -5,-3,-1,1</span></div><p class="small">Stop is excluded. Step cannot be 0.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Loops">
+  <div class="topline"><span class="badge">Iteration</span><span>for vs while</span></div>
+  <h2>Use <code>for</code> when the collection or count is known. Use <code>while</code> while a condition remains true.</h2>
+  <div class="grid g2 grow">
+    <div class="card green"><h3>for loop</h3><div class="code"><span class="kw">for</span> x <span class="kw">in</span> range(<span class="num">0</span>, <span class="num">3</span>):
+    print(<span class="str">"Now serving"</span>, x)</div></div>
+    <div class="card yellow"><h3>while loop</h3><div class="code">x = <span class="num">0</span>
+<span class="kw">while</span> x &lt; <span class="num">3</span>:
+    print(<span class="str">"Now serving"</span>, x)
+    x += <span class="num">1</span></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Loop collection">
+  <div class="topline"><span class="badge">Looping collections</span><span>Pythonic iteration</span></div>
+  <h2>Loop directly over the thing you have.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">mylist = [<span class="num">1</span>, <span class="num">3</span>, <span class="num">5</span>]
+mystring = <span class="str">"abracadabra"</span>
+mydict = {<span class="str">"a"</span>: <span class="num">96</span>, <span class="str">"b"</span>: <span class="num">97</span>}
+
+<span class="kw">for</span> item <span class="kw">in</span> mylist:
+    print(item)
+
+<span class="kw">for</span> key, value <span class="kw">in</span> mydict.items():
+    print(key, value)</div></div>
+    <div class="card quiz" data-answer="B"><h3>Which loop gives key + value?</h3><button class="option" data-choice="A">A) for key in mydict:</button><button class="option" data-choice="B">B) for key, value in mydict.items():</button><button class="option" data-choice="C">C) for value in mydict.values():</button><button class="option" data-choice="D">D) for item in range(mydict):</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 5">
+  <div class="topline"><span class="badge">Part 5</span><span>Functions + modules</span></div>
+  <h1>Package ideas into reusable tools.</h1>
+  <p class="lead">Functions make code easier to test, reuse, read, and debug. Modules help organize functions into files.</p>
+</section>
+
+<section class="slide" data-title="Function anatomy">
+  <div class="topline"><span class="badge">Functions</span><span>Definition + call</span></div>
+  <h2>A function is a named recipe.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> circle_area(radius):
+    <span class="str">"""Return area of a circle."""</span>
+    <span class="kw">return</span> math.pi * radius**<span class="num">2</span>
+
+area = circle_area(<span class="num">4</span>)</div></div>
+    <div class="card blue"><h3>Vocabulary</h3><p><b>Parameter:</b> name in the function definition.</p><p><b>Argument:</b> value passed during the call.</p><p><b>Return value:</b> output sent back.</p></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI: "Give me three examples of functions with parameters and return values." <span class="verify">Then label each parameter, argument, and return value.</span></div>
+</section>
+
+<section class="slide" data-title="Function mutation quiz">
+  <div class="topline"><span class="badge">Pause & think</span><span>Quiz 4</span></div>
+  <h2>What changes outside the function?</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> var_changer(L):
+    L.append(<span class="str">"more"</span>)
+
+L = [<span class="num">1</span>, <span class="num">2</span>, <span class="num">3</span>]
+var_changer(L)
+print(L)</div></div>
+    <div class="card quiz" data-answer="B"><button class="option" data-choice="A">A) [1, 2, 3]</button><button class="option" data-choice="B">B) [1, 2, 3, 'more']</button><button class="option" data-choice="C">C) Error</button><button class="option" data-choice="D">D) None</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Default args">
+  <div class="topline"><span class="badge">Function arguments</span><span>Defaults</span></div>
+  <h2>Default values make arguments optional.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">def</span> play_more(answer):
+    print(<span class="str">"Good bye!"</span> <span class="kw">if</span> answer <span class="kw">in</span> (<span class="str">"n"</span>, <span class="str">"no"</span>) <span class="kw">else</span> <span class="str">"keep going"</span>)
+
+<span class="kw">def</span> play_more_2(answer=<span class="str">"n"</span>):
+    print(<span class="str">"Good bye!"</span> <span class="kw">if</span> answer <span class="kw">in</span> (<span class="str">"n"</span>, <span class="str">"no"</span>) <span class="kw">else</span> <span class="str">"keep going"</span>)</div></div>
+    <div class="card coral"><h3>Predict</h3><p><code>play_more()</code> errors because it needs an argument.</p><p><code>play_more_2()</code> prints <b>Good bye!</b> because it uses the default.</p></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Modules import">
+  <div class="topline"><span class="badge">Modules</span><span>Reusable files</span></div>
+  <h2>A module is a file full of Python code you can import.</h2>
+  <div class="grid g3 grow">
+    <div class="card dark"><h3>Import module</h3><div class="code"><span class="kw">import</span> math
+math.pow(<span class="num">2</span>, <span class="num">3</span>)</div></div>
+    <div class="card dark"><h3>Rename module</h3><div class="code"><span class="kw">import</span> math <span class="kw">as</span> m
+m.pow(<span class="num">2</span>, <span class="num">3</span>)</div></div>
+    <div class="card dark"><h3>Import function</h3><div class="code"><span class="kw">from</span> math <span class="kw">import</span> pow
+pow(<span class="num">2</span>, <span class="num">3</span>)</div></div>
+
+  </div>
+  </section>
+
+<section class="slide" data-title="Math random">
+  <div class="topline"><span class="badge">Useful modules</span><span>math + random</span></div>
+  <h2>Python ships with batteries included.</h2>
+  <div class="grid g2 grow">
+    <div class="card blue"><h3>math</h3><div class="chips"><span class="chip">exp</span><span class="chip">floor</span><span class="chip">ceil</span><span class="chip">isnan</span><span class="chip">pi</span></div><div class="code">math.floor(<span class="num">3.9</span>)  <span class="cm"># 3</span></div></div>
+    <div class="card yellow"><h3>random</h3><div class="chips"><span class="chip">choice</span><span class="chip">randrange</span><span class="chip">randint</span></div><div class="code">random.randint(<span class="num">1</span>, <span class="num">6</span>)
+random.choice(names)</div></div>
+  </div>
+</section>
+
+<section class="slide section" data-title="Part 6">
+  <div class="topline"><span class="badge">Part 6</span><span>Files + debugging</span></div>
+  <h1>Real programs read files and survive errors.</h1>
+  
+</section>
+
+<section class="slide" data-title="Files">
+  <div class="topline"><span class="badge">File operations</span><span>open modes</span></div>
+  <h2>Files let programs save data after the program closes.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code">fo = open(<span class="str">"python.txt"</span>)
+print(fo.read())
+fo.close()
+
+<span class="kw">with</span> open(<span class="str">"python.txt"</span>) <span class="kw">as</span> fo:
+    print(fo.readline())</div></div>
+    <div class="card blue">
+  <h3>What do the modes mean?</h3>
+
+  <table class="mini-table">
+    <tr><td><strong>r</strong></td><td>Read existing file</td></tr>
+    <tr><td><strong>w</strong></td><td>Create / overwrite file</td></tr>
+    <tr><td><strong>a</strong></td><td>Add to end of file</td></tr>
+    <tr><td><strong>x</strong></td><td>Create new file only</td></tr>
+  </table>
+
+  <div style="margin-top:12px;">
+
+  <strong>Append mode ("a")</strong>
+
+  <div class="code" style="margin-top:8px;">
+<span class="kw">with</span> open(<span class="str">"notes.txt"</span>, <span class="str">"a"</span>) <span class="kw">as</span> f:
+    f.write(<span class="str">"\nRemember to study for Quiz 1"</span>)
+  </div>
+
+  <p style="margin-top:8px;">
+    Adds new text to the <strong>end</strong> of the file without deleting existing content.
+  </p>
+
+</div>
+</div>
+  </div>
+</section>
+
+
+<section class="slide" data-title="AI Debugging Checkpoint">
+  <div class="topline"><span class="badge">AI Checkpoint</span><span>Debugging</span></div>
+  <h2>Ask AI to explain, not solve.</h2>
+  <div class="grid g2 grow">
+    <div class="card coral">
+      <h3>❌ Less helpful prompt</h3>
+      <div class="code">Write my program for me.</div>
+      <p>This skips the learning step and makes it hard to know what the code is doing.</p>
+    </div>
+    <div class="card green">
+      <h3>✅ More helpful prompt</h3>
+      <div class="code">I received a TypeError on line 12.
+
+Can you explain:
+1. What this error means?
+2. Why it happened?
+3. Which Python concept I should review?
+
+Do not solve the problem.</div>
+    </div>
+  </div>
+  <div class="callout">The best AI prompts help you understand mistakes rather than bypass them.</div>
+</section>
+
+<section class="slide" data-title="Debugging">
+  <div class="topline"><span class="badge">Debugging</span><span>Three kinds of bugs</span></div>
+  <h2>Debugging is detective work.</h2>
+  <div class="grid g3 grow">
+    <div class="card coral"><h3>Syntax error</h3><p>Python cannot parse the code.</p><div class="code">print(8</div></div>
+    <div class="card yellow"><h3>Runtime error</h3><p>The program starts, then crashes.</p><div class="code">y / <span class="num">0</span></div></div>
+    <div class="card blue"><h3>Semantic error (logic) </h3><p>The program runs, but the answer is wrong.</p><div class="code">average = total / count + <span class="num">1</span></div></div>
+  </div>
+
+  <div class="ai-note"><b>🤖 AI Note</b>Ask AI to explain an error message without giving the final solution. <span class="verify">Then write your own fix and test it.</span></div>
+</section>
+
+<section class="slide" data-title="Exception handling">
+  <div class="topline"><span class="badge">Exceptions</span><span>try / except / finally</span></div>
+  <h2><code>try</code> a risky block. <code>except</code> handles the crash.</h2>
+  <div class="grid g2 grow">
+    <div class="card dark"><div class="code"><span class="kw">try</span>:
+    print(x)
+<span class="kw">except</span> NameError:
+    print(<span class="str">"x is not defined"</span>)
+<span class="kw">finally</span>:
+    print(<span class="str">"done"</span>)</div></div>
+    <div class="card quiz" data-answer="A"><h3>What is the goal?</h3><button class="option" data-choice="A">A) Keep the program from crashing unexpectedly</button><button class="option" data-choice="B">B) Hide every bug forever</button><button class="option" data-choice="C">C) Make code run faster</button><button class="option" data-choice="D">D) Replace comments</button><div class="feedback"></div></div>
+  </div>
+</section>
+
+<section class="slide" data-title="Module 1 challenge">
+  <div class="topline">
+    <span class="badge">Bring it together</span>
+    <span>EXIT CHALLENGE</span>
+  </div>
+
+  <h2>Can you build a small data detective?</h2>
+
+  <div class="grid g2 grow">
+
+    <div class="card blue">
+      <h3>🔎 The challenge</h3>
+
+      <p>
+        Write a Python program that asks the user for a collection of numbers
+        and then analyzes the data.
+      </p>
+
+      <div class="callout" style="margin-top:14px;color:#102332;background:#fff7d0;">
+        Your program should answer:
+        <b>What is the data telling us?</b>
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+
+        <div class="pq-card">
+          <b>1. Ask</b>
+          <span>Ask the user to enter several numbers.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>2. Store</b>
+          <span>Store the numbers in a list.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>3. Analyze</b>
+          <span>Find the average, largest, and smallest values.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>4. Count</b>
+          <span>Count how many values are above the average.</span>
+        </div>
+
+        <div class="pq-card">
+          <b>5. Decide</b>
+          <span>Use <code>if</code> to interpret the result.</span>
+        </div>
+
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        Think about how you would break the problem into small steps
+        before writing the program.
+      </div>
+    </div>
+
+    <div class="card dark">
+      <h3>Example interaction</h3>
+
+      <div class="code tiny-code" style="margin-top:10px;">
+<code class="cm"># Step 1: Ask the user for numbers</code>
+
+Enter numbers: <code class="str">10 7 12 5 9 15</code>
+
+<code class="cm"># Step 2: Analyze the data</code>
+
+Average: <code class="nm">9.67</code>
+Largest: <code class="nm">15</code>
+Smallest: <code class="nm">5</code>
+Above average: <code class="nm">3</code>
+
+<code class="cm"># Step 3: Interpret the result</code>
+
+<code class="str">"Half of the values are above the average."</code>
+      </div>
+
+      <div class="callout" style="margin-top:10px;color:#102332;background:#fff7d0; font-size: 12pt;">
+        Your program should work with <b>different numbers</b>, not just the example above.
+      </div>
+
+      <div class="pq-grid" style="margin-top:14px;">
+        <div class="pq-card">
+          <b>Required</b>
+          <span>List + loop + function + <code>if</code></span>
+        </div>
+
+        <div class="pq-card">
+          <b>Bonus</b>
+          <span>Handle invalid input without crashing.</span>
+        </div>
+      </div>
+
+      <div class="output" style="margin-top:14px;">
+        <b>Goal:</b> combine the ideas from Module 1 into one small,
+        meaningful program.
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<section class="slide" data-title="Wrap up">
+  <div class="topline"><span class="badge">Wrap-up</span><span>Exit ticket</span></div>
+  <h2>Three questions before you leave.</h2>
+  <div class="grid g3 grow">
+    <div class="card yellow"><div class="emoji">1️⃣</div><h3>Variable</h3><p>What does a variable name point to?</p></div>
+    <div class="card green"><div class="emoji">2️⃣</div><h3>Collection</h3><p>When would you choose a dict instead of a list?</p></div>
+    <div class="card coral"><div class="emoji">3️⃣</div><h3>Debugging</h3><p>What is one difference between runtime and semantic errors?</p></div>
+  </div>
+  <div class="callout" style="margin-top:18px;"><b>AI Reflection:</b> What is one task AI can help you learn this week, and one task you should do yourself?</div>
+  <p class="lead">Next time: practice using these pieces to design and analyze data structures.</p>
+</section>
+
+</div>
+<div class="nav"><button id="prev">← Prev</button><button id="next">Next →</button><div class="bar"><div class="fill" id="fill"></div></div><div class="counter" id="counter"></div></div>
+<script>
+const slides=[...document.querySelectorAll('.slide')]; let idx=0;
+const fill=document.getElementById('fill'), counter=document.getElementById('counter');
+function show(i){idx=Math.max(0,Math.min(slides.length-1,i));slides.forEach((s,n)=>s.classList.toggle('active',n===idx));fill.style.width=((idx+1)/slides.length*100)+'%';counter.textContent=(idx+1)+' / '+slides.length;document.title=(slides[idx].dataset.title||'Python Fundamentals')+' — Interactive Week 1';}
+document.getElementById('next').onclick=()=>show(idx+1);document.getElementById('prev').onclick=()=>show(idx-1);
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='PageDown'||e.key===' '){show(idx+1)} if(e.key==='ArrowLeft'||e.key==='PageUp'){show(idx-1)} if(e.key.toLowerCase()==='f'){document.documentElement.requestFullscreen?.()} if(e.key.toLowerCase()==='r'){resetAll()}});
+function resetAll(){document.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong'));document.querySelectorAll('.feedback').forEach(f=>f.textContent='');document.querySelectorAll('.answer').forEach(a=>a.classList.remove('visible'));resetAppendDemo();}
+document.querySelectorAll('.quiz').forEach(q=>{q.querySelectorAll('.option').forEach(btn=>{btn.addEventListener('click',()=>{const ans=q.dataset.answer; q.querySelectorAll('.option').forEach(b=>b.classList.remove('correct','wrong')); if(btn.dataset.choice===ans){btn.classList.add('correct'); q.querySelector('.feedback').textContent='Correct! Nice tracing.';} else {btn.classList.add('wrong'); const c=[...q.querySelectorAll('.option')].find(b=>b.dataset.choice===ans); if(c)c.classList.add('correct'); q.querySelector('.feedback').textContent='Not quite — trace one line at a time.';}})})});
+document.querySelectorAll('.flipcard').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('flipped')));
+document.querySelectorAll('.tabs').forEach(t=>{t.querySelectorAll('button').forEach(btn=>btn.addEventListener('click',()=>{const group=t.dataset.tabgroup; t.querySelectorAll('button').forEach(b=>b.classList.remove('active')); btn.classList.add('active'); const container=t.nextElementSibling; container.querySelectorAll('.tabpane').forEach(p=>p.classList.toggle('active',p.dataset.pane===btn.dataset.tab));}))});
+function toggleAnswer(id){document.getElementById(id)?.classList.toggle('visible')}
+function appendDemo(){const list=document.getElementById('appendList'); if(!list.querySelector('[data-added]')){const s=document.createElement('span');s.className='item active';s.dataset.added='yes';s.textContent='4';list.appendChild(s);} document.getElementById('appendText').textContent='After append: y shows [1, 2, 3, 4] because x and y point to the same mutable list.';}
+function resetAppendDemo(){const list=document.getElementById('appendList'); if(list){list.innerHTML='<span class="item">1</span><span class="item">2</span><span class="item">3</span>';document.getElementById('appendText').textContent='Before append: y points to the same list as x.';}}
+function updateSlice(){const text='Pythonista';let a=+document.getElementById('sliceStart').value,b=+document.getElementById('sliceStop').value;document.getElementById('sliceStartVal').textContent=a;document.getElementById('sliceStopVal').textContent=b;const out=text.slice(a,b);document.getElementById('sliceOutput').innerHTML=`Pythonista[${a}:${b}] → <span class="sun">"${out}"</span>`;}
+['sliceStart','sliceStop'].forEach(id=>document.getElementById(id)?.addEventListener('input',updateSlice));
+function rangeDemo(){let start=+document.getElementById('rStart').value, stop=+document.getElementById('rStop').value, step=+document.getElementById('rStep').value;const out=document.getElementById('rangeOutput'); if(step===0){out.textContent='ValueError: step cannot be 0';return} let arr=[]; if(step>0){for(let i=start;i<stop && arr.length<50;i+=step)arr.push(i)} else {for(let i=start;i>stop && arr.length<50;i+=step)arr.push(i)} out.textContent='['+arr.join(', ')+']';}
+
+let boolState=false;function toggleBool(){boolState=!boolState;document.getElementById('boolSwitch')?.classList.toggle('on',boolState);const out=document.getElementById('boolOut');if(out)out.textContent='is_passing = '+(boolState?'True':'False');}
+let strN=1;function growString(){strN=Math.min(6,strN+1);const out=document.getElementById('strOut'),meter=document.getElementById('strMeter');if(out)out.textContent=Array(strN).fill('Python').join('');if(meter)meter.style.width=(strN/6*100)+'%';}
+function resetString(){strN=1;const out=document.getElementById('strOut'),meter=document.getElementById('strMeter');if(out)out.textContent='Python';if(meter)meter.style.width='16%';}
+let intVal=28;function changeInt(delta){intVal+=delta;const out=document.getElementById('intOut');if(out)out.textContent='students = '+intVal;}
+function addTypeListItem(){const list=document.getElementById('typeList'),out=document.getElementById('typeListOut');if(list && !list.querySelector('[data-added="100"]')){const s=document.createElement('span');s.className='item active';s.dataset.added='100';s.textContent='100';list.appendChild(s);}if(out)out.textContent='[90, 85, 100]';}
+function resetTypeList(){const list=document.getElementById('typeList'),out=document.getElementById('typeListOut');if(list)list.innerHTML='<span class="item">90</span><span class="item">85</span>';if(out)out.textContent='[90, 85]';}
+function cleanSet(){const box=document.getElementById('setBox'),out=document.getElementById('setOut');if(box)box.innerHTML='<span class="item active">red</span><span class="item active">blue</span><span class="item active">green</span>';if(out)out.textContent="{'red', 'blue', 'green'}";}
+function resetSetBox(){const box=document.getElementById('setBox'),out=document.getElementById('setOut');if(box)box.innerHTML='<span class="item">red</span><span class="item">blue</span><span class="item">red</span><span class="item">green</span>';if(out)out.textContent="{'red', 'blue', 'red', 'green'}";}
+function dictReveal(key){const vals={name:'"Ada"',major:'"CS"',year:'1'};const el=document.getElementById('dictValue');if(el)el.textContent='student["'+key+'"] → '+vals[key];}
+resetString();
+updateSlice();rangeDemo();show(0);
+</script>
+</body>
+</html>

@@ -1,0 +1,886 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 8 Interactive: Mapping and Hash Tables</title>
+
+<style>
+:root{
+  --navy:#061a40;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --red:#dc2626;
+  --purple:#7c3aed;
+  --pink:#db2777;
+  --gray:#f8fafc;
+  --dark:#1f2937;
+  --muted:#64748b;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#eef7ff,#fff7ed);
+  color:var(--dark);
+  line-height:1.6;
+}
+
+.wrapper{
+  max-width:1120px;
+  margin:auto;
+  padding:24px;
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue),var(--cyan));
+  color:white;
+  border-radius:24px;
+  padding:34px;
+  box-shadow:0 14px 32px rgba(0,0,0,.18);
+}
+
+.hero h1{
+  margin:0;
+  font-size:2.25rem;
+}
+
+.hero p{
+  max-width:900px;
+  font-size:1.05rem;
+}
+
+.badge{
+  display:inline-block;
+  background:rgba(255,255,255,.18);
+  padding:7px 12px;
+  border-radius:999px;
+  margin:6px 6px 0 0;
+}
+
+h2{
+  color:var(--navy);
+  margin-top:34px;
+}
+
+h3{
+  color:var(--navy);
+  margin-top:0;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+  border-top:6px solid var(--blue);
+}
+
+.card:nth-child(2){border-color:var(--green);}
+.card:nth-child(3){border-color:var(--orange);}
+.card:nth-child(4){border-color:var(--purple);}
+.card:nth-child(5){border-color:var(--pink);}
+
+.activity{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  margin:20px 0;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+}
+
+.two{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+}
+
+pre, code{
+  font-family:Consolas, Monaco, monospace;
+}
+
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:16px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:6px 6px 6px 0;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(.95);
+  transform:translateY(-1px);
+}
+
+.secondary{background:#e5e7eb;color:#111827;}
+.good{background:var(--green);}
+.warn{background:var(--orange);}
+.red{background:var(--red);}
+.purple{background:var(--purple);}
+
+.feedback{
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  background:#e0f2fe;
+  display:none;
+}
+
+.answer{
+  display:none;
+  background:#ecfdf5;
+  border-left:5px solid var(--green);
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+select, input, textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:1rem;
+}
+
+textarea{min-height:100px;}
+
+.match-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:center;
+  margin:10px 0;
+}
+
+.progress{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:.4s;
+}
+
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+
+.table-wrap{overflow-x:auto;}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+
+th{
+  background:#dbeafe;
+  color:#0f172a;
+}
+
+.visual{
+  background:#f8fafc;
+  border:2px solid #dbeafe;
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0;
+}
+
+.bucket-row{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(88px,1fr));
+  gap:10px;
+  margin:16px 0;
+}
+
+.bucket{
+  border:2px solid #cbd5e1;
+  background:white;
+  border-radius:14px;
+  padding:10px;
+  text-align:center;
+  min-height:75px;
+}
+
+.bucket .index{
+  font-weight:700;
+  color:var(--muted);
+  font-size:.9rem;
+}
+
+.bucket .entry{
+  margin-top:8px;
+  padding:7px;
+  border-radius:10px;
+  background:#dbeafe;
+  color:#0f172a;
+  font-weight:700;
+}
+
+.bucket.collision .entry{
+  background:#fef3c7;
+}
+
+.bucket.chain .entry{
+  background:#dcfce7;
+}
+
+.callout{
+  background:#fff7ed;
+  border-left:6px solid var(--orange);
+  padding:14px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<section class="hero">
+  <h1>Module 8: Mapping and Hash Tables</h1>
+  <p>
+    In this interactive activity, you will review mappings, dictionaries, hash functions, hash tables,
+    collisions, separate chaining, open addressing, linear probing, load factor, rehashing, and hashable keys.
+  </p>
+  <span class="badge">Mapping ADT</span>
+  <span class="badge">Hash Tables</span>
+  <span class="badge">Hash Functions</span>
+  <span class="badge">Collisions</span>
+  <span class="badge">Rehashing</span>
+</section>
+
+<h2>Learning Objectives</h2>
+<div class="card-grid">
+  <div class="card">
+    <h3>Mapping ADT</h3>
+    <p>Describe key-value pairs and the main operations of a mapping.</p>
+  </div>
+  <div class="card">
+    <h3>Hashing</h3>
+    <p>Explain how a hash function maps a key to a bucket index.</p>
+  </div>
+  <div class="card">
+    <h3>Collisions</h3>
+    <p>Identify collisions and compare collision resolution strategies.</p>
+  </div>
+  <div class="card">
+    <h3>Rehashing</h3>
+    <p>Explain load factor and why hash tables resize to preserve expected O(1) operations.</p>
+  </div>
+</div>
+
+<section class="activity">
+  <h2>1. Warm-Up: Why Hashing?</h2>
+  <p>Linear search is O(n), and binary search is O(log n) on a sorted list. Hashing aims for expected O(1) lookup.</p>
+
+  <p>Which idea makes expected O(1) search possible?</p>
+  <button onclick="warmupAnswer('hash')">Use a hash function to compute where the key should be</button>
+  <button onclick="warmupAnswer('linear')">Scan every item from left to right</button>
+  <button onclick="warmupAnswer('sort')">Sort every time before searching</button>
+
+  <div class="feedback" id="warmupFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>2. Mapping Basics</h2>
+  <p>A mapping associates a unique key with a value.</p>
+
+  <div class="visual">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Key</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Student ID: Hfg7678</td><td>Grade: 98</td></tr>
+          <tr><td>Student ID: Qew987</td><td>Grade: 54</td></tr>
+          <tr><td>Student ID: Mry8768</td><td>Grade: 80</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p>In a mapping, keys must be:</p>
+  <button onclick="mappingAnswer('unique')">Unique</button>
+  <button onclick="mappingAnswer('duplicate')">Always duplicated</button>
+  <button onclick="mappingAnswer('lists')">Only lists</button>
+
+  <div class="feedback" id="mappingFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>3. Mapping ADT Operations</h2>
+  <p>The two core mapping operations are <code>put(key, value)</code> and <code>get(key)</code>.</p>
+
+  <div class="match-row">
+    <span><code>put(key, value)</code></span>
+    <select id="op1"><option></option><option>Add or update a key-value pair</option><option>Return the value for a key</option><option>Sort all keys</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>get(key)</code></span>
+    <select id="op2"><option></option><option>Add or update a key-value pair</option><option>Return the value for a key</option><option>Delete the whole table</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>len</code></span>
+    <select id="op3"><option></option><option>Return number of keys</option><option>Return the largest key</option><option>Hash every value</option></select>
+  </div>
+
+  <button onclick="checkOperations()">Check operations</button>
+  <div class="feedback" id="operationsFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>4. Direct Access Table</h2>
+  <p>If all keys are small integers from 0 to 9, we can use the key directly as the index.</p>
+
+  <div class="visual">
+    <div class="bucket-row">
+      <div class="bucket"><div class="index">0</div></div>
+      <div class="bucket"><div class="index">1</div><div class="entry">hey</div></div>
+      <div class="bucket"><div class="index">2</div></div>
+      <div class="bucket"><div class="index">3</div></div>
+      <div class="bucket"><div class="index">4</div></div>
+      <div class="bucket"><div class="index">5</div></div>
+      <div class="bucket"><div class="index">6</div><div class="entry">3</div></div>
+      <div class="bucket"><div class="index">7</div><div class="entry">[1,2]</div></div>
+      <div class="bucket"><div class="index">8</div></div>
+      <div class="bucket"><div class="index">9</div></div>
+    </div>
+  </div>
+
+  <p>What is a disadvantage of direct access tables?</p>
+  <button onclick="directAnswer('space')">They can waste too much space if possible keys are large</button>
+  <button onclick="directAnswer('slow')">They are always slower than linear search</button>
+  <button onclick="directAnswer('no get')">They cannot retrieve values</button>
+
+  <div class="feedback" id="directFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>5. Hash Function</h2>
+  <p>A hash function converts a key into an index. Example: <code>h(x) = x % table_size</code>.</p>
+
+  <p>If table size is 10, what is <code>h(37) = 37 % 10</code>?</p>
+  <button onclick="hashAnswer('3')">3</button>
+  <button onclick="hashAnswer('7')">7</button>
+  <button onclick="hashAnswer('37')">37</button>
+
+  <div class="feedback" id="hashFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>6. Bucket Placement</h2>
+  <p>Use <code>h(x) = x % 3</code>.</p>
+
+  <div class="match-row">
+    <span>Key 1</span>
+    <select id="bucket1"><option></option><option>Bucket 0</option><option>Bucket 1</option><option>Bucket 2</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Key 6</span>
+    <select id="bucket2"><option></option><option>Bucket 0</option><option>Bucket 1</option><option>Bucket 2</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Key 1001</span>
+    <select id="bucket3"><option></option><option>Bucket 0</option><option>Bucket 1</option><option>Bucket 2</option></select>
+  </div>
+
+  <button onclick="checkBuckets()">Check buckets</button>
+  <div class="feedback" id="bucketFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>7. Hash Collision</h2>
+  <p>A collision happens when two different keys hash to the same index.</p>
+
+  <p>Using <code>h(x) = x % 3</code>, what happens with keys 3, 6, and 9?</p>
+  <button onclick="collisionAnswer('same')">They all hash to bucket 0</button>
+  <button onclick="collisionAnswer('different')">They all hash to different buckets</button>
+  <button onclick="collisionAnswer('error')">The hash function causes a syntax error</button>
+
+  <div class="feedback" id="collisionFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>8. Collision Resolution Strategies</h2>
+  <p>Collisions are normal. A hash table needs a strategy to decide where colliding keys go.</p>
+
+  <div class="match-row">
+    <span>Store all colliding keys in a list/linked list at the same bucket</span>
+    <select id="strat1"><option></option><option>Separate chaining</option><option>Linear probing</option><option>Quadratic probing</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Search for the next available slot</span>
+    <select id="strat2"><option></option><option>Separate chaining</option><option>Linear probing</option><option>Quadratic probing</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Probe using i² steps</span>
+    <select id="strat3"><option></option><option>Separate chaining</option><option>Linear probing</option><option>Quadratic probing</option></select>
+  </div>
+
+  <button onclick="checkStrategies()">Check strategies</button>
+  <div class="feedback" id="strategyFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>9. Linear Probing Practice</h2>
+  <p>Hash function: <code>h(key) = key % 5</code>. Insert keys 33, 34, and 44 using linear probing.</p>
+
+  <div class="visual">
+    <p>33 goes to 3. 34 goes to 4. 44 also hashes to 4, so it probes to the next slot.</p>
+  </div>
+
+  <p>Where does 44 end up?</p>
+  <button onclick="linearProbeAnswer('0')">Index 0</button>
+  <button onclick="linearProbeAnswer('4')">Index 4</button>
+  <button onclick="linearProbeAnswer('3')">Index 3</button>
+
+  <div class="feedback" id="linearProbeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>10. Separate Chaining Practice</h2>
+  <p>Insert keys 23, 13, 21, 14, 7, 8, and 15 into a hash table of size 7 using <code>h(key)=key%7</code>.</p>
+
+  <div class="visual">
+    <div class="bucket-row">
+      <div class="bucket chain"><div class="index">0</div><div class="entry">21 → 14 → 7</div></div>
+      <div class="bucket chain"><div class="index">1</div><div class="entry">8 → 15</div></div>
+      <div class="bucket chain"><div class="index">2</div><div class="entry">23</div></div>
+      <div class="bucket"><div class="index">3</div></div>
+      <div class="bucket"><div class="index">4</div></div>
+      <div class="bucket"><div class="index">5</div></div>
+      <div class="bucket chain"><div class="index">6</div><div class="entry">13</div></div>
+    </div>
+  </div>
+
+  <p>Which keys collide at bucket 0?</p>
+  <button onclick="chainAnswer('21 14 7')">21, 14, and 7</button>
+  <button onclick="chainAnswer('23 13')">23 and 13</button>
+  <button onclick="chainAnswer('8 15')">8 and 15</button>
+
+  <div class="feedback" id="chainFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>11. Load Factor</h2>
+  <p>The load factor measures how full the table is.</p>
+
+  <div class="callout">
+    <strong>Formula:</strong> load factor = number of entries / table capacity
+  </div>
+
+  <p>If a table has 4 entries and capacity 5, what is the load factor?</p>
+  <button onclick="loadAnswer('0.8')">0.8</button>
+  <button onclick="loadAnswer('1.25')">1.25</button>
+  <button onclick="loadAnswer('5')">5</button>
+
+  <div class="feedback" id="loadFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>12. Rehashing</h2>
+  <p>When the table gets too full, we create a larger table and reinsert all keys using the new table size.</p>
+
+  <p>Why is it not enough to simply append more empty buckets?</p>
+  <button onclick="rehashAnswer('indices')">Because hash(key) % size changes when the size changes</button>
+  <button onclick="rehashAnswer('syntax')">Because append is invalid</button>
+  <button onclick="rehashAnswer('keys')">Because keys disappear automatically</button>
+
+  <div class="feedback" id="rehashFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>13. Hashable Keys</h2>
+  <p>Python dictionary keys must be hashable. Immutable values such as strings, integers, floats, booleans, and tuples can be hashable. Lists, sets, and dictionaries are not hashable.</p>
+
+  <div class="match-row">
+    <span><code>"Python"</code></span>
+    <select id="hashable1"><option></option><option>Hashable</option><option>Not hashable</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>(1, 2, 3)</code></span>
+    <select id="hashable2"><option></option><option>Hashable</option><option>Not hashable</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>[1, 2, 3]</code></span>
+    <select id="hashable3"><option></option><option>Hashable</option><option>Not hashable</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>{"a": 1}</code></span>
+    <select id="hashable4"><option></option><option>Hashable</option><option>Not hashable</option></select>
+  </div>
+
+  <button onclick="checkHashable()">Check hashable types</button>
+  <div class="feedback" id="hashableFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>14. Why Keys Must Be Immutable</h2>
+  <p>If a key could change after being inserted, its hash value might change and the table might look in the wrong bucket.</p>
+
+  <p>Why can a list not be used as a Python dictionary key?</p>
+  <button onclick="immutableAnswer('mutable')">Because lists are mutable and unhashable</button>
+  <button onclick="immutableAnswer('too short')">Because lists are too short</button>
+  <button onclick="immutableAnswer('values')">Because lists can only be values, never variables</button>
+
+  <div class="feedback" id="immutableFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>15. Implementing a Mapping with Entries</h2>
+  <p>A simple mapping can store key-value pairs as Entry objects inside a list.</p>
+
+<pre>class Entry:
+    def __init__(self, the_key, the_value):
+        self.key = the_key
+        self.value = the_value
+
+class ListMapping:
+    def __init__(self):
+        self._entries = []</pre>
+
+  <p>What does an <code>Entry</code> object store?</p>
+  <button onclick="entryAnswer('pair')">A key-value pair</button>
+  <button onclick="entryAnswer('bucket only')">Only a bucket number</button>
+  <button onclick="entryAnswer('hash only')">Only a hash function</button>
+
+  <div class="feedback" id="entryFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>16. ListMapping Runtime</h2>
+  <p>In a simple ListMapping, the helper method <code>_entry(key)</code> searches through entries until it finds the key.</p>
+
+<pre>def _entry(self, key):
+    for e in self._entries:
+        if e.key == key:
+            return e
+    return None</pre>
+
+  <p>What is the worst-case runtime of get in ListMapping?</p>
+  <button onclick="listMapRuntime('O1')">O(1)</button>
+  <button onclick="listMapRuntime('On')">O(n)</button>
+  <button onclick="listMapRuntime('Ologn')">O(log n)</button>
+
+  <div class="feedback" id="listMapRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>17. HashMapping Idea</h2>
+  <p>A HashMapping uses many smaller ListMappings as buckets. The hash function chooses which bucket to search.</p>
+
+<pre>def _bucket(self, key):
+    return self._buckets[hash(key) % self._size]</pre>
+
+  <p>Why can HashMapping improve performance?</p>
+  <button onclick="hashMapAnswer('short lists')">It searches one short bucket instead of one long list</button>
+  <button onclick="hashMapAnswer('sorts')">It sorts all keys after every insertion</button>
+  <button onclick="hashMapAnswer('removes keys')">It removes all collisions automatically</button>
+
+  <div class="feedback" id="hashMapFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>18. Final Review Challenge</h2>
+
+  <div class="match-row">
+    <span>Association between keys and values</span>
+    <select id="final1"><option></option><option>Mapping</option><option>Stack</option><option>Queue</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Function that maps a key to an index</span>
+    <select id="final2"><option></option><option>Hash function</option><option>Recursive function</option><option>Sort function</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Two different keys hash to the same bucket</span>
+    <select id="final3"><option></option><option>Hash collision</option><option>Base case</option><option>Iterator</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Resize table and reinsert keys</span>
+    <select id="final4"><option></option><option>Rehashing</option><option>Linear search</option><option>Recursion</option></select>
+  </div>
+
+  <button onclick="checkFinal()">Check final review</button>
+  <div class="feedback" id="finalFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>Exit Ticket</h2>
+  <p>Before you leave this activity, answer these questions for yourself:</p>
+  <ol>
+    <li>What is a key-value pair?</li>
+    <li>What does a hash function do?</li>
+    <li>What is a hash collision?</li>
+    <li>How are separate chaining and linear probing different?</li>
+    <li>Why do hash tables rehash?</li>
+    <li>Why must dictionary keys be hashable?</li>
+  </ol>
+
+  <button class="good" onclick="completeActivity()">Mark module complete</button>
+  <div class="feedback" id="completeFeedback"></div>
+
+  <p class="small">Progress</p>
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+let progress = 0;
+
+function addProgress(){
+  progress = Math.min(progress + 6, 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function show(id, message){
+  const element = document.getElementById(id);
+  element.innerHTML = message;
+  element.style.display = "block";
+}
+
+function warmupAnswer(choice){
+  if(choice === "hash"){
+    show("warmupFeedback", "Correct! Hashing computes a likely location for the key instead of scanning all items.");
+  }else{
+    show("warmupFeedback", "Not quite. Hashing uses a function to compute where the key should be stored.");
+  }
+  addProgress();
+}
+
+function mappingAnswer(choice){
+  if(choice === "unique"){
+    show("mappingFeedback", "Correct! Each key must be unique, although different keys can have the same value.");
+  }else{
+    show("mappingFeedback", "Not quite. Mapping keys must be unique.");
+  }
+  addProgress();
+}
+
+function checkOperations(){
+  const ok = document.getElementById("op1").value === "Add or update a key-value pair" &&
+             document.getElementById("op2").value === "Return the value for a key" &&
+             document.getElementById("op3").value === "Return number of keys";
+
+  if(ok){
+    show("operationsFeedback", "Correct! put adds/updates, get retrieves, and len returns the number of keys.");
+  }else{
+    show("operationsFeedback", "Review the core Mapping ADT operations.");
+  }
+  addProgress();
+}
+
+function directAnswer(choice){
+  if(choice === "space"){
+    show("directFeedback", "Correct! Direct access is fast but wastes space when possible keys are large or sparse.");
+  }else{
+    show("directFeedback", "Not quite. The main issue is wasted space for unused possible keys.");
+  }
+  addProgress();
+}
+
+function hashAnswer(choice){
+  if(choice === "7"){
+    show("hashFeedback", "Correct! 37 % 10 = 7.");
+  }else{
+    show("hashFeedback", "Not quite. The remainder when 37 is divided by 10 is 7.");
+  }
+  addProgress();
+}
+
+function checkBuckets(){
+  const ok = document.getElementById("bucket1").value === "Bucket 1" &&
+             document.getElementById("bucket2").value === "Bucket 0" &&
+             document.getElementById("bucket3").value === "Bucket 2";
+
+  if(ok){
+    show("bucketFeedback", "Correct! 1 % 3 = 1, 6 % 3 = 0, and 1001 % 3 = 2.");
+  }else{
+    show("bucketFeedback", "Try again. Compute each key modulo 3.");
+  }
+  addProgress();
+}
+
+function collisionAnswer(choice){
+  if(choice === "same"){
+    show("collisionFeedback", "Correct! 3 % 3, 6 % 3, and 9 % 3 all equal 0.");
+  }else{
+    show("collisionFeedback", "Not quite. These keys all produce the same hash index.");
+  }
+  addProgress();
+}
+
+function checkStrategies(){
+  const ok = document.getElementById("strat1").value === "Separate chaining" &&
+             document.getElementById("strat2").value === "Linear probing" &&
+             document.getElementById("strat3").value === "Quadratic probing";
+
+  if(ok){
+    show("strategyFeedback", "Correct! You matched each collision strategy to its behavior.");
+  }else{
+    show("strategyFeedback", "Review: chaining stores multiple entries per bucket; probing searches alternate slots.");
+  }
+  addProgress();
+}
+
+function linearProbeAnswer(choice){
+  if(choice === "0"){
+    show("linearProbeFeedback", "Correct! 44 hashes to 4, but 4 is full, so linear probing wraps to index 0.");
+  }else{
+    show("linearProbeFeedback", "Not quite. After index 4, probing wraps around to index 0.");
+  }
+  addProgress();
+}
+
+function chainAnswer(choice){
+  if(choice === "21 14 7"){
+    show("chainFeedback", "Correct! 21 % 7, 14 % 7, and 7 % 7 all equal 0.");
+  }else{
+    show("chainFeedback", "Not quite. Compute each key modulo 7.");
+  }
+  addProgress();
+}
+
+function loadAnswer(choice){
+  if(choice === "0.8"){
+    show("loadFeedback", "Correct! Load factor = 4 / 5 = 0.8.");
+  }else{
+    show("loadFeedback", "Not quite. Divide number of entries by table capacity.");
+  }
+  addProgress();
+}
+
+function rehashAnswer(choice){
+  if(choice === "indices"){
+    show("rehashFeedback", "Correct! Changing table size changes hash(key) % size, so old keys must be reinserted.");
+  }else{
+    show("rehashFeedback", "Not quite. The bucket calculation depends on the table size.");
+  }
+  addProgress();
+}
+
+function checkHashable(){
+  const ok = document.getElementById("hashable1").value === "Hashable" &&
+             document.getElementById("hashable2").value === "Hashable" &&
+             document.getElementById("hashable3").value === "Not hashable" &&
+             document.getElementById("hashable4").value === "Not hashable";
+
+  if(ok){
+    show("hashableFeedback", "Correct! Strings and tuples are hashable; lists and dictionaries are mutable and not hashable.");
+  }else{
+    show("hashableFeedback", "Review: immutable types are generally hashable; mutable containers are not.");
+  }
+  addProgress();
+}
+
+function immutableAnswer(choice){
+  if(choice === "mutable"){
+    show("immutableFeedback", "Correct! Lists can change, so Python does not allow them as dictionary keys.");
+  }else{
+    show("immutableFeedback", "Not quite. The key issue is mutability and hashability.");
+  }
+  addProgress();
+}
+
+function entryAnswer(choice){
+  if(choice === "pair"){
+    show("entryFeedback", "Correct! Entry stores a key and its associated value.");
+  }else{
+    show("entryFeedback", "Not quite. Entry represents one key-value pair.");
+  }
+  addProgress();
+}
+
+function listMapRuntime(choice){
+  if(choice === "On"){
+    show("listMapRuntimeFeedback", "Correct! In the worst case, ListMapping scans all entries.");
+  }else{
+    show("listMapRuntimeFeedback", "Not quite. A list-based mapping may need to search every entry.");
+  }
+  addProgress();
+}
+
+function hashMapAnswer(choice){
+  if(choice === "short lists"){
+    show("hashMapFeedback", "Correct! Hashing narrows the search to one bucket, ideally a short one.");
+  }else{
+    show("hashMapFeedback", "Not quite. HashMapping improves performance by distributing entries across buckets.");
+  }
+  addProgress();
+}
+
+function checkFinal(){
+  const ok = document.getElementById("final1").value === "Mapping" &&
+             document.getElementById("final2").value === "Hash function" &&
+             document.getElementById("final3").value === "Hash collision" &&
+             document.getElementById("final4").value === "Rehashing";
+
+  if(ok){
+    show("finalFeedback", "Correct! You connected the main mapping and hashing ideas.");
+  }else{
+    show("finalFeedback", "Try again. Review mapping, hash functions, collisions, and rehashing.");
+  }
+  addProgress();
+}
+
+function completeActivity(){
+  progress = 100;
+  document.getElementById("progressBar").style.width = "100%";
+  show("completeFeedback", "Great work! You completed the Module 8 interactive learning activity.");
+}
+</script>
+
+</body>
+</html>

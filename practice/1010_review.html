@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Readiness Check: CSE 1010 Review</title>
+
+<style>
+:root{
+  --navy:#061a40;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --red:#dc2626;
+  --purple:#7c3aed;
+  --pink:#db2777;
+  --gray:#f8fafc;
+  --dark:#1f2937;
+  --muted:#64748b;
+  --white:#ffffff;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#eef7ff,#fff7ed);
+  color:var(--dark);
+  line-height:1.6;
+}
+
+.wrapper{
+  max-width:1120px;
+  margin:auto;
+  padding:24px;
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue),var(--cyan));
+  color:white;
+  border-radius:24px;
+  padding:34px;
+  box-shadow:0 14px 32px rgba(0,0,0,.18);
+}
+
+.hero h1{
+  margin:0;
+  font-size:2.25rem;
+}
+
+.hero p{
+  max-width:900px;
+  font-size:1.05rem;
+}
+
+.badge{
+  display:inline-block;
+  background:rgba(255,255,255,.18);
+  padding:7px 12px;
+  border-radius:999px;
+  margin:6px 6px 0 0;
+}
+
+h2{
+  color:var(--navy);
+  margin-top:34px;
+}
+
+h3{
+  color:var(--navy);
+  margin-top:0;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+  border-top:6px solid var(--blue);
+}
+
+.card:nth-child(2){border-color:var(--green);}
+.card:nth-child(3){border-color:var(--orange);}
+.card:nth-child(4){border-color:var(--purple);}
+.card:nth-child(5){border-color:var(--pink);}
+
+.activity{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  margin:20px 0;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+}
+
+.two{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+}
+
+pre, code{
+  font-family:Consolas, Monaco, monospace;
+}
+
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:16px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:6px 6px 6px 0;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(.95);
+  transform:translateY(-1px);
+}
+
+.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
+
+.good{
+  background:var(--green);
+}
+
+.warn{
+  background:var(--orange);
+}
+
+.red{
+  background:var(--red);
+}
+
+.purple{
+  background:var(--purple);
+}
+
+.feedback{
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  background:#e0f2fe;
+  display:none;
+}
+
+.answer{
+  display:none;
+  background:#ecfdf5;
+  border-left:5px solid var(--green);
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+select, input, textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:1rem;
+}
+
+textarea{
+  min-height:100px;
+}
+
+.match-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:center;
+  margin:10px 0;
+}
+
+.progress{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:.4s;
+}
+
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+
+.topic-pill{
+  display:inline-block;
+  padding:8px 12px;
+  border-radius:999px;
+  margin:5px;
+  background:#dbeafe;
+  color:#0f172a;
+  font-weight:700;
+}
+
+.checklist label{
+  display:block;
+  padding:8px;
+  margin:6px 0;
+  background:#f8fafc;
+  border-radius:10px;
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+
+th{
+  background:#dbeafe;
+  color:#0f172a;
+}
+
+.callout{
+  background:#fff7ed;
+  border-left:6px solid var(--orange);
+  padding:14px;
+  border-radius:12px;
+}
+
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<section class="hero">
+  <h1>Python Readiness Check: CSE 1010 Review</h1>
+  <p>
+    This interactive review helps you refresh the Python topics you learned in CSE 1010 before starting Data Structures and Object-Oriented Design.
+    You will review variables, expressions, functions, control flow, loops, data structures, classes, files, and modules.
+  </p>
+  <span class="badge">CSE 2050 Preparation</span>
+  <span class="badge">Python Review</span>
+  <span class="badge">Interactive Learning Activity</span>
+  <span class="badge">Low-Stakes Practice</span>
+</section>
+
+<h2>What This Activity Reviews</h2>
+<div class="card-grid">
+  <div class="card">
+    <h3>Python Basics</h3>
+    <p>Variables, expressions, data types, and basic operators.</p>
+  </div>
+  <div class="card">
+    <h3>Functions</h3>
+    <p>Parameters, return values, and reusable code.</p>
+  </div>
+  <div class="card">
+    <h3>Control Flow</h3>
+    <p>Conditionals, loops, and code tracing.</p>
+  </div>
+  <div class="card">
+    <h3>Data Structures</h3>
+    <p>Lists, dictionaries, sets, tuples, and when to use each one.</p>
+  </div>
+  <div class="card">
+    <h3>Classes and Files</h3>
+    <p>Basic classes, objects, methods, modules, and file input/output.</p>
+  </div>
+</div>
+
+<section class="activity">
+  <h2>1. Confidence Check</h2>
+  <p>Before you begin, mark the topics you feel ready to use in CSE 2050.</p>
+
+  <div class="checklist">
+    <label><input type="checkbox" class="confidence"> Variables and expressions</label>
+    <label><input type="checkbox" class="confidence"> Functions and return values</label>
+    <label><input type="checkbox" class="confidence"> If / elif / else statements</label>
+    <label><input type="checkbox" class="confidence"> For loops and while loops</label>
+    <label><input type="checkbox" class="confidence"> Lists and dictionaries</label>
+    <label><input type="checkbox" class="confidence"> Sets and tuples</label>
+    <label><input type="checkbox" class="confidence"> Classes and objects</label>
+    <label><input type="checkbox" class="confidence"> File input/output and modules</label>
+  </div>
+
+  <button onclick="confidenceCheck()">Submit confidence check</button>
+  <div class="feedback" id="confidenceFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>2. Variables and Expressions</h2>
+  <p>Predict the output.</p>
+
+<pre>x = 10
+y = x
+x = 20
+
+print(y)</pre>
+
+  <button onclick="checkAnswer('varFeedback','10','Correct! y was assigned the value 10 before x changed.','Not quite. y does not automatically change when x is reassigned.')">10</button>
+  <button onclick="checkAnswer('varFeedback','20','Not quite. y keeps the value it was assigned earlier.','Not quite. y keeps the value it was assigned earlier.')">20</button>
+  <button onclick="checkAnswer('varFeedback','Error','Not quite. This code runs without error.','Not quite. This code runs without error.')">Error</button>
+  <div class="feedback" id="varFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>3. Match the Value to the Type</h2>
+  <p>Select the correct Python type for each value.</p>
+
+  <div class="match-row">
+    <span><code>10</code></span>
+    <select id="type1">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span><code>3.14</code></span>
+    <select id="type2">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span><code>"Python"</code></span>
+    <select id="type3">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span><code>True</code></span>
+    <select id="type4">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span><code>[1, 2, 3]</code></span>
+    <select id="type5">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span><code>{"netid": "abc123"}</code></span>
+    <select id="type6">
+      <option></option>
+      <option>int</option>
+      <option>float</option>
+      <option>str</option>
+      <option>bool</option>
+      <option>list</option>
+      <option>dict</option>
+    </select>
+  </div>
+
+  <button onclick="checkTypes()">Check types</button>
+  <div class="feedback" id="typeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>4. Functions Refresher</h2>
+  <p>Which line correctly completes the function?</p>
+
+<pre>def square(x):
+    __________</pre>
+
+  <button onclick="functionAnswer('return x * x')"><code>return x * x</code></button>
+  <button onclick="functionAnswer('print(x * x)')"><code>print(x * x)</code></button>
+  <button onclick="functionAnswer('x * x')"><code>x * x</code></button>
+
+  <div class="feedback" id="functionFeedback"></div>
+
+  <div class="callout">
+    <strong>Reminder:</strong> <code>print()</code> displays information. <code>return</code> sends a value back to the part of the program that called the function.
+  </div>
+</section>
+
+<section class="activity">
+  <h2>5. Control Flow</h2>
+  <p>What is printed?</p>
+
+<pre>score = 87
+
+if score >= 90:
+    print("A")
+elif score >= 80:
+    print("B")
+else:
+    print("Keep practicing")</pre>
+
+  <button onclick="controlAnswer('A')">A</button>
+  <button onclick="controlAnswer('B')">B</button>
+  <button onclick="controlAnswer('Keep practicing')">Keep practicing</button>
+
+  <div class="feedback" id="controlFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>6. Definite Loops</h2>
+  <p>Predict the output.</p>
+
+<pre>for i in range(3):
+    print(i)</pre>
+
+  <button onclick="loopAnswer('012')">0, 1, 2</button>
+  <button onclick="loopAnswer('123')">1, 2, 3</button>
+  <button onclick="loopAnswer('0123')">0, 1, 2, 3</button>
+
+  <div class="feedback" id="loopFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>7. Indefinite Loops</h2>
+  <p>What is printed?</p>
+
+<pre>x = 1
+
+while x < 8:
+    x = x * 2
+
+print(x)</pre>
+
+  <button onclick="whileAnswer('4')">4</button>
+  <button onclick="whileAnswer('8')">8</button>
+  <button onclick="whileAnswer('16')">16</button>
+
+  <div class="feedback" id="whileFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>8. Lists and Dictionaries</h2>
+  <p>Choose the best data structure for each task.</p>
+
+  <div class="match-row">
+    <span>Store student names in order</span>
+    <select id="ds1">
+      <option></option>
+      <option>list</option>
+      <option>dictionary</option>
+      <option>set</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span>Map NetID to grade</span>
+    <select id="ds2">
+      <option></option>
+      <option>list</option>
+      <option>dictionary</option>
+      <option>set</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span>Store unique course codes</span>
+    <select id="ds3">
+      <option></option>
+      <option>list</option>
+      <option>dictionary</option>
+      <option>set</option>
+    </select>
+  </div>
+
+  <button onclick="checkDataStructures()">Check data structures</button>
+  <div class="feedback" id="dsFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>9. List Tracing</h2>
+  <p>What is printed?</p>
+
+<pre>numbers = [1, 2, 3]
+numbers.append(4)
+
+print(len(numbers))</pre>
+
+  <button onclick="listAnswer('3')">3</button>
+  <button onclick="listAnswer('4')">4</button>
+  <button onclick="listAnswer('Error')">Error</button>
+
+  <div class="feedback" id="listFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>10. Classes and Objects</h2>
+  <p>Review the class below.</p>
+
+<pre>class Student:
+
+    def __init__(self, name):
+        self.name = name
+
+    def get_name(self):
+        return self.name
+
+s = Student("Ava")</pre>
+
+  <div class="match-row">
+    <span>Class name</span>
+    <select id="class1">
+      <option></option>
+      <option>Student</option>
+      <option>s</option>
+      <option>name</option>
+      <option>get_name</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span>Object / instance</span>
+    <select id="class2">
+      <option></option>
+      <option>Student</option>
+      <option>s</option>
+      <option>name</option>
+      <option>get_name</option>
+    </select>
+  </div>
+
+  <div class="match-row">
+    <span>Method</span>
+    <select id="class3">
+      <option></option>
+      <option>Student</option>
+      <option>s</option>
+      <option>name</option>
+      <option>get_name</option>
+    </select>
+  </div>
+
+  <button onclick="checkClasses()">Check class review</button>
+  <div class="feedback" id="classFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>11. File Input / Output</h2>
+  <p>Why is <code>with open(...)</code> commonly used when reading a file?</p>
+
+<pre>with open("data.txt") as file:
+    line = file.readline()</pre>
+
+  <button onclick="fileAnswer('close')">It automatically closes the file</button>
+  <button onclick="fileAnswer('faster')">It always makes the program faster</button>
+  <button onclick="fileAnswer('entire')">It always reads the entire file</button>
+
+  <div class="feedback" id="fileFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>12. Modules</h2>
+  <p>Which line imports the entire math module?</p>
+
+  <button onclick="moduleAnswer('import math')"><code>import math</code></button>
+  <button onclick="moduleAnswer('from math import sqrt')"><code>from math import sqrt</code></button>
+  <button onclick="moduleAnswer('math import')"><code>math import</code></button>
+
+  <div class="feedback" id="moduleFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>13. Mini Coding Challenge</h2>
+  <p>Write a function named <code>count_even</code> that returns the number of even values in a list.</p>
+
+  <textarea id="codingResponse" placeholder="Write your function here. Example: def count_even(numbers):"></textarea>
+
+  <button onclick="showSampleSolution()">Show sample solution</button>
+
+  <div class="answer" id="sampleSolution">
+<pre>def count_even(numbers):
+    count = 0
+
+    for number in numbers:
+        if number % 2 == 0:
+            count += 1
+
+    return count</pre>
+    <p>This function uses a loop, an if statement, the modulo operator, and a return value.</p>
+  </div>
+</section>
+
+<section class="activity">
+  <h2>14. Final Readiness Challenge</h2>
+  <p>What does this function compute?</p>
+
+<pre>def mystery(nums):
+    total = 0
+
+    for n in nums:
+        total += n
+
+    return total / len(nums)
+
+print(mystery([2, 4, 6, 8]))</pre>
+
+  <button onclick="finalAnswer('sum')">It computes the sum</button>
+  <button onclick="finalAnswer('average')">It computes the average</button>
+  <button onclick="finalAnswer('max')">It computes the maximum</button>
+
+  <div class="feedback" id="finalFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>Exit Ticket</h2>
+  <p>Before starting Module 1, answer these reflection questions for yourself.</p>
+
+  <ol>
+    <li>Which Python topic do you feel most confident about?</li>
+    <li>Which Python topic do you want to review more?</li>
+    <li>What is one thing you remember about functions?</li>
+    <li>What is one thing you remember about lists or dictionaries?</li>
+  </ol>
+
+  <button class="good" onclick="completeActivity()">Mark activity complete</button>
+  <div class="feedback" id="completeFeedback"></div>
+
+  <p class="small">Progress</p>
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+let progress = 0;
+
+function addProgress(){
+  progress = Math.min(progress + 7, 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function show(id, message){
+  const element = document.getElementById(id);
+  element.innerHTML = message;
+  element.style.display = "block";
+}
+
+function toggle(id){
+  const element = document.getElementById(id);
+  element.style.display = element.style.display === "block" ? "none" : "block";
+}
+
+function confidenceCheck(){
+  const checked = document.querySelectorAll(".confidence:checked").length;
+  let message = "";
+
+  if(checked >= 6){
+    message = "Great! You feel ready in many areas. Use the rest of this activity to warm up.";
+  }else if(checked >= 3){
+    message = "Good start. Pay attention to the topics you did not check yet.";
+  }else{
+    message = "This review will be helpful. Take your time and use the feedback after each question.";
+  }
+
+  show("confidenceFeedback", message);
+  addProgress();
+}
+
+function checkAnswer(id, selected, correctMessage, incorrectMessage){
+  if(selected === "10"){
+    show(id, correctMessage);
+  }else{
+    show(id, incorrectMessage);
+  }
+  addProgress();
+}
+
+function checkTypes(){
+  const answers = ["int", "float", "str", "bool", "list", "dict"];
+  let correct = 0;
+
+  for(let i = 1; i <= 6; i++){
+    if(document.getElementById("type" + i).value === answers[i - 1]){
+      correct++;
+    }
+  }
+
+  if(correct === 6){
+    show("typeFeedback", "Excellent! You matched all values to their correct Python types.");
+  }else{
+    show("typeFeedback", "You got " + correct + "/6 correct. Review int, float, str, bool, list, and dict.");
+  }
+
+  addProgress();
+}
+
+function functionAnswer(choice){
+  if(choice === "return x * x"){
+    show("functionFeedback", "Correct! A function should use return when it needs to send a value back.");
+  }else if(choice === "print(x * x)"){
+    show("functionFeedback", "Not quite. print displays the answer, but it does not return it for later use.");
+  }else{
+    show("functionFeedback", "Not quite. The expression alone is not enough here. Use return.");
+  }
+
+  addProgress();
+}
+
+function controlAnswer(choice){
+  if(choice === "B"){
+    show("controlFeedback", "Correct! 87 is not at least 90, but it is at least 80.");
+  }else{
+    show("controlFeedback", "Not quite. Trace the conditions from top to bottom.");
+  }
+
+  addProgress();
+}
+
+function loopAnswer(choice){
+  if(choice === "012"){
+    show("loopFeedback", "Correct! range(3) produces 0, 1, and 2.");
+  }else{
+    show("loopFeedback", "Not quite. Remember that range(3) starts at 0 and stops before 3.");
+  }
+
+  addProgress();
+}
+
+function whileAnswer(choice){
+  if(choice === "8"){
+    show("whileFeedback", "Correct! x changes from 1 to 2 to 4 to 8. Then x < 8 is false.");
+  }else{
+    show("whileFeedback", "Not quite. Trace x after each loop iteration.");
+  }
+
+  addProgress();
+}
+
+function checkDataStructures(){
+  const ok = document.getElementById("ds1").value === "list" &&
+             document.getElementById("ds2").value === "dictionary" &&
+             document.getElementById("ds3").value === "set";
+
+  if(ok){
+    show("dsFeedback", "Correct! Lists preserve order, dictionaries map keys to values, and sets store unique values.");
+  }else{
+    show("dsFeedback", "Try again. Think: ordered sequence, key-value mapping, and uniqueness.");
+  }
+
+  addProgress();
+}
+
+function listAnswer(choice){
+  if(choice === "4"){
+    show("listFeedback", "Correct! append adds one item, so the list length becomes 4.");
+  }else{
+    show("listFeedback", "Not quite. append modifies the list by adding the new value at the end.");
+  }
+
+  addProgress();
+}
+
+function checkClasses(){
+  const ok = document.getElementById("class1").value === "Student" &&
+             document.getElementById("class2").value === "s" &&
+             document.getElementById("class3").value === "get_name";
+
+  if(ok){
+    show("classFeedback", "Correct! Student is the class, s is the object, and get_name is a method.");
+  }else{
+    show("classFeedback", "Try again. The class is the blueprint, the object is created from it, and methods are functions inside the class.");
+  }
+
+  addProgress();
+}
+
+function fileAnswer(choice){
+  if(choice === "close"){
+    show("fileFeedback", "Correct! The with statement automatically closes the file when the block ends.");
+  }else{
+    show("fileFeedback", "Not quite. The main reason is that with open(...) automatically closes the file.");
+  }
+
+  addProgress();
+}
+
+function moduleAnswer(choice){
+  if(choice === "import math"){
+    show("moduleFeedback", "Correct! import math imports the entire math module.");
+  }else{
+    show("moduleFeedback", "Not quite. from math import sqrt imports only sqrt, not the whole module.");
+  }
+
+  addProgress();
+}
+
+function showSampleSolution(){
+  document.getElementById("sampleSolution").style.display = "block";
+  addProgress();
+}
+
+function finalAnswer(choice){
+  if(choice === "average"){
+    show("finalFeedback", "Correct! The function adds the values and divides by the number of values. The output is 5.0.");
+  }else{
+    show("finalFeedback", "Not quite. The function computes total / len(nums), which is the average.");
+  }
+
+  addProgress();
+}
+
+function completeActivity(){
+  progress = 100;
+  document.getElementById("progressBar").style.width = "100%";
+  show("completeFeedback", "Great work! You completed the Python readiness review and are ready to begin Module 1.");
+}
+</script>
+
+</body>
+</html>

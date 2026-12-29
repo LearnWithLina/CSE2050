@@ -1,0 +1,936 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 7 Interactive: Divide and Conquer Sorting and Selection</title>
+
+<style>
+:root{
+  --navy:#061a40;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --red:#dc2626;
+  --purple:#7c3aed;
+  --pink:#db2777;
+  --gray:#f8fafc;
+  --dark:#1f2937;
+  --muted:#64748b;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#eef7ff,#fff7ed);
+  color:var(--dark);
+  line-height:1.6;
+}
+
+.wrapper{
+  max-width:1120px;
+  margin:auto;
+  padding:24px;
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue),var(--cyan));
+  color:white;
+  border-radius:24px;
+  padding:34px;
+  box-shadow:0 14px 32px rgba(0,0,0,.18);
+}
+
+.hero h1{
+  margin:0;
+  font-size:2.25rem;
+}
+
+.hero p{
+  max-width:900px;
+  font-size:1.05rem;
+}
+
+.badge{
+  display:inline-block;
+  background:rgba(255,255,255,.18);
+  padding:7px 12px;
+  border-radius:999px;
+  margin:6px 6px 0 0;
+}
+
+h2{
+  color:var(--navy);
+  margin-top:34px;
+}
+
+h3{
+  color:var(--navy);
+  margin-top:0;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+  border-top:6px solid var(--blue);
+}
+
+.card:nth-child(2){border-color:var(--green);}
+.card:nth-child(3){border-color:var(--orange);}
+.card:nth-child(4){border-color:var(--purple);}
+.card:nth-child(5){border-color:var(--pink);}
+
+.activity{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  margin:20px 0;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+}
+
+.two{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+}
+
+pre, code{
+  font-family:Consolas, Monaco, monospace;
+}
+
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:16px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:6px 6px 6px 0;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(.95);
+  transform:translateY(-1px);
+}
+
+.secondary{background:#e5e7eb;color:#111827;}
+.good{background:var(--green);}
+.warn{background:var(--orange);}
+.red{background:var(--red);}
+.purple{background:var(--purple);}
+
+.feedback{
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  background:#e0f2fe;
+  display:none;
+}
+
+.answer{
+  display:none;
+  background:#ecfdf5;
+  border-left:5px solid var(--green);
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+select, input, textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:1rem;
+}
+
+textarea{min-height:100px;}
+
+.match-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:center;
+  margin:10px 0;
+}
+
+.progress{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:.4s;
+}
+
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+
+.table-wrap{overflow-x:auto;}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+
+th{
+  background:#dbeafe;
+  color:#0f172a;
+}
+
+.visual{
+  background:#f8fafc;
+  border:2px solid #dbeafe;
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0;
+}
+
+.array-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:16px 0;
+}
+
+.cell{
+  min-width:48px;
+  padding:12px;
+  text-align:center;
+  border-radius:12px;
+  background:white;
+  border:2px solid #cbd5e1;
+  font-weight:700;
+}
+
+.cell.left{
+  background:#dbeafe;
+  border-color:var(--blue);
+}
+
+.cell.right{
+  background:#f3e8ff;
+  border-color:var(--purple);
+}
+
+.cell.pivot{
+  background:#fef3c7;
+  border-color:var(--orange);
+}
+
+.cell.sorted{
+  background:#dcfce7;
+  border-color:var(--green);
+}
+
+.tree{
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  align-items:center;
+  text-align:center;
+}
+
+.tree-row{
+  display:flex;
+  gap:10px;
+  justify-content:center;
+  flex-wrap:wrap;
+}
+
+.node{
+  background:white;
+  border:3px solid var(--purple);
+  border-radius:999px;
+  padding:10px 14px;
+  font-weight:700;
+  min-width:58px;
+}
+
+.callout{
+  background:#fff7ed;
+  border-left:6px solid var(--orange);
+  padding:14px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<section class="hero">
+  <h1>Module 7: Divide-and-Conquer Sorting and Selection</h1>
+  <p>
+    In this interactive activity, you will review divide-and-conquer algorithms, mergesort, merge operations,
+    iterators and generators, quicksort, partitioning, quickselect, and asymptotic runtime analysis.
+  </p>
+  <span class="badge">Divide and Conquer</span>
+  <span class="badge">Mergesort</span>
+  <span class="badge">Quicksort</span>
+  <span class="badge">Quickselect</span>
+  <span class="badge">Iterators</span>
+</section>
+
+<h2>Learning Objectives</h2>
+<div class="card-grid">
+  <div class="card">
+    <h3>Divide and Conquer</h3>
+    <p>Identify divide, conquer, combine, and base case steps.</p>
+  </div>
+  <div class="card">
+    <h3>Mergesort</h3>
+    <p>Explain how mergesort splits, sorts recursively, and merges sorted halves.</p>
+  </div>
+  <div class="card">
+    <h3>Quicksort</h3>
+    <p>Explain partitioning, pivots, in-place sorting, and runtime cases.</p>
+  </div>
+  <div class="card">
+    <h3>Quickselect</h3>
+    <p>Use partitioning to find the kth smallest element without fully sorting.</p>
+  </div>
+</div>
+
+<section class="activity">
+  <h2>1. Warm-Up: Divide and Conquer</h2>
+  <p>Divide-and-conquer algorithms usually have four important parts.</p>
+
+  <div class="match-row">
+    <span>Stop when the problem is simple enough</span>
+    <select id="dc1"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Break the problem into smaller subproblems</span>
+    <select id="dc2"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Solve the smaller subproblems recursively</span>
+    <select id="dc3"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Put subproblem solutions together</span>
+    <select id="dc4"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <button onclick="checkDivideConquer()">Check answers</button>
+  <div class="feedback" id="dcFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>2. Mergesort Big Picture</h2>
+  <p>Mergesort divides the list in half, recursively sorts each half, then merges the sorted halves.</p>
+
+  <div class="visual">
+    <div class="array-row">
+      <div class="cell">7</div>
+      <div class="cell">4</div>
+      <div class="cell">5</div>
+      <div class="cell">0</div>
+      <div class="cell">1</div>
+      <div class="cell">2</div>
+      <div class="cell">6</div>
+      <div class="cell">3</div>
+    </div>
+    <div class="array-row">
+      <div class="cell left">7 4 5 0</div>
+      <div class="cell right">1 2 6 3</div>
+    </div>
+  </div>
+
+  <p>Which step is shown above?</p>
+  <button onclick="mergeStep('divide')">Divide</button>
+  <button onclick="mergeStep('combine')">Combine</button>
+  <button onclick="mergeStep('pivot')">Pick a pivot</button>
+
+  <div class="feedback" id="mergeStepFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>3. Mergesort Code Structure</h2>
+
+<pre>def mergesort(L):
+    if len(L) < 2:
+        return L
+
+    mid = len(L) // 2
+    A = L[:mid]
+    B = L[mid:]
+
+    mergesort(A)
+    mergesort(B)
+    merge(A, B, L)</pre>
+
+  <div class="match-row">
+    <span><code>if len(L) &lt; 2</code></span>
+    <select id="ms1"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>A = L[:mid]</code> and <code>B = L[mid:]</code></span>
+    <select id="ms2"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>mergesort(A)</code> and <code>mergesort(B)</code></span>
+    <select id="ms3"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <div class="match-row">
+    <span><code>merge(A, B, L)</code></span>
+    <select id="ms4"><option></option><option>Base case</option><option>Divide</option><option>Conquer</option><option>Combine</option></select>
+  </div>
+
+  <button onclick="checkMergeCode()">Check code parts</button>
+  <div class="feedback" id="mergeCodeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>4. Merge Two Sorted Lists</h2>
+  <p>Merge combines two sorted lists by repeatedly choosing the smaller current item.</p>
+
+  <div class="visual">
+    <p><strong>A:</strong> [1, 3, 5, 7]</p>
+    <p><strong>B:</strong> [2, 4, 6, 8]</p>
+  </div>
+
+  <p>What should be the first item in the merged list?</p>
+  <button onclick="mergeFirst('1')">1</button>
+  <button onclick="mergeFirst('2')">2</button>
+  <button onclick="mergeFirst('8')">8</button>
+
+  <div class="feedback" id="mergeFirstFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>5. Merge Runtime</h2>
+  <p>If two sorted lists have total length n, merging them takes O(n) time.</p>
+
+  <p>Why?</p>
+  <button onclick="mergeRuntime('once')">Each item is copied into the output once</button>
+  <button onclick="mergeRuntime('nested')">It uses three nested loops</button>
+  <button onclick="mergeRuntime('constant')">It only checks the first item</button>
+
+  <div class="feedback" id="mergeRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>6. Mergesort Runtime</h2>
+  <p>Mergesort has about log n levels, and each level does O(n) total merge work.</p>
+
+  <div class="visual">
+    <div class="tree">
+      <div class="tree-row"><div class="node">n</div></div>
+      <div class="tree-row"><div class="node">n/2</div><div class="node">n/2</div></div>
+      <div class="tree-row"><div class="node">n/4</div><div class="node">n/4</div><div class="node">n/4</div><div class="node">n/4</div></div>
+    </div>
+  </div>
+
+  <p>What is the running time of mergesort?</p>
+  <button onclick="mergeSortRuntime('On')">O(n)</button>
+  <button onclick="mergeSortRuntime('Onlogn')">O(n log n)</button>
+  <button onclick="mergeSortRuntime('On2')">O(n²)</button>
+
+  <div class="feedback" id="mergeSortRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>7. Mergesort Space and Stability</h2>
+  <p>Mergesort uses extra space for merging and is stable when equal items are merged carefully.</p>
+
+  <div class="match-row">
+    <span>Mergesort extra space complexity</span>
+    <select id="msSpace"><option></option><option>O(1)</option><option>O(n)</option><option>O(n²)</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>To keep mergesort stable when values are equal, choose from:</span>
+    <select id="msStable"><option></option><option>Left list first</option><option>Right list first always</option><option>Random list</option></select>
+  </div>
+
+  <button onclick="checkMergeSpace()">Check answers</button>
+  <div class="feedback" id="mergeSpaceFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>8. Iterators</h2>
+  <p>An iterator is an object that produces values one at a time using <code>next()</code>.</p>
+
+<pre>mytuple = ("apple", "banana", "cherry")
+myit = iter(mytuple)
+
+print(next(myit))
+print(next(myit))
+print(next(myit))</pre>
+
+  <p>What is printed first?</p>
+  <button onclick="iteratorAnswer('apple')">apple</button>
+  <button onclick="iteratorAnswer('banana')">banana</button>
+  <button onclick="iteratorAnswer('cherry')">cherry</button>
+
+  <div class="feedback" id="iteratorFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>9. Generators</h2>
+  <p>A generator function uses <code>yield</code> to produce values one at a time.</p>
+
+<pre>def gen_func():
+    n = 0
+    while n <= 3:
+        yield n
+        n += 1</pre>
+
+  <p>What keyword makes this a generator function?</p>
+  <button onclick="generatorAnswer('yield')">yield</button>
+  <button onclick="generatorAnswer('return')">return</button>
+  <button onclick="generatorAnswer('class')">class</button>
+
+  <div class="feedback" id="generatorFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>10. Quicksort Big Idea</h2>
+  <p>Quicksort chooses a pivot, partitions the list around the pivot, then recursively sorts the two sides.</p>
+
+  <div class="visual">
+    <p>Pivot = 5</p>
+    <div class="array-row">
+      <div class="cell left">1</div>
+      <div class="cell left">3</div>
+      <div class="cell left">4</div>
+      <div class="cell pivot">5</div>
+      <div class="cell right">6</div>
+      <div class="cell right">7</div>
+      <div class="cell right">9</div>
+    </div>
+  </div>
+
+  <p>After partitioning, where is the pivot?</p>
+  <button onclick="pivotAnswer('final')">In its final sorted position</button>
+  <button onclick="pivotAnswer('left')">Always in the left sublist</button>
+  <button onclick="pivotAnswer('right')">Always in the right sublist</button>
+
+  <div class="feedback" id="pivotFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>11. Quicksort vs Mergesort</h2>
+  <p>Mergesort has an easy divide step and a meaningful combine step. Quicksort has a meaningful partition step and little/no combine work.</p>
+
+  <div class="match-row">
+    <span>Mergesort combine step</span>
+    <select id="qm1"><option></option><option>Merge sorted halves</option><option>Choose pivot</option><option>Ignore both halves</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Quicksort divide step</span>
+    <select id="qm2"><option></option><option>Partition around pivot</option><option>Merge two sorted lists</option><option>Use binary search</option></select>
+  </div>
+
+  <button onclick="checkQuickMerge()">Check answers</button>
+  <div class="feedback" id="quickMergeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>12. Quicksort Runtime</h2>
+  <p>Quicksort is fast on average, but poor pivot choices can cause a quadratic worst case.</p>
+
+  <div class="match-row">
+    <span>Best/average case quicksort</span>
+    <select id="qsRT1"><option></option><option>O(n)</option><option>O(n log n)</option><option>O(n²)</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Worst case quicksort</span>
+    <select id="qsRT2"><option></option><option>O(n)</option><option>O(n log n)</option><option>O(n²)</option></select>
+  </div>
+
+  <button onclick="checkQuickRuntime()">Check quicksort runtimes</button>
+  <div class="feedback" id="quickRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>13. Choosing a Better Pivot</h2>
+  <p>Randomized pivot selection and median-of-three pivot selection help avoid consistently bad pivots.</p>
+
+  <p>What is the expected running time of randomized quicksort?</p>
+  <button onclick="randomPivotAnswer('On')">O(n)</button>
+  <button onclick="randomPivotAnswer('Onlogn')">O(n log n)</button>
+  <button onclick="randomPivotAnswer('On2')">O(n²)</button>
+
+  <div class="feedback" id="randomPivotFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>14. Quicksort Stability and Space</h2>
+  <p>In-place quicksort uses little extra memory, but the in-place version is usually unstable.</p>
+
+  <div class="match-row">
+    <span>In-place quicksort stability</span>
+    <select id="qsStable"><option></option><option>Stable</option><option>Unstable</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Main reason in-place quicksort can be unstable</span>
+    <select id="qsReason"><option></option><option>Swapping may change equal-key order</option><option>It never compares values</option><option>It uses too much extra memory</option></select>
+  </div>
+
+  <button onclick="checkQuickStability()">Check answers</button>
+  <div class="feedback" id="quickStabilityFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>15. The Selection Problem</h2>
+  <p>The selection problem asks: given a list and a number k, find the kth smallest item.</p>
+
+  <div class="visual">
+    <p>List: <code>[7, 4, 9, 6, 2]</code></p>
+    <p>Sorted: <code>[2, 4, 6, 7, 9]</code></p>
+  </div>
+
+  <p>What is the 3rd smallest item?</p>
+  <button onclick="selectionProblem('4')">4</button>
+  <button onclick="selectionProblem('6')">6</button>
+  <button onclick="selectionProblem('7')">7</button>
+
+  <div class="feedback" id="selectionProblemFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>16. Quickselect</h2>
+  <p>Quickselect uses partitioning like quicksort, but it only recurses into the side that contains the kth item.</p>
+
+  <p>Why can quickselect be faster than quicksort?</p>
+  <button onclick="quickselectAnswer('one side')">It only recurses into one side after partitioning</button>
+  <button onclick="quickselectAnswer('both')">It always recursively sorts both sides</button>
+  <button onclick="quickselectAnswer('merge')">It merges all sublists</button>
+
+  <div class="feedback" id="quickselectFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>17. Quickselect Runtime</h2>
+  <p>Randomized quickselect has expected linear time.</p>
+
+  <div class="match-row">
+    <span>Best/average quickselect</span>
+    <select id="qselRT1"><option></option><option>O(n)</option><option>O(n log n)</option><option>O(n²)</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Worst case quickselect</span>
+    <select id="qselRT2"><option></option><option>O(n)</option><option>O(n log n)</option><option>O(n²)</option></select>
+  </div>
+
+  <button onclick="checkQuickselectRuntime()">Check quickselect runtimes</button>
+  <div class="feedback" id="quickselectRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>18. Final Review Challenge</h2>
+  <p>Choose the best answer for each concept.</p>
+
+  <div class="match-row">
+    <span>Sorts by splitting in half and merging sorted halves</span>
+    <select id="final1"><option></option><option>Mergesort</option><option>Quicksort</option><option>Quickselect</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Sorts by partitioning around a pivot and recursing on both sides</span>
+    <select id="final2"><option></option><option>Mergesort</option><option>Quicksort</option><option>Quickselect</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Finds kth smallest without fully sorting</span>
+    <select id="final3"><option></option><option>Mergesort</option><option>Quicksort</option><option>Quickselect</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Stable O(n log n) sort discussed in this module</span>
+    <select id="final4"><option></option><option>Mergesort</option><option>In-place quicksort</option><option>Quickselect</option></select>
+  </div>
+
+  <button onclick="checkFinal()">Check final review</button>
+  <div class="feedback" id="finalFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>Exit Ticket</h2>
+  <p>Before you leave this activity, answer these questions for yourself:</p>
+  <ol>
+    <li>What are the four parts of divide and conquer?</li>
+    <li>Why is mergesort O(n log n)?</li>
+    <li>How is quicksort different from mergesort?</li>
+    <li>Why can bad pivots make quicksort O(n²)?</li>
+    <li>Why is quickselect usually faster than sorting when we only need the kth item?</li>
+  </ol>
+
+  <button class="good" onclick="completeActivity()">Mark module complete</button>
+  <div class="feedback" id="completeFeedback"></div>
+
+  <p class="small">Progress</p>
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+let progress = 0;
+
+function addProgress(){
+  progress = Math.min(progress + 6, 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function show(id, message){
+  const element = document.getElementById(id);
+  element.innerHTML = message;
+  element.style.display = "block";
+}
+
+function checkDivideConquer(){
+  const ok = document.getElementById("dc1").value === "Base case" &&
+             document.getElementById("dc2").value === "Divide" &&
+             document.getElementById("dc3").value === "Conquer" &&
+             document.getElementById("dc4").value === "Combine";
+
+  if(ok){
+    show("dcFeedback", "Correct! Divide-and-conquer uses a base case, divide, conquer, and combine.");
+  }else{
+    show("dcFeedback", "Try again. Stop, split, solve recursively, then put answers together.");
+  }
+  addProgress();
+}
+
+function mergeStep(choice){
+  if(choice === "divide"){
+    show("mergeStepFeedback", "Correct! The list is being split into two smaller subproblems.");
+  }else{
+    show("mergeStepFeedback", "Not quite. This picture shows the divide step of mergesort.");
+  }
+  addProgress();
+}
+
+function checkMergeCode(){
+  const ok = document.getElementById("ms1").value === "Base case" &&
+             document.getElementById("ms2").value === "Divide" &&
+             document.getElementById("ms3").value === "Conquer" &&
+             document.getElementById("ms4").value === "Combine";
+
+  if(ok){
+    show("mergeCodeFeedback", "Correct! You matched each code section to the divide-and-conquer role.");
+  }else{
+    show("mergeCodeFeedback", "Review the structure: base case, split list, recursively sort, merge.");
+  }
+  addProgress();
+}
+
+function mergeFirst(choice){
+  if(choice === "1"){
+    show("mergeFirstFeedback", "Correct! Compare the first items of both sorted lists: 1 is smaller than 2.");
+  }else{
+    show("mergeFirstFeedback", "Not quite. The first item should be the smaller of the two current front items.");
+  }
+  addProgress();
+}
+
+function mergeRuntime(choice){
+  if(choice === "once"){
+    show("mergeRuntimeFeedback", "Correct! Each element is moved into the merged output once, so merge is O(n).");
+  }else{
+    show("mergeRuntimeFeedback", "Not quite. Merge is linear because every item is processed once.");
+  }
+  addProgress();
+}
+
+function mergeSortRuntime(choice){
+  if(choice === "Onlogn"){
+    show("mergeSortRuntimeFeedback", "Correct! There are log n levels and O(n) work per level.");
+  }else{
+    show("mergeSortRuntimeFeedback", "Not quite. Mergesort does O(n) work across each of about log n levels.");
+  }
+  addProgress();
+}
+
+function checkMergeSpace(){
+  const ok = document.getElementById("msSpace").value === "O(n)" &&
+             document.getElementById("msStable").value === "Left list first";
+
+  if(ok){
+    show("mergeSpaceFeedback", "Correct! Mergesort uses O(n) extra space and stays stable by taking equal items from the left first.");
+  }else{
+    show("mergeSpaceFeedback", "Review: mergesort needs extra merge space, and stability preserves equal-key order.");
+  }
+  addProgress();
+}
+
+function iteratorAnswer(choice){
+  if(choice === "apple"){
+    show("iteratorFeedback", "Correct! next() returns the next value from the iterator, starting with apple.");
+  }else{
+    show("iteratorFeedback", "Not quite. The iterator begins at the first tuple element.");
+  }
+  addProgress();
+}
+
+function generatorAnswer(choice){
+  if(choice === "yield"){
+    show("generatorFeedback", "Correct! A function containing yield becomes a generator function.");
+  }else{
+    show("generatorFeedback", "Not quite. The yield keyword produces generator values one at a time.");
+  }
+  addProgress();
+}
+
+function pivotAnswer(choice){
+  if(choice === "final"){
+    show("pivotFeedback", "Correct! After partitioning, the pivot is placed between smaller and larger items.");
+  }else{
+    show("pivotFeedback", "Not quite. The pivot is not included in either recursive side; it is already in place.");
+  }
+  addProgress();
+}
+
+function checkQuickMerge(){
+  const ok = document.getElementById("qm1").value === "Merge sorted halves" &&
+             document.getElementById("qm2").value === "Partition around pivot";
+
+  if(ok){
+    show("quickMergeFeedback", "Correct! Mergesort combines by merging; quicksort divides by partitioning around a pivot.");
+  }else{
+    show("quickMergeFeedback", "Review: mergesort has the important combine step, while quicksort has the important partition step.");
+  }
+  addProgress();
+}
+
+function checkQuickRuntime(){
+  const ok = document.getElementById("qsRT1").value === "O(n log n)" &&
+             document.getElementById("qsRT2").value === "O(n²)";
+
+  if(ok){
+    show("quickRuntimeFeedback", "Correct! Quicksort is O(n log n) on average but O(n²) with consistently bad pivots.");
+  }else{
+    show("quickRuntimeFeedback", "Review: balanced pivots give O(n log n); worst-case pivots give O(n²).");
+  }
+  addProgress();
+}
+
+function randomPivotAnswer(choice){
+  if(choice === "Onlogn"){
+    show("randomPivotFeedback", "Correct! Randomized quicksort has expected O(n log n) running time.");
+  }else{
+    show("randomPivotFeedback", "Not quite. Random pivots help quicksort achieve expected O(n log n).");
+  }
+  addProgress();
+}
+
+function checkQuickStability(){
+  const ok = document.getElementById("qsStable").value === "Unstable" &&
+             document.getElementById("qsReason").value === "Swapping may change equal-key order";
+
+  if(ok){
+    show("quickStabilityFeedback", "Correct! In-place quicksort can move equal keys out of their original order.");
+  }else{
+    show("quickStabilityFeedback", "Review: in-place partitioning swaps values and may break stability.");
+  }
+  addProgress();
+}
+
+function selectionProblem(choice){
+  if(choice === "6"){
+    show("selectionProblemFeedback", "Correct! In sorted order [2, 4, 6, 7, 9], the 3rd smallest item is 6.");
+  }else{
+    show("selectionProblemFeedback", "Not quite. Sort mentally, then count to the 3rd item.");
+  }
+  addProgress();
+}
+
+function quickselectAnswer(choice){
+  if(choice === "one side"){
+    show("quickselectFeedback", "Correct! Quickselect only continues on the side that contains the kth item.");
+  }else{
+    show("quickselectFeedback", "Not quite. Unlike quicksort, quickselect does not recurse on both sides.");
+  }
+  addProgress();
+}
+
+function checkQuickselectRuntime(){
+  const ok = document.getElementById("qselRT1").value === "O(n)" &&
+             document.getElementById("qselRT2").value === "O(n²)";
+
+  if(ok){
+    show("quickselectRuntimeFeedback", "Correct! Quickselect is expected O(n), but bad pivots can still cause O(n²).");
+  }else{
+    show("quickselectRuntimeFeedback", "Review: randomized quickselect is expected linear, with quadratic worst case.");
+  }
+  addProgress();
+}
+
+function checkFinal(){
+  const ok = document.getElementById("final1").value === "Mergesort" &&
+             document.getElementById("final2").value === "Quicksort" &&
+             document.getElementById("final3").value === "Quickselect" &&
+             document.getElementById("final4").value === "Mergesort";
+
+  if(ok){
+    show("finalFeedback", "Correct! You connected the major divide-and-conquer algorithms and their roles.");
+  }else{
+    show("finalFeedback", "Try again. Mergesort merges, quicksort sorts both partitioned sides, quickselect searches one side.");
+  }
+  addProgress();
+}
+
+function completeActivity(){
+  progress = 100;
+  document.getElementById("progressBar").style.width = "100%";
+  show("completeFeedback", "Great work! You completed the Module 7 interactive learning activity.");
+}
+</script>
+
+</body>
+</html>

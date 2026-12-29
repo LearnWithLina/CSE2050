@@ -1,0 +1,874 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 6 Interactive: Search and Sort</title>
+
+<style>
+:root{
+  --navy:#061a40;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --red:#dc2626;
+  --purple:#7c3aed;
+  --pink:#db2777;
+  --gray:#f8fafc;
+  --dark:#1f2937;
+  --muted:#64748b;
+  --white:#ffffff;
+}
+
+*{box-sizing:border-box;}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#eef7ff,#fff7ed);
+  color:var(--dark);
+  line-height:1.6;
+}
+
+.wrapper{
+  max-width:1120px;
+  margin:auto;
+  padding:24px;
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue),var(--cyan));
+  color:white;
+  border-radius:24px;
+  padding:34px;
+  box-shadow:0 14px 32px rgba(0,0,0,.18);
+}
+
+.hero h1{
+  margin:0;
+  font-size:2.25rem;
+}
+
+.hero p{
+  max-width:900px;
+  font-size:1.05rem;
+}
+
+.badge{
+  display:inline-block;
+  background:rgba(255,255,255,.18);
+  padding:7px 12px;
+  border-radius:999px;
+  margin:6px 6px 0 0;
+}
+
+h2{
+  color:var(--navy);
+  margin-top:34px;
+}
+
+h3{
+  color:var(--navy);
+  margin-top:0;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+  border-top:6px solid var(--blue);
+}
+
+.card:nth-child(2){border-color:var(--green);}
+.card:nth-child(3){border-color:var(--orange);}
+.card:nth-child(4){border-color:var(--purple);}
+.card:nth-child(5){border-color:var(--pink);}
+
+.activity{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  margin:20px 0;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+}
+
+.two{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+}
+
+pre, code{
+  font-family:Consolas, Monaco, monospace;
+}
+
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:16px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:6px 6px 6px 0;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(.95);
+  transform:translateY(-1px);
+}
+
+.secondary{background:#e5e7eb;color:#111827;}
+.good{background:var(--green);}
+.warn{background:var(--orange);}
+.red{background:var(--red);}
+.purple{background:var(--purple);}
+
+.feedback{
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  background:#e0f2fe;
+  display:none;
+}
+
+.answer{
+  display:none;
+  background:#ecfdf5;
+  border-left:5px solid var(--green);
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+select, input, textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:1rem;
+}
+
+textarea{min-height:100px;}
+
+.match-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:center;
+  margin:10px 0;
+}
+
+.progress{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:.4s;
+}
+
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+
+.table-wrap{overflow-x:auto;}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+
+th{
+  background:#dbeafe;
+  color:#0f172a;
+}
+
+.visual{
+  background:#f8fafc;
+  border:2px solid #dbeafe;
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0;
+}
+
+.array-row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:16px 0;
+}
+
+.cell{
+  min-width:48px;
+  padding:12px;
+  text-align:center;
+  border-radius:12px;
+  background:white;
+  border:2px solid #cbd5e1;
+  font-weight:700;
+}
+
+.cell.active{
+  background:#dbeafe;
+  border-color:var(--blue);
+}
+
+.cell.found{
+  background:#dcfce7;
+  border-color:var(--green);
+}
+
+.cell.sorted{
+  background:#fef3c7;
+  border-color:var(--orange);
+}
+
+.callout{
+  background:#fff7ed;
+  border-left:6px solid var(--orange);
+  padding:14px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<section class="hero">
+  <h1>Module 6: Search and Sort</h1>
+  <p>
+    In this interactive activity, you will practice binary search, prune-and-search reasoning,
+    invariants, ordered lists, quadratic sorting algorithms, stability, adaptiveness, and running time analysis.
+  </p>
+  <span class="badge">Binary Search</span>
+  <span class="badge">Prune-and-Search</span>
+  <span class="badge">Invariants</span>
+  <span class="badge">Bubble Sort</span>
+  <span class="badge">Selection Sort</span>
+  <span class="badge">Insertion Sort</span>
+</section>
+
+<h2>Learning Objectives</h2>
+<div class="card-grid">
+  <div class="card">
+    <h3>Binary Search</h3>
+    <p>Explain and implement binary search on a sorted list.</p>
+  </div>
+  <div class="card">
+    <h3>Prune-and-Search</h3>
+    <p>Analyze algorithms that repeatedly remove part of the search space.</p>
+  </div>
+  <div class="card">
+    <h3>Quadratic Sorting</h3>
+    <p>Explain bubble, selection, insertion, and cocktail sorting ideas.</p>
+  </div>
+  <div class="card">
+    <h3>Runtime and Stability</h3>
+    <p>Analyze O(n), O(log n), O(n²), in-place sorting, and stable sorting.</p>
+  </div>
+</div>
+
+<section class="activity">
+  <h2>1. Warm-Up: Guessing Game</h2>
+  <p>
+    Your partner chooses a number from 1 to 100. You want to find it using as few guesses as possible.
+    Which first guess is best if you are using binary search thinking?
+  </p>
+
+  <button onclick="guessAnswer('1')">1</button>
+  <button onclick="guessAnswer('50')">50</button>
+  <button onclick="guessAnswer('100')">100</button>
+  <button onclick="guessAnswer('random')">A random number</button>
+
+  <div class="feedback" id="guessFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>2. Linear Search vs Binary Search</h2>
+  <p>Linear search checks items one at a time. Binary search repeatedly cuts a sorted list in half.</p>
+
+  <div class="two">
+    <div>
+      <h3>Linear Search</h3>
+<pre>def linear_search(L, val):
+    for item in L:
+        if item == val:
+            return True
+    return False</pre>
+    </div>
+    <div>
+      <h3>Binary Search Idea</h3>
+<pre>Check the middle item.
+If target is smaller, search left.
+If target is larger, search right.
+Repeat until found or empty.</pre>
+    </div>
+  </div>
+
+  <p>What is the running time of linear search in the worst case?</p>
+  <button onclick="linearAnswer('O1')">O(1)</button>
+  <button onclick="linearAnswer('On')">O(n)</button>
+  <button onclick="linearAnswer('Ologn')">O(log n)</button>
+
+  <div class="feedback" id="linearFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>3. Binary Search Step</h2>
+  <p>Search for target <code>7</code> in the sorted list below.</p>
+
+  <div class="visual">
+    <div class="array-row">
+      <div class="cell">3</div>
+      <div class="cell">6</div>
+      <div class="cell found">7</div>
+      <div class="cell active">11</div>
+      <div class="cell">32</div>
+      <div class="cell">33</div>
+      <div class="cell">53</div>
+    </div>
+    <p>The current middle value is <strong>11</strong>.</p>
+  </div>
+
+  <p>Since 7 is less than 11, where should binary search continue?</p>
+  <button onclick="binaryStep('left')">Left half</button>
+  <button onclick="binaryStep('right')">Right half</button>
+  <button onclick="binaryStep('both')">Both halves</button>
+
+  <div class="feedback" id="binaryStepFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>4. Binary Search Runtime</h2>
+  <p>Binary search cuts the remaining search space in half each time.</p>
+
+  <p>If a sorted list has 16 items, about how many times can you cut it in half before reaching 1 item?</p>
+  <button onclick="binaryRuntime('2')">2</button>
+  <button onclick="binaryRuntime('4')">4</button>
+  <button onclick="binaryRuntime('16')">16</button>
+
+  <div class="feedback" id="binaryRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>5. Binary Search Implementation</h2>
+  <p>Passing indices avoids the cost of slicing and keeps the running time O(log n).</p>
+
+<pre>def binary_search(arr, target, low, high):
+    if low > high:
+        return -1
+
+    mid = (low + high) // 2
+
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] > target:
+        return binary_search(arr, target, low, mid - 1)
+    else:
+        return binary_search(arr, target, mid + 1, high)</pre>
+
+  <p>Why should we avoid slicing in binary search?</p>
+  <button onclick="sliceAnswer('copy')">Slicing copies items and can make the total cost O(n)</button>
+  <button onclick="sliceAnswer('syntax')">Slicing is invalid Python syntax</button>
+  <button onclick="sliceAnswer('unsorted')">Slicing always unsorts the list</button>
+
+  <div class="feedback" id="sliceFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>6. Tail Recursion</h2>
+  <p>Binary search with one recursive call is an example of linear recursion. If the recursive call is the last action, it is tail recursion and can be replaced by a loop.</p>
+
+  <p>What is one advantage of an iterative binary search implementation?</p>
+  <button onclick="tailAnswer('stack')">It avoids recursive call stack overhead</button>
+  <button onclick="tailAnswer('slower')">It always changes O(log n) to O(n)</button>
+  <button onclick="tailAnswer('unsorted')">It works on unsorted lists</button>
+
+  <div class="feedback" id="tailFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>7. Is the List Sorted?</h2>
+  <p>To check whether a list is sorted, it is enough to compare neighboring items.</p>
+
+<pre>def is_sorted_1(L):
+    for i in range(len(L) - 1):
+        if L[i] > L[i + 1]:
+            return False
+    return True</pre>
+
+  <p>What is the running time?</p>
+  <button onclick="sortedRuntime('O1')">O(1)</button>
+  <button onclick="sortedRuntime('On')">O(n)</button>
+  <button onclick="sortedRuntime('On2')">O(n²)</button>
+
+  <div class="feedback" id="sortedRuntimeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>8. Bubble Sort Idea</h2>
+  <p>Bubble sort repeatedly compares adjacent elements and swaps them if they are out of order.</p>
+
+<pre>def bubble_sort(L):
+    for iterator in range(len(L) - 1):
+        for i in range(len(L) - 1 - iterator):
+            if L[i] > L[i + 1]:
+                L[i], L[i + 1] = L[i + 1], L[i]</pre>
+
+  <div class="visual">
+    <p>One pass over <code>[5, 1, 2, 3, 4]</code> moves 5 to the end.</p>
+    <div class="array-row">
+      <div class="cell">1</div>
+      <div class="cell">2</div>
+      <div class="cell">3</div>
+      <div class="cell">4</div>
+      <div class="cell sorted">5</div>
+    </div>
+  </div>
+
+  <p>After x full passes of bubble sort, what is true?</p>
+  <button onclick="bubbleInvariant('last')">The last x items are in their final sorted positions</button>
+  <button onclick="bubbleInvariant('first')">The first x items are always unsorted</button>
+  <button onclick="bubbleInvariant('none')">No useful pattern exists</button>
+
+  <div class="feedback" id="bubbleInvariantFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>9. Bubble Sort Runtime</h2>
+  <p>Bubble sort uses nested loops in the average and worst cases.</p>
+
+  <div class="match-row">
+    <span>Average/worst-case bubble sort</span>
+    <select id="bubbleRT1"><option></option><option>O(n)</option><option>O(n log n)</option><option>O(n²)</option></select>
+  </div>
+  <div class="match-row">
+    <span>Adaptive bubble sort on already sorted list</span>
+    <select id="bubbleRT2"><option></option><option>O(n)</option><option>O(n²)</option><option>O(2^n)</option></select>
+  </div>
+
+  <button onclick="checkBubbleRuntime()">Check bubble runtimes</button>
+  <div class="feedback" id="bubbleRTFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>10. Selection Sort</h2>
+  <p>Selection sort selects the next largest item and moves it into its final position at the end.</p>
+
+<pre>def selection_sort(L):
+    for i in range(len(L) - 1):
+        max_index = 0
+        for j in range(len(L) - i):
+            if L[j] > L[max_index]:
+                max_index = j
+        L[-1 - i], L[max_index] = L[max_index], L[-1 - i]</pre>
+
+  <p>What does selection sort select during each outer-loop pass in this version?</p>
+  <button onclick="selectionAnswer('max')">The largest remaining item</button>
+  <button onclick="selectionAnswer('random')">A random item</button>
+  <button onclick="selectionAnswer('middle')">The middle item</button>
+
+  <div class="feedback" id="selectionFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>11. Selection Sort Swaps</h2>
+  <p>Selection sort is useful when swaps are expensive because it performs at most O(n) swaps.</p>
+
+  <p>Which statement is true?</p>
+  <button onclick="selectionSwap('few')">Selection sort performs at most O(n) swaps</button>
+  <button onclick="selectionSwap('stable')">Selection sort is always stable</button>
+  <button onclick="selectionSwap('linear')">Selection sort is always O(n)</button>
+
+  <div class="feedback" id="selectionSwapFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>12. Insertion Sort</h2>
+  <p>Insertion sort grows a sorted section and inserts each next item into the correct place.</p>
+
+<pre>def insertion_sort(L):
+    for i in range(len(L)):
+        for j in range(len(L) - i, len(L)):
+            if L[j - 1] > L[j]:
+                L[j], L[j - 1] = L[j - 1], L[j]</pre>
+
+  <p>Insertion sort is especially efficient when:</p>
+  <button onclick="insertionAnswer('nearly')">The list is already sorted or nearly sorted</button>
+  <button onclick="insertionAnswer('random')">The list contains only random strings</button>
+  <button onclick="insertionAnswer('never')">It is never efficient</button>
+
+  <div class="feedback" id="insertionFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>13. Match Sorting Algorithm to Idea</h2>
+
+  <div class="match-row">
+    <span>Swaps adjacent out-of-order pairs repeatedly</span>
+    <select id="sortIdea1"><option></option><option>Bubble Sort</option><option>Selection Sort</option><option>Insertion Sort</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Selects the largest remaining item and moves it to the end</span>
+    <select id="sortIdea2"><option></option><option>Bubble Sort</option><option>Selection Sort</option><option>Insertion Sort</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Sorts as it goes by inserting into a sorted section</span>
+    <select id="sortIdea3"><option></option><option>Bubble Sort</option><option>Selection Sort</option><option>Insertion Sort</option></select>
+  </div>
+
+  <button onclick="checkSortIdeas()">Check sorting ideas</button>
+  <div class="feedback" id="sortIdeaFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>14. Python Sorting</h2>
+  <p>Python provides both <code>sort()</code> and <code>sorted()</code>.</p>
+
+  <div class="two">
+    <div>
+<pre>X = [3, 1, 5]
+X.sort()
+print(X)</pre>
+    </div>
+    <div>
+<pre>X = [3, 1, 5]
+Y = sorted(X)
+print(X, Y)</pre>
+    </div>
+  </div>
+
+  <p>Which statement is correct?</p>
+  <button onclick="pythonSortAnswer('sort modifies')"><code>sort()</code> modifies the list; <code>sorted()</code> returns a new sorted list</button>
+  <button onclick="pythonSortAnswer('same')">Both always create a new list</button>
+  <button onclick="pythonSortAnswer('none')">Neither one sorts lists</button>
+
+  <div class="feedback" id="pythonSortFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>15. Stability</h2>
+  <p>A stable sorting algorithm preserves the relative order of items with equal keys.</p>
+
+  <div class="visual">
+    <p>Input: <code>3'</code>, <code>4</code>, <code>3</code>, <code>1</code></p>
+    <p>Stable output: <code>1, 3', 3, 4</code></p>
+    <p>Unstable output: <code>1, 3, 3', 4</code></p>
+  </div>
+
+  <p>Which algorithms from this module are stable?</p>
+  <button onclick="stableAnswer('bubble insertion')">Bubble sort and insertion sort</button>
+  <button onclick="stableAnswer('selection')">Only selection sort</button>
+  <button onclick="stableAnswer('none')">None of them</button>
+
+  <div class="feedback" id="stableFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>16. Space Complexity</h2>
+  <p>Bubble sort, selection sort, and insertion sort are in-place sorting algorithms.</p>
+
+  <p>What is the extra space complexity of these in-place algorithms?</p>
+  <button onclick="spaceAnswer('O1')">O(1)</button>
+  <button onclick="spaceAnswer('On')">O(n)</button>
+  <button onclick="spaceAnswer('On2')">O(n²)</button>
+
+  <div class="feedback" id="spaceFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>17. Cocktail Sort</h2>
+  <p>Cocktail sort is a variation of bubble sort that moves in both directions: one pass upward and one pass downward.</p>
+
+  <p>What is the average and worst-case runtime of cocktail sort?</p>
+  <button onclick="cocktailAnswer('On')">O(n)</button>
+  <button onclick="cocktailAnswer('On2')">O(n²)</button>
+  <button onclick="cocktailAnswer('Ologn')">O(log n)</button>
+
+  <div class="feedback" id="cocktailFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>18. Final Review Challenge</h2>
+  <p>Choose the best answer for each prompt.</p>
+
+  <div class="match-row">
+    <span>Searches a sorted list by repeatedly cutting the search space in half</span>
+    <select id="final1"><option></option><option>Binary Search</option><option>Linear Search</option><option>Selection Sort</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Important condition for binary search</span>
+    <select id="final2"><option></option><option>The list must be sorted</option><option>The list must contain only strings</option><option>The list must be empty</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Quadratic sorting algorithm with O(n) swaps</span>
+    <select id="final3"><option></option><option>Selection Sort</option><option>Binary Search</option><option>Linear Search</option></select>
+  </div>
+
+  <div class="match-row">
+    <span>Stable quadratic sorting algorithms discussed</span>
+    <select id="final4"><option></option><option>Bubble and Insertion</option><option>Selection only</option><option>Binary and Linear</option></select>
+  </div>
+
+  <button onclick="checkFinal()">Check final review</button>
+  <div class="feedback" id="finalFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>Exit Ticket</h2>
+  <p>Before you leave this activity, answer these questions for yourself:</p>
+  <ol>
+    <li>Why does binary search require a sorted list?</li>
+    <li>Why is binary search O(log n)?</li>
+    <li>What is an invariant in a sorting algorithm?</li>
+    <li>How are bubble sort, selection sort, and insertion sort different?</li>
+    <li>What does it mean for a sort to be stable?</li>
+  </ol>
+
+  <button class="good" onclick="completeActivity()">Mark module complete</button>
+  <div class="feedback" id="completeFeedback"></div>
+
+  <p class="small">Progress</p>
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+let progress = 0;
+
+function addProgress(){
+  progress = Math.min(progress + 6, 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function show(id, message){
+  const element = document.getElementById(id);
+  element.innerHTML = message;
+  element.style.display = "block";
+}
+
+function guessAnswer(choice){
+  if(choice === "50"){
+    show("guessFeedback", "Correct! Guessing the middle lets you eliminate about half of the remaining possibilities.");
+  }else{
+    show("guessFeedback", "Not quite. Binary search starts near the middle so each answer removes about half the search space.");
+  }
+  addProgress();
+}
+
+function linearAnswer(choice){
+  if(choice === "On"){
+    show("linearFeedback", "Correct! In the worst case, linear search may check every item.");
+  }else{
+    show("linearFeedback", "Not quite. Linear search checks items one at a time.");
+  }
+  addProgress();
+}
+
+function binaryStep(choice){
+  if(choice === "left"){
+    show("binaryStepFeedback", "Correct! Since 7 is less than 11, only the left half can contain 7.");
+  }else{
+    show("binaryStepFeedback", "Not quite. Binary search prunes the half that cannot contain the target.");
+  }
+  addProgress();
+}
+
+function binaryRuntime(choice){
+  if(choice === "4"){
+    show("binaryRuntimeFeedback", "Correct! 16 → 8 → 4 → 2 → 1, so this is about log₂(16) = 4.");
+  }else{
+    show("binaryRuntimeFeedback", "Not quite. Count how many times 16 can be divided by 2 before reaching 1.");
+  }
+  addProgress();
+}
+
+function sliceAnswer(choice){
+  if(choice === "copy"){
+    show("sliceFeedback", "Correct! Slicing creates copies, so the total slicing cost can become O(n).");
+  }else{
+    show("sliceFeedback", "Not quite. The issue is that slicing copies elements.");
+  }
+  addProgress();
+}
+
+function tailAnswer(choice){
+  if(choice === "stack"){
+    show("tailFeedback", "Correct! Iteration avoids adding recursive frames to the call stack.");
+  }else{
+    show("tailFeedback", "Not quite. The loop version has the same O(log n) time but avoids recursive call overhead.");
+  }
+  addProgress();
+}
+
+function sortedRuntime(choice){
+  if(choice === "On"){
+    show("sortedRuntimeFeedback", "Correct! Checking adjacent pairs scans the list once.");
+  }else{
+    show("sortedRuntimeFeedback", "Not quite. This function uses one loop through the list.");
+  }
+  addProgress();
+}
+
+function bubbleInvariant(choice){
+  if(choice === "last"){
+    show("bubbleInvariantFeedback", "Correct! After x passes, the last x items have bubbled into final sorted positions.");
+  }else{
+    show("bubbleInvariantFeedback", "Not quite. The key invariant is about the sorted suffix at the end.");
+  }
+  addProgress();
+}
+
+function checkBubbleRuntime(){
+  const ok = document.getElementById("bubbleRT1").value === "O(n²)" &&
+             document.getElementById("bubbleRT2").value === "O(n)";
+
+  if(ok){
+    show("bubbleRTFeedback", "Correct! Bubble sort is quadratic normally, but adaptive bubble sort can stop early on sorted input.");
+  }else{
+    show("bubbleRTFeedback", "Review: average/worst bubble sort is O(n²); adaptive best case is O(n).");
+  }
+  addProgress();
+}
+
+function selectionAnswer(choice){
+  if(choice === "max"){
+    show("selectionFeedback", "Correct! This version selects the largest remaining item and moves it to the end.");
+  }else{
+    show("selectionFeedback", "Not quite. Selection sort selects the next item that belongs in a final position.");
+  }
+  addProgress();
+}
+
+function selectionSwap(choice){
+  if(choice === "few"){
+    show("selectionSwapFeedback", "Correct! Selection sort performs at most O(n) swaps.");
+  }else{
+    show("selectionSwapFeedback", "Not quite. Selection sort is quadratic in comparisons but uses relatively few swaps.");
+  }
+  addProgress();
+}
+
+function insertionAnswer(choice){
+  if(choice === "nearly"){
+    show("insertionFeedback", "Correct! Insertion sort can be O(n) when the list is sorted or nearly sorted.");
+  }else{
+    show("insertionFeedback", "Not quite. Insertion sort is adaptive and works well on nearly sorted data.");
+  }
+  addProgress();
+}
+
+function checkSortIdeas(){
+  const ok = document.getElementById("sortIdea1").value === "Bubble Sort" &&
+             document.getElementById("sortIdea2").value === "Selection Sort" &&
+             document.getElementById("sortIdea3").value === "Insertion Sort";
+
+  if(ok){
+    show("sortIdeaFeedback", "Correct! You matched each quadratic sorting algorithm to its main idea.");
+  }else{
+    show("sortIdeaFeedback", "Try again. Bubble swaps neighbors, selection chooses the next final item, insertion grows a sorted section.");
+  }
+  addProgress();
+}
+
+function pythonSortAnswer(choice){
+  if(choice === "sort modifies"){
+    show("pythonSortFeedback", "Correct! sort() changes the original list; sorted() returns a new sorted list.");
+  }else{
+    show("pythonSortFeedback", "Not quite. sort() mutates the list, while sorted() creates a new sorted list.");
+  }
+  addProgress();
+}
+
+function stableAnswer(choice){
+  if(choice === "bubble insertion"){
+    show("stableFeedback", "Correct! Bubble sort and insertion sort are stable; selection sort is not stable in the usual version.");
+  }else{
+    show("stableFeedback", "Not quite. Bubble and insertion preserve equal-key order; selection may not.");
+  }
+  addProgress();
+}
+
+function spaceAnswer(choice){
+  if(choice === "O1"){
+    show("spaceFeedback", "Correct! These algorithms sort in place using constant extra space.");
+  }else{
+    show("spaceFeedback", "Not quite. In-place sorting uses O(1) extra space.");
+  }
+  addProgress();
+}
+
+function cocktailAnswer(choice){
+  if(choice === "On2"){
+    show("cocktailFeedback", "Correct! Cocktail sort has the same average and worst-case complexity as bubble sort: O(n²).");
+  }else{
+    show("cocktailFeedback", "Not quite. Cocktail sort improves movement direction but remains quadratic on average/worst case.");
+  }
+  addProgress();
+}
+
+function checkFinal(){
+  const ok = document.getElementById("final1").value === "Binary Search" &&
+             document.getElementById("final2").value === "The list must be sorted" &&
+             document.getElementById("final3").value === "Selection Sort" &&
+             document.getElementById("final4").value === "Bubble and Insertion";
+
+  if(ok){
+    show("finalFeedback", "Correct! You connected search, sorting, runtime, and stability ideas.");
+  }else{
+    show("finalFeedback", "Try again. Review binary search conditions, selection sort swaps, and stable sorts.");
+  }
+  addProgress();
+}
+
+function completeActivity(){
+  progress = 100;
+  document.getElementById("progressBar").style.width = "100%";
+  show("completeFeedback", "Great work! You completed the Module 6 interactive learning activity.");
+}
+</script>
+
+</body>
+</html>

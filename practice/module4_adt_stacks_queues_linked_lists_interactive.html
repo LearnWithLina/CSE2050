@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 4 Interactive: ADTs, Stacks, Queues, Deques, and Linked Lists</title>
+
+<style>
+:root{
+  --navy:#061a40;
+  --blue:#2563eb;
+  --cyan:#06b6d4;
+  --green:#16a34a;
+  --orange:#f59e0b;
+  --red:#dc2626;
+  --purple:#7c3aed;
+  --pink:#db2777;
+  --gray:#f8fafc;
+  --dark:#1f2937;
+  --muted:#64748b;
+  --white:#ffffff;
+}
+
+*{
+  box-sizing:border-box;
+}
+
+body{
+  margin:0;
+  font-family:Arial, Helvetica, sans-serif;
+  background:linear-gradient(135deg,#eef7ff,#fff7ed);
+  color:var(--dark);
+  line-height:1.6;
+}
+
+.wrapper{
+  max-width:1120px;
+  margin:auto;
+  padding:24px;
+}
+
+.hero{
+  background:linear-gradient(135deg,var(--navy),var(--blue),var(--cyan));
+  color:white;
+  border-radius:24px;
+  padding:34px;
+  box-shadow:0 14px 32px rgba(0,0,0,.18);
+}
+
+.hero h1{
+  margin:0;
+  font-size:2.25rem;
+}
+
+.hero p{
+  max-width:900px;
+  font-size:1.05rem;
+}
+
+.badge{
+  display:inline-block;
+  background:rgba(255,255,255,.18);
+  padding:7px 12px;
+  border-radius:999px;
+  margin:6px 6px 0 0;
+}
+
+h2{
+  color:var(--navy);
+  margin-top:34px;
+}
+
+h3{
+  color:var(--navy);
+  margin-top:0;
+}
+
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(240px,1fr));
+  gap:18px;
+  margin:22px 0;
+}
+
+.card{
+  background:white;
+  border-radius:18px;
+  padding:20px;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+  border-top:6px solid var(--blue);
+}
+
+.card:nth-child(2){border-color:var(--green);}
+.card:nth-child(3){border-color:var(--orange);}
+.card:nth-child(4){border-color:var(--purple);}
+.card:nth-child(5){border-color:var(--pink);}
+
+.activity{
+  background:white;
+  border-radius:18px;
+  padding:22px;
+  margin:20px 0;
+  box-shadow:0 8px 22px rgba(31,41,55,.10);
+}
+
+.two{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+  gap:16px;
+}
+
+pre, code{
+  font-family:Consolas, Monaco, monospace;
+}
+
+pre{
+  background:#0f172a;
+  color:#e5e7eb;
+  padding:16px;
+  border-radius:14px;
+  overflow:auto;
+}
+
+button{
+  border:0;
+  border-radius:12px;
+  padding:11px 14px;
+  margin:6px 6px 6px 0;
+  background:var(--blue);
+  color:white;
+  font-weight:700;
+  cursor:pointer;
+}
+
+button:hover{
+  filter:brightness(.95);
+  transform:translateY(-1px);
+}
+
+.secondary{
+  background:#e5e7eb;
+  color:#111827;
+}
+
+.good{
+  background:var(--green);
+}
+
+.warn{
+  background:var(--orange);
+}
+
+.red{
+  background:var(--red);
+}
+
+.purple{
+  background:var(--purple);
+}
+
+.feedback{
+  padding:12px;
+  border-radius:12px;
+  margin-top:10px;
+  background:#e0f2fe;
+  display:none;
+}
+
+.answer{
+  display:none;
+  background:#ecfdf5;
+  border-left:5px solid var(--green);
+  padding:12px;
+  border-radius:10px;
+  margin-top:10px;
+}
+
+select, input, textarea{
+  width:100%;
+  padding:10px;
+  border:1px solid #cbd5e1;
+  border-radius:10px;
+  font-size:1rem;
+}
+
+textarea{
+  min-height:100px;
+}
+
+.match-row{
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:10px;
+  align-items:center;
+  margin:10px 0;
+}
+
+.progress{
+  height:16px;
+  background:#e5e7eb;
+  border-radius:999px;
+  overflow:hidden;
+}
+
+.bar{
+  height:100%;
+  width:0;
+  background:linear-gradient(90deg,var(--blue),var(--green));
+  transition:.4s;
+}
+
+.small{
+  font-size:.92rem;
+  color:var(--muted);
+}
+
+.table-wrap{
+  overflow-x:auto;
+}
+
+table{
+  border-collapse:collapse;
+  width:100%;
+  background:white;
+  border-radius:14px;
+  overflow:hidden;
+}
+
+th,td{
+  padding:10px;
+  border-bottom:1px solid #e5e7eb;
+  text-align:left;
+}
+
+th{
+  background:#dbeafe;
+  color:#0f172a;
+}
+
+.visual{
+  background:#f8fafc;
+  border:2px solid #dbeafe;
+  border-radius:18px;
+  padding:16px;
+  margin:12px 0;
+}
+
+.stack-box{
+  max-width:230px;
+  margin:14px auto;
+  display:flex;
+  flex-direction:column-reverse;
+  gap:8px;
+}
+
+.stack-item{
+  background:linear-gradient(135deg,var(--blue),var(--cyan));
+  color:white;
+  padding:12px;
+  border-radius:12px;
+  text-align:center;
+  font-weight:700;
+}
+
+.queue-box{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  flex-wrap:wrap;
+  justify-content:center;
+  margin:14px 0;
+}
+
+.queue-item{
+  background:linear-gradient(135deg,var(--green),#14b8a6);
+  color:white;
+  padding:12px 18px;
+  border-radius:12px;
+  font-weight:700;
+}
+
+.node-row{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:8px;
+  margin:18px 0;
+}
+
+.node{
+  background:white;
+  border:3px solid var(--purple);
+  border-radius:14px;
+  padding:12px 16px;
+  font-weight:700;
+  min-width:70px;
+  text-align:center;
+}
+
+.arrow{
+  font-size:1.4rem;
+  color:var(--purple);
+  font-weight:700;
+}
+
+.callout{
+  background:#fff7ed;
+  border-left:6px solid var(--orange);
+  padding:14px;
+  border-radius:12px;
+}
+</style>
+</head>
+
+<body>
+<div class="wrapper">
+
+<section class="hero">
+  <h1>Module 4: ADTs, Stacks, Queues, Deques, and Linked Lists</h1>
+  <p>
+    In this interactive activity, you will review abstract data types, data structures, stacks, queues, deques,
+    linked lists, doubly linked lists, running times, and the wrapper pattern.
+  </p>
+  <span class="badge">Data Structures</span>
+  <span class="badge">ADTs</span>
+  <span class="badge">Stacks</span>
+  <span class="badge">Queues</span>
+  <span class="badge">Linked Lists</span>
+</section>
+
+<h2>Learning Objectives</h2>
+<div class="card-grid">
+  <div class="card">
+    <h3>ADT vs Data Structure</h3>
+    <p>Distinguish between a logical model and a concrete implementation.</p>
+  </div>
+  <div class="card">
+    <h3>Linear ADTs</h3>
+    <p>Describe stacks, queues, and deques using their operations and access rules.</p>
+  </div>
+  <div class="card">
+    <h3>Implementations</h3>
+    <p>Compare list, linked list, and doubly linked list implementations.</p>
+  </div>
+  <div class="card">
+    <h3>Running Time</h3>
+    <p>Analyze operation costs such as O(1), O(n), and amortized O(1).</p>
+  </div>
+</div>
+
+<section class="activity">
+  <h2>1. Warm-Up: ADT or Data Structure?</h2>
+  <p>An <strong>Abstract Data Type</strong> describes behavior: operations, inputs, outputs, and error cases. A <strong>data structure</strong> is a concrete way to implement that behavior.</p>
+
+  <div class="match-row">
+    <span>Stack</span>
+    <select id="adt1"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+  <div class="match-row">
+    <span>Queue</span>
+    <select id="adt2"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+  <div class="match-row">
+    <span>Deque</span>
+    <select id="adt3"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+  <div class="match-row">
+    <span>List</span>
+    <select id="adt4"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+  <div class="match-row">
+    <span>Linked List</span>
+    <select id="adt5"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+  <div class="match-row">
+    <span>Doubly Linked List</span>
+    <select id="adt6"><option></option><option>ADT</option><option>Data Structure</option></select>
+  </div>
+
+  <button onclick="checkADT()">Check answers</button>
+  <div class="feedback" id="adtFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>2. Stack: Last In, First Out</h2>
+  <p>A stack allows insertion and deletion only at the top. The most recently added item is removed first.</p>
+
+  <div class="visual">
+    <p><strong>Stack after:</strong> <code>push(1)</code>, <code>push(7)</code>, <code>push(9)</code></p>
+    <div class="stack-box">
+      <div class="stack-item">1</div>
+      <div class="stack-item">7</div>
+      <div class="stack-item">9 ← top</div>
+    </div>
+  </div>
+
+  <p>What value is returned by <code>pop()</code>?</p>
+  <button onclick="stackAnswer('1')">1</button>
+  <button onclick="stackAnswer('7')">7</button>
+  <button onclick="stackAnswer('9')">9</button>
+
+  <div class="feedback" id="stackFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>3. Queue: First In, First Out</h2>
+  <p>A queue inserts at the rear and removes from the front. The first item added is removed first.</p>
+
+  <div class="visual">
+    <p><strong>Queue after:</strong> <code>enqueue(A)</code>, <code>enqueue(B)</code>, <code>enqueue(C)</code></p>
+    <div class="queue-box">
+      <span><strong>Front</strong></span>
+      <div class="queue-item">A</div>
+      <div class="queue-item">B</div>
+      <div class="queue-item">C</div>
+      <span><strong>Rear</strong></span>
+    </div>
+  </div>
+
+  <p>What value is returned by <code>dequeue()</code>?</p>
+  <button onclick="queueAnswer('A')">A</button>
+  <button onclick="queueAnswer('B')">B</button>
+  <button onclick="queueAnswer('C')">C</button>
+
+  <div class="feedback" id="queueFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>4. Stack or Queue?</h2>
+  <p>Choose the best ADT for each real-world situation.</p>
+
+  <div class="match-row">
+    <span>Undo in a text editor</span>
+    <select id="sq1"><option></option><option>Stack</option><option>Queue</option></select>
+  </div>
+  <div class="match-row">
+    <span>Printer jobs waiting to be printed</span>
+    <select id="sq2"><option></option><option>Stack</option><option>Queue</option></select>
+  </div>
+  <div class="match-row">
+    <span>Function calls and returns</span>
+    <select id="sq3"><option></option><option>Stack</option><option>Queue</option></select>
+  </div>
+  <div class="match-row">
+    <span>People waiting in a ticket line</span>
+    <select id="sq4"><option></option><option>Stack</option><option>Queue</option></select>
+  </div>
+
+  <button onclick="checkStackQueue()">Check answers</button>
+  <div class="feedback" id="sqFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>5. Stack Implementation Using a List</h2>
+  <p>A stack can be implemented efficiently by wrapping a Python list and using the end of the list as the top.</p>
+
+<pre>class ListStack:
+    def __init__(self):
+        self._L = []
+
+    def push(self, item):
+        self._L.append(item)
+
+    def pop(self):
+        return self._L.pop()
+
+    def peek(self):
+        return self._L[-1]
+
+    def __len__(self):
+        return len(self._L)</pre>
+
+  <p>Why is the end of the list a good choice for the top of the stack?</p>
+  <button onclick="listStackAnswer('shift')">Because append and pop at the end avoid shifting items</button>
+  <button onclick="listStackAnswer('middle')">Because stacks should pop from the middle</button>
+  <button onclick="listStackAnswer('sort')">Because lists automatically sort the stack</button>
+
+  <div class="feedback" id="listStackFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>6. Runtime Check: Stack Operations</h2>
+  <p>Assume a stack is implemented using the end of a Python list.</p>
+
+  <div class="match-row">
+    <span><code>push(item)</code></span>
+    <select id="rt1"><option></option><option>O(1)</option><option>O(n)</option><option>O(n log n)</option></select>
+  </div>
+  <div class="match-row">
+    <span><code>pop()</code></span>
+    <select id="rt2"><option></option><option>O(1)</option><option>O(n)</option><option>O(n log n)</option></select>
+  </div>
+  <div class="match-row">
+    <span><code>peek()</code></span>
+    <select id="rt3"><option></option><option>O(1)</option><option>O(n)</option><option>O(n log n)</option></select>
+  </div>
+
+  <button onclick="checkStackRuntime()">Check runtimes</button>
+  <div class="feedback" id="rtFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>7. Queue Implementation Problem</h2>
+  <p>Consider this queue implementation using a Python list.</p>
+
+<pre>class Queue:
+    def __init__(self):
+        self._L = []
+
+    def enqueue(self, item):
+        self._L.append(item)
+
+    def dequeue(self):
+        return self._L.pop(0)</pre>
+
+  <p>Why is <code>dequeue()</code> inefficient here?</p>
+  <button onclick="queueProblem('shift')">Removing index 0 shifts the remaining elements</button>
+  <button onclick="queueProblem('syntax')">The syntax is invalid</button>
+  <button onclick="queueProblem('empty')">Queues cannot remove items</button>
+
+  <div class="feedback" id="queueProblemFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>8. Lazy Delete Queue</h2>
+  <p>Instead of physically removing from the front every time, a queue can keep a head index and ignore old items.</p>
+
+<pre>class ListQueueFakeDelete:
+    def __init__(self):
+        self._head = 0
+        self._L = []
+
+    def enqueue(self, item):
+        self._L.append(item)
+
+    def dequeue(self):
+        item = self._L[self._head]
+        self._head += 1
+        return item</pre>
+
+  <p>What is the main idea of lazy delete?</p>
+  <button onclick="lazyAnswer('ignore')">Avoid shifting by moving the head index</button>
+  <button onclick="lazyAnswer('sort')">Sort the queue after every dequeue</button>
+  <button onclick="lazyAnswer('copy')">Copy the full list every time</button>
+
+  <div class="feedback" id="lazyFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>9. Deque: Double-Ended Queue</h2>
+  <p>A deque, pronounced like “deck,” supports adding and removing at both ends.</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Operation</th><th>Meaning</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><code>addfirst(item)</code></td><td>Add item to the front</td></tr>
+        <tr><td><code>addlast(item)</code></td><td>Add item to the end</td></tr>
+        <tr><td><code>removefirst()</code></td><td>Remove and return the first item</td></tr>
+        <tr><td><code>removelast()</code></td><td>Remove and return the last item</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <p>Which ADT can act like both a stack and a queue?</p>
+  <button onclick="dequeAnswer('Stack')">Stack</button>
+  <button onclick="dequeAnswer('Queue')">Queue</button>
+  <button onclick="dequeAnswer('Deque')">Deque</button>
+
+  <div class="feedback" id="dequeFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>10. Linked List Visualization</h2>
+  <p>A linked list stores items in nodes. Each node stores data and a reference to the next node.</p>
+
+  <div class="visual">
+    <div class="node-row">
+      <span><strong>Head</strong></span>
+      <span class="arrow">→</span>
+      <div class="node">A</div>
+      <span class="arrow">→</span>
+      <div class="node">B</div>
+      <span class="arrow">→</span>
+      <div class="node">C</div>
+      <span class="arrow">→</span>
+      <span><strong>None</strong></span>
+    </div>
+  </div>
+
+  <p>After <code>removefirst()</code>, what is the new head?</p>
+  <button onclick="linkedAnswer('A')">A</button>
+  <button onclick="linkedAnswer('B')">B</button>
+  <button onclick="linkedAnswer('C')">C</button>
+
+  <div class="feedback" id="linkedFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>11. Linked List Runtime Check</h2>
+  <p>Assume the linked list keeps both <code>_head</code> and <code>_tail</code>.</p>
+
+  <div class="match-row">
+    <span><code>addfirst(item)</code></span>
+    <select id="ll1"><option></option><option>O(1)</option><option>O(n)</option></select>
+  </div>
+  <div class="match-row">
+    <span><code>removefirst()</code></span>
+    <select id="ll2"><option></option><option>O(1)</option><option>O(n)</option></select>
+  </div>
+  <div class="match-row">
+    <span><code>addlast(item)</code> with tail</span>
+    <select id="ll3"><option></option><option>O(1)</option><option>O(n)</option></select>
+  </div>
+  <div class="match-row">
+    <span><code>removelast()</code> in a singly linked list</span>
+    <select id="ll4"><option></option><option>O(1)</option><option>O(n)</option></select>
+  </div>
+
+  <button onclick="checkLinkedRuntime()">Check linked list runtimes</button>
+  <div class="feedback" id="llFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>12. Implementing a Queue with a Linked List</h2>
+  <p>To implement a queue efficiently with a linked list, we want enqueue and dequeue to both be O(1).</p>
+
+  <div class="match-row">
+    <span>Efficient enqueue should use:</span>
+    <select id="lq1"><option></option><option>addfirst</option><option>addlast</option><option>removelast</option></select>
+  </div>
+  <div class="match-row">
+    <span>Efficient dequeue should use:</span>
+    <select id="lq2"><option></option><option>removefirst</option><option>removelast</option><option>addlast</option></select>
+  </div>
+
+  <button onclick="checkLinkedQueue()">Check implementation choice</button>
+  <div class="feedback" id="lqFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>13. Doubly Linked List</h2>
+  <p>A doubly linked list stores both a next link and a previous link in every node. This allows movement from both directions.</p>
+
+  <div class="visual">
+    <div class="node-row">
+      <span><strong>None</strong></span>
+      <span class="arrow">←</span>
+      <div class="node">A</div>
+      <span class="arrow">↔</span>
+      <div class="node">B</div>
+      <span class="arrow">↔</span>
+      <div class="node">C</div>
+      <span class="arrow">→</span>
+      <span><strong>None</strong></span>
+    </div>
+  </div>
+
+  <p>Why can a doubly linked list support <code>removelast()</code> in O(1)?</p>
+  <button onclick="dllAnswer('prev')">The tail node has a previous reference</button>
+  <button onclick="dllAnswer('sort')">The nodes are sorted</button>
+  <button onclick="dllAnswer('array')">The data is stored in an array</button>
+
+  <div class="feedback" id="dllFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>14. Wrapper Pattern</h2>
+  <p>The wrapper pattern uses composition. A class stores an object of another class and delegates operations to it.</p>
+
+<pre>class LinkedQueue:
+    def __init__(self):
+        self._L = LinkedList()
+
+    def enqueue(self, item):
+        self._L.addlast(item)
+
+    def dequeue(self):
+        return self._L.removefirst()</pre>
+
+  <p>What relationship is shown here?</p>
+  <button onclick="wrapperAnswer('inheritance')">Inheritance</button>
+  <button onclick="wrapperAnswer('composition')">Composition</button>
+  <button onclick="wrapperAnswer('recursion')">Recursion</button>
+
+  <div class="feedback" id="wrapperFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>15. Final Design Challenge</h2>
+  <p>Choose the best ADT for each need.</p>
+
+  <div class="match-row">
+    <span>Undo the most recent action</span>
+    <select id="final1"><option></option><option>Stack</option><option>Queue</option><option>Deque</option></select>
+  </div>
+  <div class="match-row">
+    <span>Serve requests in arrival order</span>
+    <select id="final2"><option></option><option>Stack</option><option>Queue</option><option>Deque</option></select>
+  </div>
+  <div class="match-row">
+    <span>Add and remove efficiently from both ends</span>
+    <select id="final3"><option></option><option>Stack</option><option>Queue</option><option>Deque</option></select>
+  </div>
+
+  <button onclick="checkFinal()">Check final challenge</button>
+  <div class="feedback" id="finalFeedback"></div>
+</section>
+
+<section class="activity">
+  <h2>Exit Ticket</h2>
+  <p>Before you leave this activity, answer these questions for yourself:</p>
+  <ol>
+    <li>What is the difference between an ADT and a data structure?</li>
+    <li>Why is a stack called LIFO?</li>
+    <li>Why is a queue called FIFO?</li>
+    <li>Why does <code>pop(0)</code> on a Python list take O(n)?</li>
+    <li>Why does a doubly linked list make deque operations efficient?</li>
+  </ol>
+
+  <button class="good" onclick="completeActivity()">Mark module complete</button>
+  <div class="feedback" id="completeFeedback"></div>
+
+  <p class="small">Progress</p>
+  <div class="progress">
+    <div class="bar" id="progressBar"></div>
+  </div>
+</section>
+
+</div>
+
+<script>
+let progress = 0;
+
+function addProgress(){
+  progress = Math.min(progress + 7, 100);
+  document.getElementById("progressBar").style.width = progress + "%";
+}
+
+function show(id, message){
+  const element = document.getElementById(id);
+  element.innerHTML = message;
+  element.style.display = "block";
+}
+
+function checkADT(){
+  const answers = ["ADT","ADT","ADT","Data Structure","Data Structure","Data Structure"];
+  let correct = 0;
+
+  for(let i = 1; i <= 6; i++){
+    if(document.getElementById("adt" + i).value === answers[i - 1]){
+      correct++;
+    }
+  }
+
+  if(correct === 6){
+    show("adtFeedback", "Excellent! Stack, Queue, and Deque are ADTs. List, Linked List, and Doubly Linked List are data structures.");
+  }else{
+    show("adtFeedback", "You got " + correct + "/6 correct. Remember: ADTs describe behavior; data structures implement behavior.");
+  }
+
+  addProgress();
+}
+
+function stackAnswer(choice){
+  if(choice === "9"){
+    show("stackFeedback", "Correct! A stack is LIFO, so the last pushed item is popped first.");
+  }else{
+    show("stackFeedback", "Not quite. In a stack, the most recently pushed item is removed first.");
+  }
+  addProgress();
+}
+
+function queueAnswer(choice){
+  if(choice === "A"){
+    show("queueFeedback", "Correct! A queue is FIFO, so the first enqueued item is dequeued first.");
+  }else{
+    show("queueFeedback", "Not quite. In a queue, the first item added is the first item removed.");
+  }
+  addProgress();
+}
+
+function checkStackQueue(){
+  const ok = document.getElementById("sq1").value === "Stack" &&
+             document.getElementById("sq2").value === "Queue" &&
+             document.getElementById("sq3").value === "Stack" &&
+             document.getElementById("sq4").value === "Queue";
+
+  if(ok){
+    show("sqFeedback", "Correct! Undo and function calls use stack behavior. Printer jobs and ticket lines use queue behavior.");
+  }else{
+    show("sqFeedback", "Try again. Ask whether the most recent item should be served first or the earliest item should be served first.");
+  }
+  addProgress();
+}
+
+function listStackAnswer(choice){
+  if(choice === "shift"){
+    show("listStackFeedback", "Correct! Python lists support append and pop at the end efficiently.");
+  }else{
+    show("listStackFeedback", "Not quite. The end of the list avoids shifting elements.");
+  }
+  addProgress();
+}
+
+function checkStackRuntime(){
+  const ok = document.getElementById("rt1").value === "O(1)" &&
+             document.getElementById("rt2").value === "O(1)" &&
+             document.getElementById("rt3").value === "O(1)";
+
+  if(ok){
+    show("rtFeedback", "Correct! These stack operations are constant time when the top is at the end of the list.");
+  }else{
+    show("rtFeedback", "Review the list-backed stack: append, pop from end, and index access at the end are O(1).");
+  }
+  addProgress();
+}
+
+function queueProblem(choice){
+  if(choice === "shift"){
+    show("queueProblemFeedback", "Correct! Removing from index 0 shifts all remaining items left, so it takes O(n).");
+  }else{
+    show("queueProblemFeedback", "Not quite. The issue is not syntax; the issue is shifting elements after removing index 0.");
+  }
+  addProgress();
+}
+
+function lazyAnswer(choice){
+  if(choice === "ignore"){
+    show("lazyFeedback", "Correct! Lazy delete avoids shifting by advancing the head index.");
+  }else{
+    show("lazyFeedback", "Not quite. Lazy delete means we stop physically deleting from the front every time.");
+  }
+  addProgress();
+}
+
+function dequeAnswer(choice){
+  if(choice === "Deque"){
+    show("dequeFeedback", "Correct! A deque supports adding and removing from both ends.");
+  }else{
+    show("dequeFeedback", "Not quite. A deque is the double-ended queue.");
+  }
+  addProgress();
+}
+
+function linkedAnswer(choice){
+  if(choice === "B"){
+    show("linkedFeedback", "Correct! Removing the first node makes B the new head.");
+  }else{
+    show("linkedFeedback", "Not quite. removefirst removes A and moves the head to the next node.");
+  }
+  addProgress();
+}
+
+function checkLinkedRuntime(){
+  const ok = document.getElementById("ll1").value === "O(1)" &&
+             document.getElementById("ll2").value === "O(1)" &&
+             document.getElementById("ll3").value === "O(1)" &&
+             document.getElementById("ll4").value === "O(n)";
+
+  if(ok){
+    show("llFeedback", "Correct! Singly linked lists are efficient at the front and can add at the tail with a tail pointer, but removelast still needs traversal.");
+  }else{
+    show("llFeedback", "Review: removing the last node in a singly linked list requires finding the second-to-last node.");
+  }
+  addProgress();
+}
+
+function checkLinkedQueue(){
+  const ok = document.getElementById("lq1").value === "addlast" &&
+             document.getElementById("lq2").value === "removefirst";
+
+  if(ok){
+    show("lqFeedback", "Correct! Enqueue at the tail using addlast, and dequeue at the head using removefirst.");
+  }else{
+    show("lqFeedback", "Try again. A queue adds at the rear and removes from the front.");
+  }
+  addProgress();
+}
+
+function dllAnswer(choice){
+  if(choice === "prev"){
+    show("dllFeedback", "Correct! The previous reference lets us move from the tail to the node before it without traversing from the head.");
+  }else{
+    show("dllFeedback", "Not quite. The key is the previous link stored in each node.");
+  }
+  addProgress();
+}
+
+function wrapperAnswer(choice){
+  if(choice === "composition"){
+    show("wrapperFeedback", "Correct! LinkedQueue has a LinkedList, so this is composition and an example of the wrapper pattern.");
+  }else{
+    show("wrapperFeedback", "Not quite. The queue stores a LinkedList object inside itself, so this is composition.");
+  }
+  addProgress();
+}
+
+function checkFinal(){
+  const ok = document.getElementById("final1").value === "Stack" &&
+             document.getElementById("final2").value === "Queue" &&
+             document.getElementById("final3").value === "Deque";
+
+  if(ok){
+    show("finalFeedback", "Correct! Stack for most-recent-first, Queue for arrival order, and Deque for both ends.");
+  }else{
+    show("finalFeedback", "Try again. Match the access rule to the ADT.");
+  }
+  addProgress();
+}
+
+function completeActivity(){
+  progress = 100;
+  document.getElementById("progressBar").style.width = "100%";
+  show("completeFeedback", "Great work! You completed the Module 4 interactive learning activity.");
+}
+</script>
+
+</body>
+</html>

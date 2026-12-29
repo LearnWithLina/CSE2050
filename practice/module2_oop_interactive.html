@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Module 2 Interactive: Object-Oriented Programming</title>
+<style>
+  :root{
+    --navy:#0b1f3a; --blue:#1677ff; --sky:#eaf4ff; --teal:#00a7a5;
+    --green:#2eaf5d; --orange:#f59e0b; --purple:#7c3aed; --pink:#ec4899;
+    --gray:#f6f7fb; --dark:#1f2937; --white:#ffffff;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:Arial,Helvetica,sans-serif;background:linear-gradient(135deg,#f8fbff,#f4f0ff);color:var(--dark);line-height:1.6}
+  .wrap{max-width:1120px;margin:auto;padding:24px}
+  .hero{background:linear-gradient(135deg,var(--navy),var(--purple));color:white;border-radius:24px;padding:34px;box-shadow:0 12px 30px rgba(0,0,0,.18)}
+  .hero h1{margin:0;font-size:2.2rem}
+  .hero p{font-size:1.05rem;max-width:850px}
+  .badge{display:inline-block;background:rgba(255,255,255,.18);padding:7px 12px;border-radius:999px;margin:6px 6px 0 0}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;margin:24px 0}
+  .card{background:white;border-radius:18px;padding:20px;box-shadow:0 8px 22px rgba(31,41,55,.10);border-top:6px solid var(--blue)}
+  .card:nth-child(2){border-color:var(--teal)} .card:nth-child(3){border-color:var(--orange)}
+  .card:nth-child(4){border-color:var(--purple)} .card:nth-child(5){border-color:var(--green)}
+  h2{color:var(--navy);margin-top:34px}
+  h3{margin-top:0;color:var(--navy)}
+  code,pre{font-family:Consolas,Monaco,monospace}
+  pre{background:#0f172a;color:#e5e7eb;padding:16px;border-radius:14px;overflow:auto}
+  .pillars{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+  .pillar{padding:18px;border-radius:18px;color:white;min-height:165px}
+  .p1{background:linear-gradient(135deg,#1677ff,#00a7a5)}
+  .p2{background:linear-gradient(135deg,#7c3aed,#ec4899)}
+  .p3{background:linear-gradient(135deg,#f59e0b,#ef4444)}
+  .p4{background:linear-gradient(135deg,#2eaf5d,#14b8a6)}
+  button{border:0;border-radius:12px;padding:11px 14px;margin:6px 6px 6px 0;background:var(--blue);color:white;font-weight:700;cursor:pointer}
+  button:hover{filter:brightness(.95);transform:translateY(-1px)}
+  .secondary{background:#e5e7eb;color:#111827}
+  .good{background:var(--green)} .warn{background:var(--orange)} .purple{background:var(--purple)}
+  .feedback{padding:12px;border-radius:12px;margin-top:10px;background:var(--sky);display:none}
+  .activity{background:white;border-radius:18px;padding:22px;margin:20px 0;box-shadow:0 8px 22px rgba(31,41,55,.10)}
+  .dropzone{border:2px dashed #c4b5fd;border-radius:16px;min-height:88px;padding:14px;background:#faf5ff}
+  .draggable{display:inline-block;background:#fff;border:2px solid #ddd;border-radius:999px;padding:9px 12px;margin:6px;cursor:grab}
+  .matchrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:center;margin:10px 0}
+  select,input,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:10px;font-size:1rem}
+  textarea{min-height:110px}
+  .progress{height:16px;background:#e5e7eb;border-radius:999px;overflow:hidden}
+  .bar{height:100%;width:0;background:linear-gradient(90deg,var(--blue),var(--teal));transition:.4s}
+  .mini{font-size:.92rem;color:#4b5563}
+  .answer{display:none;background:#ecfdf5;border-left:5px solid var(--green);padding:12px;border-radius:10px;margin-top:10px}
+  .two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <section class="hero">
+    <h1>Module 2: Object-Oriented Programming</h1>
+    <p>Explore how classes, objects, methods, encapsulation, inheritance, composition, abstraction, and polymorphism help us write organized, reusable Python programs.</p>
+    <span class="badge">Data Structures & Object-Oriented Design</span>
+    <span class="badge">Week 2</span>
+    <span class="badge">Python OOP</span>
+  </section>
+
+  <h2>Learning Objectives</h2>
+  <div class="grid">
+    <div class="card"><h3>Vocabulary</h3><p>Object, class, instance, method, magic method, inheritance, composition, encapsulation, abstraction, polymorphism, subclass, superclass, duck typing.</p></div>
+    <div class="card"><h3>Custom Classes</h3><p>Define classes with instance variables, class variables, and methods using <code>self</code>.</p></div>
+    <div class="card"><h3>Magic Methods</h3><p>Use methods such as <code>__init__</code>, <code>__str__</code>, and <code>__add__</code> to customize object behavior.</p></div>
+    <div class="card"><h3>Relationships</h3><p>Distinguish inheritance as an “is-a” relationship and composition as a “has-a” relationship.</p></div>
+  </div>
+
+  <section class="activity">
+    <h2>Warm-Up: Think Like an Object</h2>
+    <p>Choose a real-world object, then list its attributes and methods.</p>
+    <div class="two">
+      <div>
+        <label><strong>Object name</strong></label>
+        <input id="objName" placeholder="Example: Car, Smartphone, Student">
+      </div>
+      <div>
+        <label><strong>Attributes</strong></label>
+        <input id="objAttrs" placeholder="Example: color, speed, battery_level">
+      </div>
+    </div>
+    <label><strong>Methods / Behaviors</strong></label>
+    <input id="objMethods" placeholder="Example: drive(), call(), study()">
+    <button onclick="buildObjectCard()">Create my object card</button>
+    <div class="feedback" id="objectCard"></div>
+  </section>
+
+  <h2>Classes and Objects</h2>
+  <div class="activity">
+    <p>A <strong>class</strong> is a blueprint. An <strong>object</strong> is an instance created from that blueprint.</p>
+<pre>class Student:
+    teacher = "Mrs. Smith"      # class variable
+
+    def __init__(self, name):
+        self.name = name        # instance variable
+        self.grades = []
+
+    def add_grade(self, score):
+        self.grades.append(score)
+
+mike = Student("Mike")
+mike.add_grade(80)</pre>
+    <button onclick="toggle('classExplain')">Show explanation</button>
+    <div class="answer" id="classExplain">
+      <p><code>Student</code> is the class. <code>mike</code> is an object/instance. <code>teacher</code> is shared by all students. <code>name</code> and <code>grades</code> belong to each individual student.</p>
+    </div>
+  </div>
+
+  <section class="activity">
+    <h2>Quick Check 1: Class or Instance?</h2>
+    <p>For each item, select whether it is a class, object, instance variable, class variable, or method.</p>
+    <div class="matchrow"><span><code>Student</code></span><select id="q1"><option></option><option>class</option><option>object</option><option>instance variable</option><option>class variable</option><option>method</option></select></div>
+    <div class="matchrow"><span><code>mike = Student("Mike")</code></span><select id="q2"><option></option><option>class</option><option>object</option><option>instance variable</option><option>class variable</option><option>method</option></select></div>
+    <div class="matchrow"><span><code>self.name</code></span><select id="q3"><option></option><option>class</option><option>object</option><option>instance variable</option><option>class variable</option><option>method</option></select></div>
+    <div class="matchrow"><span><code>teacher = "Mrs. Smith"</code></span><select id="q4"><option></option><option>class</option><option>object</option><option>instance variable</option><option>class variable</option><option>method</option></select></div>
+    <div class="matchrow"><span><code>add_grade(self, score)</code></span><select id="q5"><option></option><option>class</option><option>object</option><option>instance variable</option><option>class variable</option><option>method</option></select></div>
+    <button onclick="checkClassInstance()">Check answers</button>
+    <div class="feedback" id="ciFeedback"></div>
+  </section>
+
+  <h2>The Four Pillars of OOP</h2>
+  <div class="pillars">
+    <div class="pillar p1"><h3>Abstraction</h3><p>Show what an object does while hiding unnecessary implementation details.</p></div>
+    <div class="pillar p2"><h3>Encapsulation</h3><p>Bundle data and methods together, and control what users of a class can access.</p></div>
+    <div class="pillar p3"><h3>Inheritance</h3><p>Model an “is-a” relationship where a child class reuses or extends a parent class.</p></div>
+    <div class="pillar p4"><h3>Polymorphism</h3><p>Use the same interface with different types, especially through duck typing in Python.</p></div>
+  </div>
+
+  <section class="activity">
+    <h2>Quick Check 2: Identify the OOP Pillar</h2>
+    <p>Click the best answer.</p>
+    <p><strong>Scenario:</strong> A <code>BankAccount</code> keeps <code>__balance</code> private and only changes it using <code>deposit()</code> and <code>withdraw()</code>.</p>
+    <button onclick="pillarAnswer('Abstraction')">Abstraction</button>
+    <button onclick="pillarAnswer('Encapsulation')">Encapsulation</button>
+    <button onclick="pillarAnswer('Inheritance')">Inheritance</button>
+    <button onclick="pillarAnswer('Polymorphism')">Polymorphism</button>
+    <div class="feedback" id="pillarFeedback"></div>
+  </section>
+
+  <section class="activity">
+    <h2>Inheritance vs. Composition</h2>
+    <div class="two">
+      <div class="card">
+        <h3>Inheritance</h3>
+        <p><strong>“is-a”</strong> relationship.</p>
+<pre>class Person:
+    pass
+
+class Student(Person):
+    pass</pre>
+        <p>A student is a person.</p>
+      </div>
+      <div class="card">
+        <h3>Composition</h3>
+        <p><strong>“has-a”</strong> relationship.</p>
+<pre>class Backpack:
+    pass
+
+class Student:
+    def __init__(self):
+        self.backpack = Backpack()</pre>
+        <p>A student has a backpack.</p>
+      </div>
+    </div>
+    <p><strong>Practice:</strong> Choose the best relationship.</p>
+    <div class="matchrow"><span>Dog and Animal</span><select id="rel1"><option></option><option>Inheritance: is-a</option><option>Composition: has-a</option></select></div>
+    <div class="matchrow"><span>Car and Engine</span><select id="rel2"><option></option><option>Inheritance: is-a</option><option>Composition: has-a</option></select></div>
+    <div class="matchrow"><span>Course and Students list</span><select id="rel3"><option></option><option>Inheritance: is-a</option><option>Composition: has-a</option></select></div>
+    <button onclick="checkRelationships()">Check relationships</button>
+    <div class="feedback" id="relFeedback"></div>
+  </section>
+
+  <section class="activity">
+    <h2>Magic Methods Mini-Lab</h2>
+    <p>Magic methods, also called dunder methods, start and end with double underscores. They let your objects work with Python syntax such as <code>print(obj)</code>, <code>obj1 + obj2</code>, and comparisons.</p>
+<pre>class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+p = Point(3, 4)
+print(p)</pre>
+    <p>What is printed?</p>
+    <button onclick="magic('(3, 4)')">(3, 4)</button>
+    <button onclick="magic('Point')">Point</button>
+    <button onclick="magic('Error')">Error</button>
+    <div class="feedback" id="magicFeedback"></div>
+  </section>
+
+  <section class="activity">
+    <h2>Code Tracing Challenge</h2>
+<pre>class Counter:
+    total = 0
+
+    def __init__(self):
+        Counter.total += 1
+        self.value = 0
+
+    def click(self):
+        self.value += 1
+
+a = Counter()
+b = Counter()
+a.click()
+a.click()
+b.click()
+print(a.value, b.value, Counter.total)</pre>
+    <p>What is the output?</p>
+    <button onclick="trace('2 1 2')">2 1 2</button>
+    <button onclick="trace('1 1 2')">1 1 2</button>
+    <button onclick="trace('2 1 3')">2 1 3</button>
+    <button onclick="trace('3 3 2')">3 3 2</button>
+    <div class="feedback" id="traceFeedback"></div>
+  </section>
+
+  <section class="activity">
+    <h2>Build-a-Class Exercise</h2>
+    <p>Complete this class design in your own words. Then compare it with the sample answer.</p>
+    <label><strong>Design a <code>BankAccount</code> class with encapsulation.</strong></label>
+    <textarea id="bankText" placeholder="What attributes and methods should it have? Which attribute should be private?"></textarea>
+    <button onclick="toggle('bankSample')">Show sample answer</button>
+    <div class="answer" id="bankSample">
+<pre>class BankAccount:
+    def __init__(self, owner, balance=0):
+        self.owner = owner
+        self.__balance = balance
+
+    def deposit(self, amount):
+        if amount > 0:
+            self.__balance += amount
+
+    def withdraw(self, amount):
+        if 0 < amount <= self.__balance:
+            self.__balance -= amount
+
+    def get_balance(self):
+        return self.__balance</pre>
+      <p>The balance is private, so outside code cannot change it directly. Users interact with the account through public methods.</p>
+    </div>
+  </section>
+
+  <section class="activity">
+    <h2>Exit Ticket</h2>
+    <p>Answer these before leaving the module.</p>
+    <ol>
+      <li>What is the difference between a class and an object?</li>
+      <li>When should you use inheritance instead of composition?</li>
+      <li>What does <code>self</code> refer to?</li>
+      <li>Give one example of a magic method.</li>
+    </ol>
+    <button class="good" onclick="finish()">Mark module complete</button>
+    <div class="feedback" id="finishFeedback"></div>
+    <p class="mini">Progress</p>
+    <div class="progress"><div class="bar" id="bar"></div></div>
+  </section>
+</div>
+
+<script>
+let score = 0;
+function show(id, msg){ const el=document.getElementById(id); el.innerHTML=msg; el.style.display="block"; }
+function toggle(id){ const el=document.getElementById(id); el.style.display = el.style.display==="block" ? "none" : "block"; }
+function addProgress(){ score=Math.min(score+16,100); document.getElementById("bar").style.width=score+"%"; }
+
+function buildObjectCard(){
+  const n=document.getElementById("objName").value || "Student";
+  const a=document.getElementById("objAttrs").value || "name, age, grades";
+  const m=document.getElementById("objMethods").value || "add_grade(), get_name()";
+  show("objectCard", `<strong>${n}</strong><br><strong>Attributes:</strong> ${a}<br><strong>Methods:</strong> ${m}<br><em>This is the first step in designing a class.</em>`);
+  addProgress();
+}
+function checkClassInstance(){
+  const ans=["class","object","instance variable","class variable","method"];
+  let ok=0;
+  for(let i=1;i<=5;i++){ if(document.getElementById("q"+i).value===ans[i-1]) ok++; }
+  show("ciFeedback", ok===5 ? "Excellent! You identified all parts correctly." : `You got ${ok}/5. Review the difference between class variables and instance variables.`);
+  addProgress();
+}
+function pillarAnswer(choice){
+  show("pillarFeedback", choice==="Encapsulation" ? "Correct! Encapsulation protects the balance and exposes controlled methods." : "Not quite. The key idea is controlling access to data, which is encapsulation.");
+  addProgress();
+}
+function checkRelationships(){
+  const ok = document.getElementById("rel1").value==="Inheritance: is-a" &&
+             document.getElementById("rel2").value==="Composition: has-a" &&
+             document.getElementById("rel3").value==="Composition: has-a";
+  show("relFeedback", ok ? "Correct! Dog is an Animal; Car has an Engine; Course has a list of Students." : "Try again. Ask: is this thing a kind of the other thing, or does it contain/have the other thing?");
+  addProgress();
+}
+function magic(choice){
+  show("magicFeedback", choice==="(3, 4)" ? "Correct! print(p) calls p.__str__()." : "Not quite. The __str__ method defines what print(p) displays.");
+  addProgress();
+}
+function trace(choice){
+  show("traceFeedback", choice==="2 1 2" ? "Correct! a was clicked twice, b once, and two Counter objects were created." : "Try again. total is a class variable; value is an instance variable.");
+  addProgress();
+}
+function finish(){
+  score=100; document.getElementById("bar").style.width="100%";
+  show("finishFeedback","Great work! You completed the interactive OOP module.");
+}
+</script>
+</body>
+</html>
